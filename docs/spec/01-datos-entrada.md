@@ -111,6 +111,22 @@ tasas de retorno. N por defecto: 7, 14 y 30.
 - Los análisis pesados (Markov, red, bootstrap) se omiten en grupos chicos (ver umbrales en [02-configuracion.md](02-configuracion.md));
   la tabla `segment_coverage` lista qué se incluyó y qué se omitió, con el motivo.
 
+### 5.7 Precisiones de implementación
+
+- `n_steps`, `path`, métricas de pasos, metas y flags usan los pasos **desde el inicio** (`start_at`); `session_start`,
+  `session_end`, `duration_secs`, `session_rank`, retornos y `visit_type` usan la **visita completa**.
+- `runs` también se recorta al inicio (`run_idx` vuelve a empezar en 1 y el primer `prev_run_state` es `Start`); `events`
+  guarda todos los hits de la visita.
+- `dwell_run` / `total_dwell_secs` quedan nulos si ningún hit del paso / de la sesión tiene tiempo.
+- `visit_type = unknown`: primera sesión del usuario que empieza antes de `inicio de datos + 30 días`.
+- `returned_<N>d`: la siguiente sesión empieza a ≤ N días del fin de ésta (incluido). Censurada si
+  `fin de datos − fin de la sesión < N días`.
+- `returned__<meta>` existe para **toda** meta `return` (sin `to`/`via` = retorno a `days` días). Con `to`/`via`, la
+  condición se evalúa sobre la **siguiente** sesión del usuario.
+- `attempted__<meta>` por cada meta `reaches_node`; `attempted` es el de la meta primaria (nulo si no hay).
+- Segmentos: el top de `max_values` se cuenta sobre las sesiones del journey (desempate alfabético); `unknown` no compite
+  por el top.
+
 ## 6. Ventana de análisis y muestreo
 
 - El Builder **siempre** procesa toda la historia (la necesitan `visit_type` y los retornos).

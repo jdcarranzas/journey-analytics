@@ -67,9 +67,7 @@ def _reported_dwell(rng: np.random.Generator, gap: int | None) -> float | None:
     """Tiempo en página reportado: casi siempre presente en la última página, a veces en las demás."""
     if gap is None:
         return (
-            float(max(1, round(math.exp(math.log(20) + 0.8 * rng.standard_normal()))))
-            if rng.random() < 0.85
-            else None
+            float(max(1, round(math.exp(math.log(20) + 0.8 * rng.standard_normal())))) if rng.random() < 0.85 else None
         )
     return float(gap) if rng.random() < 0.4 else None
 

@@ -109,9 +109,7 @@ def write_journey(frame: pl.DataFrame, truth: dict[str, Any], out_dir: Path) -> 
     return data_path, truth_path
 
 
-def generate_all(
-    out_dir: Path, opts: SynthOptions | None = None, journeys: tuple[str, ...] = JOURNEYS
-) -> list[Path]:
+def generate_all(out_dir: Path, opts: SynthOptions | None = None, journeys: tuple[str, ...] = JOURNEYS) -> list[Path]:
     opts = opts or SynthOptions()
     written: list[Path] = []
     for spec in all_specs():

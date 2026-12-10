@@ -186,9 +186,7 @@ def _return_probability(spec: JourneySpec, session: Session) -> float:
     return p
 
 
-def simulate_user(
-    spec: JourneySpec, sampler: Sampler, cal: Calendar, user: int, first_day: int
-) -> list[Session]:
+def simulate_user(spec: JourneySpec, sampler: Sampler, cal: Calendar, user: int, first_day: int) -> list[Session]:
     rng = sampler.rng
     device = sampler.pick(DEVICES, ("device",))
     sessions: list[Session] = []

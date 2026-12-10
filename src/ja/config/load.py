@@ -25,9 +25,7 @@ class ConfigError(ValueError):
 
     def __init__(self, problems: list[tuple[str, str]]) -> None:
         self.problems = problems
-        super().__init__(
-            "Config inválida:\n" + "\n".join(f"  - {field}: {reason}" for field, reason in problems)
-        )
+        super().__init__("Config inválida:\n" + "\n".join(f"  - {field}: {reason}" for field, reason in problems))
 
 
 @dataclass(frozen=True)
@@ -132,9 +130,7 @@ def _validate_goals(config: JourneyConfig) -> list[tuple[str, str]]:
 
 
 def _validate_funnels(config: JourneyConfig) -> list[tuple[str, str]]:
-    declared = {
-        n for g in config.goals_of("reaches_node") for n in (*g.nodes, *g.attempt_nodes, *g.funnel_nodes)
-    }
+    declared = {n for g in config.goals_of("reaches_node") for n in (*g.nodes, *g.attempt_nodes, *g.funnel_nodes)}
     problems: list[tuple[str, str]] = []
     for i, funnel in enumerate(config.funnels):
         for part in ("entry", "complete", "interrupt"):

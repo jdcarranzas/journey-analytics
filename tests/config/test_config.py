@@ -51,9 +51,7 @@ def test_synthetic_configs_validate(name: str) -> None:
 
 
 def test_kinds_of_synthetic_configs() -> None:
-    kinds = {
-        n: load_config(CONFIGS / f"{n}.json").derived.journey_kind for n in ("eventos", "portada", "guia")
-    }
+    kinds = {n: load_config(CONFIGS / f"{n}.json").derived.journey_kind for n in ("eventos", "portada", "guia")}
     assert kinds == {"eventos": "goal", "portada": "engagement", "guia": "framework"}
 
 
@@ -107,9 +105,7 @@ def test_v1_primary_needs_nodes() -> None:
     data = with_changes()
     data["goals"][0]["nodes"] = []
     data["funnels"][0]["complete"] = "Paso 1"
-    assert problems_of(data) == [
-        ("goals[0].nodes", "la meta primaria reaches_node necesita al menos un nodo")
-    ]
+    assert problems_of(data) == [("goals[0].nodes", "la meta primaria reaches_node necesita al menos un nodo")]
 
 
 def test_v2_funnel_nodes_declared() -> None:
@@ -120,9 +116,7 @@ def test_v2_funnel_nodes_declared() -> None:
     ]
 
 
-@pytest.mark.parametrize(
-    "reserved", ["state", "node", "Start", "Exit site", "segment", "segment_value", "ALL"]
-)
+@pytest.mark.parametrize("reserved", ["state", "node", "Start", "Exit site", "segment", "segment_value", "ALL"])
 def test_v3_reserved_names(reserved: str) -> None:
     data = with_changes()
     data["goals"][1]["label"] = reserved
@@ -146,9 +140,7 @@ def test_v4_numbers() -> None:
 def test_v5_framework_states_reference_stages() -> None:
     data = json.loads((CONFIGS / "guia.json").read_text(encoding="utf-8"))
     data["framework"]["states"]["Confianza"] = ["Evaluar", "Inventada"]
-    assert problems_of(data) == [
-        ("framework.states.Confianza", "la etapa 'Inventada' no existe en framework.stages")
-    ]
+    assert problems_of(data) == [("framework.states.Confianza", "la etapa 'Inventada' no existe en framework.stages")]
 
 
 def test_v6_unknown_keys() -> None:
@@ -182,9 +174,7 @@ def test_deep_merge() -> None:
 
 
 def test_set_merges_before_validating() -> None:
-    journey = load_config(
-        CONFIGS / "eventos.json", [{"run": {"sample_pct": 10}}, {"analysis": {"window_days": 30}}]
-    )
+    journey = load_config(CONFIGS / "eventos.json", [{"run": {"sample_pct": 10}}, {"analysis": {"window_days": 30}}])
     assert journey.config.run.sample_pct == 10
     assert journey.config.run.seed == 20261210
     assert journey.config.analysis.window_days == 30
@@ -207,6 +197,4 @@ def test_run_now_date_only_is_a_date() -> None:
     from datetime import date, datetime
 
     assert build_journey(with_changes(run={"now": "2026-07-31"})).config.run.now == date(2026, 7, 31)
-    assert build_journey(with_changes(run={"now": "2026-07-31T10:00:00"})).config.run.now == datetime(
-        2026, 7, 31, 10
-    )
+    assert build_journey(with_changes(run={"now": "2026-07-31T10:00:00"})).config.run.now == datetime(2026, 7, 31, 10)
