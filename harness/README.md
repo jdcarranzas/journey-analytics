@@ -28,7 +28,8 @@ uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31      # tab
 uv run ja run configs/eventos.json --out out/e30 --window 30 --set '{"run":{"sample_pct":10}}'
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja compare out/a out/b --atol 1e-9                                 # tolerancia para columnas float
-just regression                                                           # golden + determinismo, 4 journeys
+uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
+just regression                                                           # verificador + golden + determinismo, 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
 
@@ -39,17 +40,37 @@ just golden-update                                                        # rees
   esquema y contenido. Imprime tablas y columnas que difieren y hasta 5 filas de ejemplo (si ambos lados tienen las tablas).
   Código de salida 1 si algo difiere.
 
+## Verificador independiente del Builder (`ja verify builder <dir>`)
+
+Segunda implementación en Python puro (`ja.harness.verifiers`, sin Polars ni `ja.builder`; Polars solo lee los parquet) que
+recalcula desde los hits de `events` (spec 08 §4.1) y exige **0 diferencias**:
+
+- `events`: orden dentro de la sesión (timestamp → `order_tiebreak` → `event_id`) y derivados (`hit_idx`, vecinos,
+  `secs_to_next` con respaldo del `dwell`, `is_entry`, `same_ts_as_prev`).
+- `runs` y `sessions`: todas sus columnas (colapso, `start_at`, revisitas, ping-pong, metas, flags, retornos con censura,
+  retornos dirigidos, `visit_type`, segmentos con top + `Other`).
+- Verdad plantada (`<fuente>_truth.json`): filas leídas y eliminadas por motivo (`run.json` → `source`) y lo marcado en
+  `events` (`_MISSING`, espacios, variantes de mayúsculas, `dwell` negativo o > 1 día, `event_id` repetido, sesión con dos
+  usuarios, empates en el mismo segundo) y sesiones sin nodo de inicio. `same_second_same_state_rows` no se compara: el
+  generador lo cuenta antes de inyectar los problemas de calidad.
+
+Necesita `output.persist = full` (tabla `events`). Código de salida 1 si hay diferencias. Los tests mutan una corrida real
+(una celda o una fila) y exigen que el verificador lo detecte.
+
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
 Un hash por columna y por tabla (esquema + contenido ordenado por llave) y las filas de cada tabla; no se versionan parquet de
-salida. Las tablas completas de la corrida de CI quedan como artefacto `golden-run-tables` del job `golden`.
+salida.
 
 Regla de oro (spec 08 §1): un cambio de código deja **todas** las tablas idénticas, salvo que busque cambiarlas. En ese caso el
 PR dice qué tablas cambian y por qué, y corre `just golden-update` en el mismo PR.
 
 ## En CI
 
-| Job | Qué corre |
+El job `regression` del estándar (`ci-standard`) corre `just regression` = `scripts/regression.py`, por cada journey:
+
+| Paso | Qué exige |
 |---|---|
-| `golden` | `scripts/regression.py --golden`: los 4 journeys contra `harness/golden/` |
-| `determinism` | `scripts/regression.py --determinism`: cada journey dos veces seguidas → `ALL IDENTICAL` |
+| verify builder | `RESULT: 0 DIFFERENCES` (incluida la verdad plantada) |
+| golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
+| determinism | dos corridas seguidas → `ALL IDENTICAL` |
