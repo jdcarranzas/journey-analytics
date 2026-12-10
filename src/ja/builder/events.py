@@ -58,7 +58,5 @@ def build_events(journey: Journey, now: datetime | None) -> EventsResult:
     stats.warnings.extend(framework_warnings(frame, journey))
     frame = derive_event_columns(order_hits(frame))
     segments = list(config.segments.columns)
-    events = frame.with_columns(pl.lit(config.journey_id).alias("journey_id")).select(
-        [*EVENT_COLUMNS, *segments]
-    )
+    events = frame.with_columns(pl.lit(config.journey_id).alias("journey_id")).select([*EVENT_COLUMNS, *segments])
     return EventsResult(events=events, node_ranking=ranking, stats=stats)

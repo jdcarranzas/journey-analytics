@@ -16,9 +16,7 @@ app = typer.Typer(name="ja", help="Journey Analytics: motor de análisis de jour
 
 SetOption = Annotated[
     list[str] | None,
-    typer.Option(
-        "--set", help="JSON que se mezcla (deep merge) sobre la config antes de validar. Repetible."
-    ),
+    typer.Option("--set", help="JSON que se mezcla (deep merge) sobre la config antes de validar. Repetible."),
 ]
 
 

@@ -31,9 +31,7 @@ def test_entropy_ranges(c: list[int]) -> None:
 
 @given(counts.filter(lambda c: sum(c) > 0), st.data())
 def test_js_symmetric_and_bounded(p: list[int], data: st.DataObject) -> None:
-    q = data.draw(
-        st.lists(st.integers(0, 1000), min_size=len(p), max_size=len(p)).filter(lambda q: sum(q) > 0)
-    )
+    q = data.draw(st.lists(st.integers(0, 1000), min_size=len(p), max_size=len(p)).filter(lambda q: sum(q) > 0))
     d = js_divergence(p, q)
     assert 0.0 <= d <= 1.0
     assert math.isclose(d, js_divergence(q, p), abs_tol=1e-12)
