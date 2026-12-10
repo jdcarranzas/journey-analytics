@@ -1,7 +1,8 @@
-"""Red de regresión: golden master y determinismo sobre los 4 journeys sintéticos.
+"""Red de regresión: golden master, verificador del Builder y determinismo sobre los 4 journeys sintéticos.
 
 Uso: uv run python scripts/regression.py [--golden] [--determinism] [--update] [--out out/regression]
-Sin flags corre golden y determinismo. `--update` reescribe harness/golden/ (solo si el PR lo justifica).
+Sin flags corre golden (+ verificador del Builder) y determinismo.
+`--update` reescribe harness/golden/ (solo si el PR lo justifica).
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from ja.harness.compare import compare, write_golden
 from ja.harness.run import run_pipeline
+from ja.harness.verifiers import verify_builder
 
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
 NOW = "2026-07-31"
@@ -41,6 +43,11 @@ def main() -> int:
         checks: list[tuple[str, Path, Path]] = []
         if args.golden or do_all:
             checks.append(("golden", Path("harness/golden") / journey, first))
+            ok, report = verify_builder(first)
+            print(f"== {journey} · verify builder")
+            print("\n".join(report))
+            if not ok:
+                failures.append(f"{journey}/verify-builder")
         if args.determinism or do_all:
             checks.append(("determinism", first, run(journey, out / "b")))
         for name, a, b in checks:

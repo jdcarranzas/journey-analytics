@@ -142,3 +142,20 @@ def golden(run_dir: str, golden_dir: str) -> None:
     from ja.harness.compare import write_golden
 
     typer.echo(f"escrito {write_golden(run_dir, golden_dir).as_posix()}")
+
+
+verify_app = typer.Typer(help="Verificadores independientes (spec 08 §4).", no_args_is_help=True)
+app.add_typer(verify_app, name="verify")
+
+
+@verify_app.command("builder")
+def verify_builder_cmd(
+    run_dir: str,
+    truth: Annotated[str | None, typer.Option(help="`_truth.json` (por defecto, junto a la fuente).")] = None,
+) -> None:
+    """Recalcula events, runs y sessions en Python puro y compara con la corrida: exige 0 diferencias."""
+    from ja.harness.verifiers import verify_builder
+
+    ok, report = verify_builder(run_dir, truth)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)

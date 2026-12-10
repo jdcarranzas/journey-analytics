@@ -3,7 +3,7 @@
 **Objetivo de la tanda:** al cerrarla, `uv run ja run configs/eventos.json` produce `events`, `runs` y `sessions` correctos para
 los 4 journeys sintéticos; un verificador independiente lo confirma con 0 diferencias, y CI corre golden master y determinismo.
 
-Orden obligatorio: JA-01 → JA-02 → JA-03 → JA-04 → JA-05 → JA-06 → JA-07 → JA-08.
+Orden obligatorio: JA-01 → JA-02 → JA-03 → JA-04 → JA-05 → JA-06 → JA-07 → JA-08 → JA-09.
 
 ---
 
@@ -144,6 +144,20 @@ implementación principal no verían.
 - [ ] Corre en CI dentro del job `golden`.
 
 **Spec:** 08 §4 (punto 1). **Depende de:** JA-07.
+
+---
+
+## JA-09 · `just check` alineado con el estándar
+
+**Como** desarrollador, **quiero** que `just check` corra lo mismo que las etapas 1–6 del estándar, **para** que lo que pasa en
+local pase en CI.
+
+**Criterios de aceptación**
+- [ ] La receta `check` incluye `regression` (golden + determinismo) después de `test`.
+- [ ] `harness/README.md` y el `CLAUDE.md` del proyecto dicen que `just check` incluye la regresión.
+- [ ] CI en verde con `ci-standard@v1`.
+
+**Depende de:** JA-08.
 
 ---
 
