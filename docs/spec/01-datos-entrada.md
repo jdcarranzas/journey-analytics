@@ -40,7 +40,11 @@ Segmentos (`segments.<nombre>`): columnas adicionales de la fuente, p. ej. `chan
   secs_to_next, is_entry, same_ts_as_prev` + una columna por segmento.
 - **Tiempo en página (`secs_to_next`)** = segundos hasta el siguiente hit de la sesión. El `dwell` reportado se usa solo si no hay
   hit siguiente. La última página de la sesión normalmente queda sin tiempo.
-- Duplicados exactos se eliminan (y se cuentan en Explore).
+- Duplicados exactos se eliminan (y se cuentan en Explore). "Exacto" = idéntico en **todas** las columnas de la fuente; se
+  conserva la primera aparición.
+- Si dos hits empatan en timestamp, `order_tiebreak` y `event_id`, el último desempate es el orden de la fila en la fuente
+  (llave única; el orden queda determinista).
+- El `dwell` reportado solo se usa como respaldo si es ≥ 0 (los negativos se cuentan en Explore, no se usan).
 
 ## 4. `runs` (pasos)
 
@@ -114,6 +118,9 @@ tasas de retorno. N por defecto: 7, 14 y 30.
   contados desde el último día con datos. Sin `window_days` = historia completa.
 - `run.sample_pct`: corre sobre un porcentaje fijo de **usuarios** (hash determinista del id). Una corrida muestreada nunca
   escribe historial.
+- **Filas que salen de la base** (se cuentan para Explore): usuario o sesión nulos o vacíos, timestamp nulo o ilegible,
+  timestamp posterior a `run.now` (cuando está definido; una fecha sola = hasta el final de ese día) y fuera de
+  `source.date_start`/`date_end`.
 
 ## 7. Chequeos internos del Builder (fallan la corrida si no se cumplen)
 

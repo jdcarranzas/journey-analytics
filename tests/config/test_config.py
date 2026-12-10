@@ -201,3 +201,12 @@ def test_cli_validate() -> None:
     bad = runner.invoke(app, ["validate", str(CONFIGS / "eventos.json"), "--set", '{"typo": 1}'])
     assert bad.exit_code == 2
     assert "typo: clave desconocida" in bad.output
+
+
+def test_run_now_date_only_is_a_date() -> None:
+    from datetime import date, datetime
+
+    assert build_journey(with_changes(run={"now": "2026-07-31"})).config.run.now == date(2026, 7, 31)
+    assert build_journey(with_changes(run={"now": "2026-07-31T10:00:00"})).config.run.now == datetime(
+        2026, 7, 31, 10
+    )

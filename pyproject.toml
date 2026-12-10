@@ -43,7 +43,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # textos en español: tildes, "›" y comillas tipográficas son intencionales
 
 [tool.ruff.lint.isort]
-known-first-party = ["ja"]
+known-first-party = ["ja", "tests"]
 
 [tool.pyright]
 include = ["src", "tests", "scripts"]
@@ -55,6 +55,7 @@ reportUnknownMemberType = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q --cov=ja --cov-report=term-missing:skip-covered --cov-report=xml"
 
 [tool.coverage.run]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 NAME_PATTERN = r"^[a-z0-9_]+$"
 DEFAULT_SEED = 20261210
@@ -124,6 +124,14 @@ class RunConfig(_Strict):
     sample_pct: float | None = None
     seed: int = DEFAULT_SEED
     now: datetime | date | None = None
+
+    @field_validator("now", mode="before")
+    @classmethod
+    def _date_only(cls, value: Any) -> Any:
+        """ "YYYY-MM-DD" es una fecha (todo el día), no la medianoche."""
+        if isinstance(value, str) and len(value) == 10:
+            return date.fromisoformat(value)
+        return value
 
 
 class FrameworkConfig(_Strict):
