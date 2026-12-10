@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Herramientas
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# Salidas del motor
+out/
+
+# Parquet solo dentro de harness/
+*.parquet
+!harness/**/*.parquet
+
+# Sistema
+.DS_Store
+Thumbs.db
+.env
