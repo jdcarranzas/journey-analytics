@@ -74,6 +74,6 @@ uv run ja compare harness/golden/eventos out/eventos     # RESULT: ALL IDENTICAL
 
 ## CI
 
-El workflow llama al estándar compartido (`ci-standard`, perfil **Tool**) cuando exista; mientras tanto, `.github/workflows/ci.yml`
-local corre lint → tipos → tests → golden → determinismo. El job de benchmark publica `portfolio-metrics.json` (tests, cobertura,
-tiempos por etapa, verdad plantada recuperada).
+`.github/workflows/ci.yml` llama al estándar compartido (`ci-standard`, `python.yml@v1`, perfil **Tool**): hygiene → format →
+lint → types → test → regression (`just regression`: golden master + determinismo) → build (`Dockerfile`) → scan → metrics
+(`portfolio-metrics.json`). Localmente, `just check` corre las etapas 1–5 y `just regression` la 6.
