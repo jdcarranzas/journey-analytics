@@ -31,6 +31,7 @@ uv run ja validate configs/eventos.json                                   # jour
 uv run ja synth                                                           # regenerate synthetic data (deterministic)
 uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31     # tables/*.parquet + run.json
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
+uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
 ```
 
 See [`harness/README.md`](harness/README.md) for the regression harness.
@@ -38,15 +39,17 @@ See [`harness/README.md`](harness/README.md) for the regression harness.
 ## How it's tested
 
 ```bash
-just check        # hygiene, format, lint, types, tests (same as CI)
-just regression   # golden master + determinism on the 4 synthetic journeys
+just check        # stages 1–6 of the shared standard: hygiene, format, lint, types, tests, regression
+just regression   # only the regression: Builder verifier + golden master + determinism on the 4 synthetic journeys
 ```
 
 Unit tests use hand-computed values and hypothesis properties; the synthetic data carries planted quality problems and effects
-with known counts (`harness/synthetic/*_truth.json`); the golden master pins every output table by hash.
+with known counts (`harness/synthetic/*_truth.json`); an independent pure-Python
+re-implementation of the Builder must agree with it row by row; the golden master pins every output table by hash. CI runs
+the shared standard ([`ci-standard`](https://github.com/jdcarranzas/ci-standard), profile tool).
 
 ## Project status
 
 Early development. Done: config, synthetic data with planted truth, Builder (events, runs, sessions) and the regression harness
-(batch 01, JA-01…JA-07). Next: Explore, Friction, Paths and reports. Only synthetic data is used; no real data from any
+with its independent verifier (batch 01, JA-01…JA-09). Next: Explore, Friction, Paths and reports. Only synthetic data is used; no real data from any
 organization.
