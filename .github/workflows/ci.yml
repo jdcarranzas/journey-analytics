@@ -7,9 +7,8 @@ permissions:
   contents: read
 jobs:
   ci:
-    uses: jdcarranzas/ci-standard/.github/workflows/python.yml@cs-05-adoption-notes
+    uses: jdcarranzas/ci-standard/.github/workflows/python.yml@v1
     with:
       profile: tool
       python-version: "3.12"
-      standard-ref: cs-05-adoption-notes
     secrets: inherit
