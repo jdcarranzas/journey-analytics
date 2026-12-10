@@ -67,7 +67,8 @@ PR dice qué tablas cambian y por qué, y corre `just golden-update` en el mismo
 
 ## En CI
 
-El job `regression` del estándar (`ci-standard`) corre `just regression` = `scripts/regression.py`, por cada journey:
+El job `regression` del estándar (`ci-standard`) corre `just regression` = `scripts/regression.py`. En local, `just check`
+corre las etapas 1–6 del estándar e **incluye** `just regression` después de los tests. Por cada journey:
 
 | Paso | Qué exige |
 |---|---|

@@ -76,4 +76,4 @@ uv run ja compare harness/golden/eventos out/eventos     # RESULT: ALL IDENTICAL
 
 `.github/workflows/ci.yml` llama al estándar compartido (`ci-standard`, `python.yml@v1`, perfil **Tool**): hygiene → format →
 lint → types → test → regression (`just regression`: golden master + determinismo) → build (`Dockerfile`) → scan → metrics
-(`portfolio-metrics.json`). Localmente, `just check` corre las etapas 1–5 y `just regression` la 6.
+(`portfolio-metrics.json`). Localmente, `just check` corre lo mismo que las etapas 1–6 (incluye `just regression`).

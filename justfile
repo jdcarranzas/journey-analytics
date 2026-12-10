@@ -3,8 +3,8 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 default: check
 
-# Higiene, formato, lint, tipos y tests
-check: hygiene format lint types test
+# Etapas 1–6 del estándar: higiene, formato, lint, tipos, tests y regresión
+check: hygiene format lint types test regression
 
 hygiene:
     uv run python scripts/check_large_files.py
@@ -22,7 +22,7 @@ types:
 test:
     uv run pytest
 
-# Golden master y determinismo de los 4 journeys sintéticos
+# Verificador del Builder, golden master y determinismo de los 4 journeys sintéticos
 regression:
     uv run python scripts/regression.py
 
