@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+import json
+from typing import Annotated, Any
 
 import typer
 
 from ja import __version__
+from ja.config import ConfigError, Journey, load_config
 
 app = typer.Typer(name="ja", help="Journey Analytics: motor de análisis de journeys.", no_args_is_help=True)
+
+SetOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--set", help="JSON que se mezcla (deep merge) sobre la config antes de validar. Repetible."
+    ),
+]
 
 
 def _version_callback(value: bool) -> None:
@@ -25,6 +34,42 @@ def main(
     ] = False,
 ) -> None:
     """Journey Analytics."""
+
+
+def parse_overrides(values: list[str] | None) -> list[dict[str, Any]]:
+    overrides: list[dict[str, Any]] = []
+    for value in values or []:
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError as exc:
+            raise typer.BadParameter(f"--set no es JSON válido: {exc.msg}") from exc
+        if not isinstance(parsed, dict):
+            raise typer.BadParameter("--set debe ser un objeto JSON")
+        overrides.append(parsed)  # pyright: ignore[reportUnknownArgumentType]
+    return overrides
+
+
+def load_or_exit(config: str, overrides: list[dict[str, Any]]) -> Journey:
+    try:
+        return load_config(config, overrides)
+    except ConfigError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+
+
+@app.command()
+def validate(config: str, set_: SetOption = None) -> None:
+    """Valida una config e imprime el tipo de journey y los derivados."""
+    journey = load_or_exit(config, parse_overrides(set_))
+    d = journey.derived
+    typer.echo(f"journey_id: {journey.config.journey_id}")
+    typer.echo(f"journey_kind: {d.journey_kind}")
+    typer.echo(f"structural_nodes: {list(d.structural_nodes)}")
+    typer.echo(f"key_exclude: { {k: list(v) for k, v in d.key_exclude.items()} }")
+    typer.echo(f"protected_nodes: {list(d.protected_nodes)}")
+    typer.echo(f"segments_all: {list(d.segments_all)}")
+    typer.echo(f"terminals: { {k: list(v) for k, v in d.terminals.items()} }")
+    typer.echo("OK")
 
 
 @app.command()
