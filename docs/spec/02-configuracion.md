@@ -100,7 +100,9 @@ Un journey = un archivo `configs/<journey_id>.json`. La config se valida al carg
 3. Nombres reservados: ninguna meta, terminal o etiqueta puede llamarse `state`, `node`, `Start`, `Exit site`, `segment`,
    `segment_value`, `ALL`, `_MISSING`.
 4. `path_grouping.max_steps` ≥ 2; umbrales positivos.
-5. `framework` exige que sus nodos existan en la config o en los datos (aviso si no aparecen en los datos).
+5. `framework` exige que sus nodos existan en la config o en los datos (aviso si no aparecen en los datos). Al cargar se valida
+   lo que se puede sin datos: etapas y grupos con nodos, `states` que apuntan a etapas existentes y al menos un
+   `next_action_node`; el aviso contra los datos lo da el Builder.
 6. Claves desconocidas = error (detecta typos).
 
 ## 5. Sobreescrituras en la línea de comandos

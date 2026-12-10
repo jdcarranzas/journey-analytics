@@ -1,0 +1,29 @@
+{
+  "journey_id": "eventos",
+  "description": "Journey sintético con meta: descubrir eventos y registrarse",
+  "source": { "path": "harness/synthetic/eventos.parquet", "date_start": null, "date_end": null },
+  "columns": {
+    "user": "visitor_id", "session": "visit_id", "timestamp": "ts", "node": "page_group",
+    "event_id": "hit_id", "order_tiebreak": "page_counter", "dwell": "seconds_on_page", "visit_num": "visit_number"
+  },
+  "segments": { "channel": "channel", "device": "device_type" },
+  "nodes": { "top_n_by_users": null, "case_insensitive": true, "unclassified_values": ["Not Available", "(not set)"] },
+  "goals": [
+    { "name": "registration", "label": "Registro", "type": "reaches_node", "primary": true,
+      "nodes": ["Confirmación"], "attempt_nodes": ["Formulario paso 1"],
+      "funnel_nodes": ["Muro de login", "Formulario paso 2"] },
+    { "name": "return_30d", "label": "Vuelve en 30 días", "type": "return", "days": 30,
+      "extra_segments": ["achieved_primary_goal"] }
+  ],
+  "funnels": [
+    { "name": "registro", "entry": "Formulario paso 1", "complete": "Confirmación", "interrupt": "Muro de login" }
+  ],
+  "other_terminals": { "Salió a otra sección": ["Portada general", "Cuenta"] },
+  "path_grouping": {
+    "map": { "Tema: Salud": "Página de tema", "Tema: Dinero": "Página de tema", "Tema: Ocio": "Página de tema" },
+    "max_steps": 6
+  },
+  "analysis": { "window_days": 90 },
+  "run": { "sample_pct": null, "seed": 20261210, "now": "2026-07-31" },
+  "output": { "persist": "full", "history": true, "dir": "out" }
+}
