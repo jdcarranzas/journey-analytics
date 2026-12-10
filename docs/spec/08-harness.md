@@ -1,0 +1,84 @@
+# 08 · Harness local de validación
+
+El harness es la red de seguridad del proyecto: permite cambiar el código y saber, tabla por tabla, si algo cambió sin querer.
+Corre en una laptop y en GitHub Actions, sin servicios externos.
+
+## 1. Regla de oro
+
+> Con los mismos datos y la misma config, un cambio de código debe dejar **todas las tablas idénticas**, salvo que el cambio
+> busque alterarlas. En ese caso, el PR dice qué tablas cambian y por qué, y se actualiza el golden master en el mismo PR.
+
+## 2. Datos sintéticos (`harness/synthetic/`)
+
+Un generador **determinista** (semilla fija, sin depender de la fecha del sistema) produce un parquet por journey:
+
+| Journey sintético | Tipo | Qué ejercita |
+|---|---|---|
+| `eventos` | Con meta | Embudo con muro de login, intentos, registro directo sin descubrimiento, otros terminales |
+| `portada` | Engagement | Nodo de inicio (`start_at`), flags de nodo, variantes de mayúsculas, placeholders |
+| `articulos` | Engagement | Muchas páginas (> tope de 30), loops, tope de nodos |
+| `guia` | Educativo | Marco de etapas, laterales, acción siguiente, nodos de asistente, lectura ≥ 30 s |
+
+Cada fuente incluye **a propósito** los problemas que Explore debe detectar: duplicados exactos, empates en el mismo segundo,
+llaves nulas, timestamps ilegibles y futuros, nodos vacíos o con espacios, tiempos negativos, días faltantes, un día con pico,
+columnas extra sin usar, una sesión con dos usuarios, un `event_id` repetido entre sesiones.
+
+### 2.1 Verdad plantada
+
+El generador planta **efectos conocidos** y los publica en `harness/synthetic/<journey>_truth.json`, para que los tests verifiquen
+que el motor los recupera:
+
+- una página de contenido que duplica la probabilidad de llegar a la meta (debe tener el mayor crédito de contenido);
+- una página con ida y vuelta inflada y costo (debe salir como "Posible fricción");
+- una página con ida y vuelta inflada sin costo (debe salir como "Explorando");
+- una semana con un link nuevo (debe salir como semana de deriva);
+- un día con pico de tráfico y un día sin datos;
+- una ruta muy transitada y poco eficiente (debe ser `worse`).
+
+Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que está ahí.
+
+## 3. Herramientas
+
+| Comando | Qué hace |
+|---|---|
+| `ja run <config> --out <dir> [--set JSON] [--window N] [--now FECHA]` | Corre el pipeline completo y guarda tablas, reportes, JSON y tiempos por etapa |
+| `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
+| `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
+| `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
+| `ja rebuild-check <dir>` | Reconstruye cada página resumida solo desde su JSON y verifica que muestra el mismo texto y datos que el HTML |
+| `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
+| `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
+| `--seq <archivo.json>` | Lista de sobreescrituras corridas una tras otra sobre la misma salida, p. ej. `[{"source":{"date_end":"2026-05-01"}},{},{}]` = una semana anterior, la actual, la actual otra vez |
+
+## 4. Verificadores independientes
+
+Para las piezas críticas hay una **segunda implementación**, lo más simple posible (Python puro, sin el código del motor), que
+recalcula sobre las mismas entradas y exige **0 diferencias**:
+
+1. `runs` y `sessions` desde los hits (orden, colapso, revisitas, ping-pong, retornos y censura, `visit_type`).
+2. Tasa de fricción y sus componentes por página.
+3. Absorción del Markov por eliminación directa (sin la matriz fundamental) en un grafo chico.
+4. Wilson, entropía y AUC contra valores calculados a mano en tests unitarios.
+5. Marco de etapas: `consumer_state` y `journey_type` sesión por sesión.
+
+## 5. Determinismo (lo que el harness exige)
+
+- Todo `sort` tiene desempate explícito hasta una llave única.
+- Todo azar usa un generador derivado de `run.seed` y el nombre del análisis; nunca el global.
+- Ningún resultado depende del reloj: `run.now` y `run_ts` se inyectan en las corridas del harness.
+- Las comunidades de la red se desempatan por nombre de página.
+- Dos corridas seguidas del mismo commit dan `ALL IDENTICAL` (test en CI).
+
+## 6. En CI
+
+| Job | Cuándo | Qué corre |
+|---|---|---|
+| unit | cada push | pytest (incluye verificadores y verdad plantada en datos chicos) |
+| golden | cada PR | corre los 4 journeys sintéticos y compara contra `harness/golden/` |
+| determinism | cada PR | corre dos veces y compara |
+| history | cada PR | `--seq` de 3 corridas + `check-history` |
+| reports | cada PR | `rebuild-check` |
+| benchmark | manual / semanal | tiempos por etapa; se publican en `portfolio-metrics.json` |
+
+Para no versionar parquet grandes, el golden master guarda **hashes por tabla** (esquema + contenido ordenado) y un resumen; las
+tablas completas se suben como artefacto del job.

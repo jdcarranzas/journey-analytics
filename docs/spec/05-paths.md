@@ -1,0 +1,79 @@
+# 05 · Paths: ¿qué rutas y qué páginas van de la mano con el éxito?
+
+Cada análisis se repite **por meta** (la primaria y cada meta `return`) y por grupo de segmento.
+
+## 1. Rutas
+
+- **Ruta** = el camino de la sesión con los nodos agrupados por `path_grouping.map` (solo aquí; el resto del motor usa los nodos
+  originales), colapsando repeticiones consecutivas que la agrupación genere, y cortado a `max_steps` pasos. Si era más largo, la
+  clave termina en "…" y `route_steps` = `max_steps + 1`.
+- **Journeys con meta:** la ruta es la **parte de descubrimiento**: se corta justo antes de la meta y excluye `key_exclude`
+  (pasos del embudo, intento, terminales, Exit). Responde "de quienes descubrieron por aquí, ¿cuántos llegaron?". Sin esto el
+  ranking es circular: toda ruta que no convierte termina donde la persona se fue.
+- Las sesiones sin ningún paso de descubrimiento (entraron directo al proceso) van a la clave
+  **"(funnel only — no discovery)"**: se reportan aparte y **no** entran al ranking ni a la tasa base.
+
+### 1.1 `path_summary` (ruta × meta × grupo)
+
+| Columna | Definición |
+|---|---|
+| `path_key`, `route_steps` | Ruta y número de pasos |
+| `sessions`, `users`, `goal_sessions`, `goal_rate` | Volumen y tasa de la meta |
+| `ci_low`, `ci_high` | Wilson 95 % con sesiones como base |
+| `ci_low_users`, `ci_high_users` | Wilson con usuarios como base (usuarios que lograron / usuarios de la ruta) |
+| `base_rate` | Tasa de todas las sesiones (sin "funnel only") |
+| `base_rate_same_length` | Tasa de las rutas con el mismo `route_steps` |
+| `efficiency_tier` | `better` (todo el IC sobre `base_rate`) · `similar` · `worse` (todo el IC debajo) |
+| `eligible` | `sessions ≥ min_sessions` **y** `users ≥ min_users` |
+| `efficiency_rank` | Solo elegibles, ordenados por `ci_low` desc (desempate: `sessions` desc, `path_key`). Una ruta chica con suerte no le gana a una grande y sólida |
+| `volume_rank` | Por `sessions` desc (desempate `path_key`) |
+| `avg_steps`, `avg_revisits`, `avg_pingpong`, `pct_with_loop` | Comportamiento en la ruta |
+| `loops_per_session` | Promedio de (revisitas + ping-pong) por sesión |
+| `friction` | Low / Medium / High por **terciles** de `loops_per_session` entre rutas elegibles |
+| `low_confidence` | No elegible |
+
+Para metas `return`, las sesiones censuradas no cuentan.
+
+KPI de lectura: "X de las 5 rutas más transitadas rinden peor que el promedio".
+
+### 1.2 Diversidad (`path_entropy`)
+
+Por meta y grupo, y para `group` ∈ {all, achieved, not_achieved}: `sessions, distinct_paths, entropy_bits, normalized_entropy
+(entropía / log2(distinct_paths)), paths_for_80pct`.
+
+## 2. Crédito: ¿qué páginas ayudan a llegar a la meta?
+
+Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-markov-absorbente)), por meta.
+
+- **Removal effect** de la página X = 1 − p'(meta | Start) / p(meta | Start), donde p' se calcula quitando X: las transiciones
+  que iban a X se redirigen a `Exit site`.
+- `removal_share` = removal effect / Σ removal effects.
+- **Crédito de contenido** (`content_share`): el mismo reparto renormalizado **solo entre páginas de contenido**: se excluyen
+  pasos estructurales, nodos de inicio, terminales y páginas con < `min_page_sessions`. El muro y el paso 1 del formulario tienen
+  removal effect alto por ser obligatorios, no por aportar valor.
+- **Reglas simples** para comparar: `first_touch`, `last_touch`, `linear` (+ versiones `_content`). Si coinciden con el removal
+  effect, la señal es más robusta. "Solo la última página" (`last_touch_content`) vs el crédito muestra qué páginas hacen su
+  trabajo antes en la visita.
+- **Intervalos** (`re_low`, `re_high`) por bootstrap: `bootstrap_reps` réplicas, cada fila de transición remuestreada con pesos
+  Dirichlet(conteos + 1) — **bootstrap por usuario** (remuestrear usuarios captura la
+  correlación dentro de sesión y usuario; es más honesto pero más caro). Solo en grupos con ≥ `min_bootstrap_sessions`.
+- Si p(meta | Start) = 0 en un grupo, sus efectos son 0 y los shares quedan nulos (no NaN silencioso).
+
+Tabla `attribution` (página × meta × grupo): `sessions_with_state, is_content, p_goal_from_start, removal_effect, re_low, re_high,
+removal_share, content_share, first_touch, last_touch, linear, first_touch_content, last_touch_content, linear_content`.
+
+## 3. Valor de navegación (todos los journeys, `page_value`)
+
+Lo mismo que el removal effect pero sobre los **pasos esperados por sesión**: cuántos pasos se perderían si la página
+desapareciera (quien iba a ella se va). `depth_loss_steps`, `depth_loss_share` con intervalo bootstrap (`dl_low`, `dl_high`),
+`value_share` entre páginas de contenido, `expected_steps_from_start`. Chequeo: pasos esperados desde Start = promedio observado.
+
+## 4. Retornos
+
+| Métrica | Definición |
+|---|---|
+| `returned_<N>d` | Ver [01 §5.4](01-datos-entrada.md#54-retorno-returned_nd). "Volver" = volver **a los datos de este journey** |
+| Retorno dirigido | `returned__<meta>` |
+| Tasa de retorno | % de sesiones seguidas de retorno, sin censuradas |
+| Nuevos vs recurrentes | Tasa por `visit_type` |
+| Segundo resultado | En journeys con meta: retorno por tipo de visita y según si se logró la meta (`achieved_primary_goal` como segmento extra), y las páginas con más crédito para volver |

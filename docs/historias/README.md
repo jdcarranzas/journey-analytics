@@ -1,0 +1,17 @@
+# Historias de usuario
+
+Se trabajan por **tandas** de 3 a 8 historias. Al cerrar una tanda se revisa el resultado, se ajustan la spec y el `CLAUDE.md`
+con lo aprendido y se escribe la siguiente.
+
+| Tanda | Tema | Estado |
+|---|---|---|
+| [01](tanda-01.md) | Esqueleto, config, datos sintéticos, Builder y harness v0 | pendiente |
+| 02 | Explore: volumen, chequeos, estabilidad, deriva, hallazgos | por escribir |
+| 03 | Friction I: actividad, fricción, engagement, transiciones, embudos | por escribir |
+| 04 | Friction II: Markov, red, scores, validación del score | por escribir |
+| 05 | Paths: rutas, ranking, entropía, crédito, valor de navegación | por escribir |
+| 06 | Reportes: modelo JSON, páginas resumidas, reportes completos | por escribir |
+| 07 | Marco de etapas e historial semanal | por escribir |
+
+Formato de cada historia: **como / quiero / para**, criterios de aceptación verificables, referencia a la spec, fuera de alcance y
+dependencias. Una historia = una rama `ja-XX-<tema>` = un PR.

@@ -1,0 +1,154 @@
+# 04 · Friction: ¿hasta dónde llega la gente y dónde se atasca?
+
+Todo se calcula sobre `runs` y `sessions` de la ventana, para `ALL` y por segmento. La tabla principal es `step_metrics`
+(una fila por página × grupo).
+
+## 1. Profundidad
+
+| Métrica | Definición | Dónde |
+|---|---|---|
+| Profundidad | `n_steps` de la sesión | `sessions.n_steps` |
+| Supervivencia S(k) | % de sesiones con al menos k pasos (S(1) = 100 %) | `engagement_depth.reach_steps` |
+| Supervivencia de páginas distintas | % con al menos k páginas distintas | `engagement_depth.reach_distinct_pages` |
+| Se van tras la primera página | 100 % − S(2) | KPI |
+
+## 2. Actividad por página (`step_metrics`)
+
+`sessions` (sesiones que la visitan), `visits` (pasos en ella), `entries`, `entry_share`, `session_reach`, `exit_rate` (% de
+visitas que terminan la sesión ahí), `to_other_terminal_rate`, `revisit_rate`, `pingpong_rate`, `p50_secs` (mediana de tiempo en
+página).
+
+## 3. Fricción: volver en vez de avanzar
+
+Una **llegada** (`arrivals`) es una visita a la página que viene **desde otra página** (no es el primer paso). Tras llegar pueden
+pasar tres cosas, que suman 100 %:
+
+| Resultado | Métrica |
+|---|---|
+| Va a una página ya vista en la sesión | **friction_score**, que se divide en `bounce_back_rate` (vuelve exactamente a la página de origen) y `other_backtrack_rate` |
+| Termina la sesión | `exit_after_arrival_rate` |
+| Va a una página nueva | `forward_rate` |
+
+- **friction_score** = de quienes llegan desde otra página, % cuyo siguiente movimiento va a una página ya vista. Intervalo de
+  **Wilson** 95 %: `friction_ci_low`, `friction_ci_high`. Mide **cuánto se vuelve**, no si la página es un problema.
+- `quick_bounce_rate`: % de llegadas que vuelven al origen en menos de 10 s.
+- **Referencia** (`base_friction`, `base_quick_bounce`, `base_exit_after_arrival`): las mismas tasas para la página de contenido
+  típica = todas las páginas de contenido juntas (sin estructurales).
+- `friction_tier`: `above` / `below` si todo el intervalo está por encima / debajo de la referencia; si no, `typical`.
+- **Lift de rebote** por par (origen A → página B), en `friction_pairs`: `bounce_lift = bounce_back_rate / p_back_baseline`, con
+  `p_back_baseline` = probabilidad de ir a A desde B entre las visitas a B que **llegaron desde otro origen distinto de A**
+  (la base con todas las visitas incluye los propios rebotes y los subestima). ~1 = normal; ≫1 = rebote real.
+- `is_structural`: la página es paso obligatorio; se lee con el embudo, no como fricción.
+
+### 3.1 ¿Volver cuesta algo?
+
+Para cada página de contenido, entre las llegadas que **siguen explorando contenido** (se excluyen salidas y pasos estructurales
+en ambos grupos), se comparan dos grupos: las que vuelven atrás y las que avanzan a contenido nuevo.
+
+| Métrica | Definición |
+|---|---|
+| `friction_cost_pts` | Con meta: tasa de meta tras volver − tasa tras avanzar, en puntos (con intervalo). Negativo = volver va con menos meta |
+| `friction_cost_steps` | Todos: pasos restantes tras volver − tras avanzar (con intervalo). Negativo = la sesión termina antes |
+| `goal_rate_backtracked`, `goal_rate_content`, `remaining_steps_backtracked`, `remaining_steps_content` | Los componentes |
+
+**Significancia.** Decidido: diferencia de proporciones con IC de Newcombe (Wilson) para puntos y
+Welch para pasos; significativo si el IC 95 % excluye 0.
+
+### 3.2 Lectura (`friction_reading`)
+
+| Valor | Etiqueta | Regla |
+|---|---|---|
+| `friction` | Posible fricción | `friction_tier = above` **y** costo significativo de al menos 2 pts o 0.5 pasos |
+| `friction_small` | Costo pequeño | Costo significativo menor que eso |
+| `navigation` | Explorando | Vuelve más de lo normal, sin costo medible |
+| `typical` / `low` | Normal / Bajo | `friction_tier` = typical / below |
+| `structural` | Paso obligatorio | `is_structural` |
+| `insufficient` | Datos insuficientes | < `min_page_sessions` en alguno de los dos grupos |
+
+Etiquetas cortas para "dónde se atasca la gente": **Posible fricción**, **Se van al llegar** (alta `exit_after_arrival_rate`),
+**Rebote rápido** y **Debajo de lo esperado** (engagement `below`).
+
+### 3.3 Fricción por sesión y loops
+
+- `session_friction_score` = backtracks ÷ llegadas en toda la sesión (vacío en sesiones de un paso). `pre_goal_friction_score`:
+  lo mismo antes de la meta.
+- % de sesiones multipágina con al menos un ir y volver.
+- **Loops** (`loops`): patrones A → B → A más comunes: `returns_to` (A), `via` (B), `loops`, `sessions`, `share_of_sessions`.
+  Si la página del medio es estructural, apunta a fricción de acceso.
+
+## 4. ¿Qué páginas hacen que la gente siga? (engagement)
+
+El abandono es mucho mayor en los primeros pasos, así que cada página se compara con la página promedio **en el mismo paso**
+(estandarización indirecta). Tabla `engagement_by_position` (`state, position, visits, continuation_rate, base_continuation_rate,
+continuation_vs_base_pts, expected_continuations, avg_remaining_steps, low_confidence`), posiciones 1…`max_position`.
+
+- `continuation_rate`: de las visitas a la página en el paso k, % seguidas de otro paso.
+- **`engagement_index`** = Σₖ continuaciones observadas ÷ Σₖ (visitasₖ × tasa base del paso k). > 1 = la gente sigue más que tras
+  la página promedio. Intervalo (decidido: intervalo de Poisson exacto sobre las observadas, dividido por las esperadas).
+- `engagement_reading`: `above` / `below` si todo el intervalo está por encima / debajo de 1; si no `typical`.
+- `expected_remaining_steps` (del Markov) y `avg_remaining_steps` (observado).
+
+## 5. ¿A dónde va la gente después? (`edges`)
+
+`edges`: `src, dst, transitions, sessions, prob` (de los movimientos que salen de `src`, % que van a `dst`).
+Por página: `next_step_entropy` (bits), `next_step_choices` = 2^entropía (número equivalente de opciones), `top_next_state`,
+`top_next_share`. En journeys de engagement: a dónde va la gente después del nodo de inicio.
+
+## 6. Embudos (`funnel_summary`, solo journeys con meta)
+
+`funnel, entry_node, complete_node, interrupt_node, sessions_entry, completed_rate, interrupt_next_rate,
+completed_rate_if_interrupt, completed_rate_if_no_interrupt, sessions_completed_without_entry`. Las tasas se guardan como
+fracción. `sessions_completed_without_entry` es una pregunta de tracking para los dueños de los datos.
+
+## 7. Cadena de Markov absorbente
+
+- **Estados transitorios:** `Start` + cada página. **Absorbentes:** meta primaria (si hay), cada terminal de `other_terminals`,
+  `Exit site`.
+- Transiciones estimadas de `runs` (máxima verosimilitud). El último paso de una sesión que no llegó a un terminal va a `Exit site`.
+- Por página: `p_goal`, `p_other_terminal`, `p_exit` (probabilidades de absorción) y `expected_steps` (pasos hasta terminar,
+  incluyendo el actual; filas de la matriz fundamental). Detalle por terminal en `markov_absorption` (`state, terminal, prob,
+  expected_steps`).
+- **Validación obligatoria:** `p_goal(Start)` = tasa observada de meta (y pasos esperados desde Start = promedio observado) con
+  tolerancia 1e-9. Si falla, la corrida falla.
+- **Con memoria (path-aware):** estado = (página previa, página). Si el par tiene menos de `min_path_visits` visitas, usa
+  (*, página) (**backoff**). Tabla `markov_path_states`: `prev_state, state, level (pair | backoff), pair_visits, p_goal,
+  expected_steps`.
+- Se omite en grupos con menos de `min_segment_sessions` (registrado en `segment_coverage`).
+
+## 8. Red (`step_metrics` + detalle)
+
+Grafo dirigido ponderado por transiciones (aristas con ≥ `min_edge_transitions`): `pagerank`, `betweenness`, `in_strength`,
+`out_strength`, `in_degree`, `out_degree`, `community` (detección de comunidades con semilla fija y **desempate por nombre de
+página** para que sea determinista), pares recíprocos.
+
+**Huecos de enlace** (`link_gaps`): pares de páginas que se visitan en la misma sesión pero rara vez una justo después de la otra:
+`a, b, sessions_a, sessions_b, sessions_both, co_visit_lift (P(ambas) / P(a)·P(b)), sessions_direct, direct_share, detour_sessions,
+link_reading (possible_missing_link | linked | weak_association)`. Umbrales de la lectura.
+
+## 9. Scores por paso y por sesión
+
+`events_scored` (uno por paso) y `session_scores` (uno por sesión), para dashboards y modelos.
+
+| Score | Definición |
+|---|---|
+| `intent_score` | Journeys con meta: probabilidad de llegar a la meta desde este paso dado página **y** página previa (= `intent_score_path`; `intent_score_page` usa solo la página; `intent_path_level` = pair/backoff) |
+| `high_intent_flag` | `intent_score` ≥ 2 × tasa base de meta |
+| `drop_off_risk` | Probabilidad de salir del sitio desde este paso |
+| `friction_risk` | Probabilidad de que el siguiente movimiento sea backtrack, dado de dónde viene |
+| `friction_risk_band` | Low (< 0.8 × página típica) · Medium · High (> 1.2 ×) |
+| `engagement_score` | Todos: pasos adicionales esperados desde este paso |
+| `continuation_prob` | Probabilidad de otro paso para esta página en esta posición |
+| Banderas | `is_revisit, is_bounce_back, is_backtrack_next, is_goal_step, is_structural, after_goal, before_funnel, step_position` |
+
+`session_scores`: `n_steps, distinct_pages, achieved, max_intent_pre_goal, high_intent_session, max_intent_discovery (+ página),
+max_intent_pre_funnel (+ página), avg_drop_off_risk_pre_goal, arrivals, session_friction_score, arrivals_pre_goal,
+max_engagement_score`.
+
+En journeys sin meta las columnas de intención quedan vacías y `engagement_score` es el principal.
+
+### 9.1 Validación del score (`intent_validation`)
+
+AUC del score para separar sesiones que llegan a la meta, **fuera de muestra**: el modelo se ajusta con sesiones anteriores a un
+corte (`cutoff`) y se evalúa en las posteriores. AUC exacto desde conteos (Mann-Whitney con rango promedio para empates).
+Columnas: `scope, model (page | path), train_sessions, test_sessions, cutoff, auc_in_sample, auc_out_of_sample`.
+(decidido: últimos 20 % de días de la ventana).
