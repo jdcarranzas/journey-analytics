@@ -27,20 +27,26 @@ Requires [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv).
 
 ```bash
 uv sync
-uv run ja --version
+uv run ja validate configs/eventos.json                                   # journey type and derived fields
+uv run ja synth                                                           # regenerate synthetic data (deterministic)
+uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31     # tables/*.parquet + run.json
+uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 ```
+
+See [`harness/README.md`](harness/README.md) for the regression harness.
 
 ## How it's tested
 
 ```bash
-uv run ruff check . && uv run ruff format --check .
-uv run pyright
-uv run pytest
+just check        # hygiene, format, lint, types, tests (same as CI)
+just regression   # golden master + determinism on the 4 synthetic journeys
 ```
 
-CI runs the same steps on every push and pull request.
+Unit tests use hand-computed values and hypothesis properties; the synthetic data carries planted quality problems and effects
+with known counts (`harness/synthetic/*_truth.json`); the golden master pins every output table by hash.
 
 ## Project status
 
-Early development: repository skeleton (story JA-01 of batch 01). Only synthetic data is used; no real data from any
+Early development. Done: config, synthetic data with planted truth, Builder (events, runs, sessions) and the regression harness
+(batch 01, JA-01…JA-07). Next: Explore, Friction, Paths and reports. Only synthetic data is used; no real data from any
 organization.

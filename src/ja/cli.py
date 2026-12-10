@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+import sys
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -34,6 +35,10 @@ def main(
     ] = False,
 ) -> None:
     """Journey Analytics."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
 
 
 def parse_overrides(values: list[str] | None) -> list[dict[str, Any]]:
@@ -89,12 +94,51 @@ def synth(
 
 
 @app.command()
-def run() -> None:
-    """Corre el pipeline completo (pendiente)."""
-    typer.echo("ja run: pendiente")
+def run(
+    config: str,
+    out: Annotated[Path, typer.Option("--out", help="Carpeta de salida (tables/ y run.json).")],
+    set_: SetOption = None,
+    window: Annotated[int | None, typer.Option("--window", help="Sobreescribe analysis.window_days.")] = None,
+    now: Annotated[str | None, typer.Option("--now", help="Sobreescribe run.now (YYYY-MM-DD o fecha y hora).")] = None,
+    run_ts: Annotated[str | None, typer.Option("--run-ts", help="Momento de la corrida (inyectable).")] = None,
+) -> None:
+    """Corre el pipeline completo y guarda tablas, run.json y tiempos por etapa."""
+    from ja.builder import BuilderCheckError
+    from ja.harness.run import run_pipeline
+
+    overrides = parse_overrides(set_)
+    if window is not None:
+        overrides.append({"analysis": {"window_days": window}})
+    if now is not None:
+        overrides.append({"run": {"now": now}})
+    load_or_exit(config, overrides)
+    try:
+        info = run_pipeline(config, out, overrides, datetime.fromisoformat(run_ts) if run_ts else None)
+    except BuilderCheckError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    tables = ", ".join(f"{name}={rows}" for name, rows in info["tables"].items())
+    typer.echo(f"{info['journey_id']}: {tables} -> {out.as_posix()}")
 
 
 @app.command()
-def compare() -> None:
-    """Compara dos corridas tabla por tabla (pendiente)."""
-    typer.echo("ja compare: pendiente")
+def compare(
+    a: str,
+    b: str,
+    atol: Annotated[float, typer.Option("--atol", help="Tolerancia absoluta para columnas float.")] = 0.0,
+) -> None:
+    """Compara dos corridas (o un golden y una corrida) tabla por tabla."""
+    from ja.harness.compare import compare as compare_runs
+
+    identical, report = compare_runs(a, b, atol)
+    typer.echo("\n".join(report))
+    if not identical:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def golden(run_dir: str, golden_dir: str) -> None:
+    """Escribe el golden master (hashes por tabla y columna + filas) desde una corrida."""
+    from ja.harness.compare import write_golden
+
+    typer.echo(f"escrito {write_golden(run_dir, golden_dir).as_posix()}")

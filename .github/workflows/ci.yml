@@ -50,3 +50,30 @@ jobs:
         with: { enable-cache: true }
       - run: uv sync --locked
       - run: uv run pytest
+
+  golden:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true }
+      - run: uv sync --locked
+      - run: uv run python scripts/regression.py --golden
+      - name: Tablas de la corrida
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-run-tables
+          path: out/regression/a
+          retention-days: 7
+
+  determinism:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true }
+      - run: uv sync --locked
+      - run: uv run python scripts/regression.py --determinism

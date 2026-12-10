@@ -82,3 +82,5 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 
 Para no versionar parquet grandes, el golden master guarda **hashes por tabla** (esquema + contenido ordenado) y un resumen; las
 tablas completas se suben como artefacto del job.
+Formato: `harness/golden/<journey>/golden.json` (`ja-golden/1`) con filas, esquema, hash por columna y hash por tabla. Se
+reescribe con `just golden-update`.
