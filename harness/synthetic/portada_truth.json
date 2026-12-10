@@ -1,0 +1,112 @@
+{
+  "journey_id": "portada",
+  "generator_version": 1,
+  "seed": 20261210,
+  "base_date": "2026-03-01",
+  "n_days": 153,
+  "scale": 1.0,
+  "rows": 35797,
+  "clean": {
+    "rows": 35628,
+    "sessions": 11114,
+    "users": 8105,
+    "sessions_without_start_node": 889,
+    "same_second_rows": 1062,
+    "same_second_same_state_rows": 863
+  },
+  "quality": {
+    "identical_duplicate_rows": 107,
+    "null_user_rows": 18,
+    "null_session_rows": 14,
+    "null_timestamp_rows": 11,
+    "unparseable_timestamp_rows": 7,
+    "future_timestamp_rows": 12,
+    "blank_state_rows": 71,
+    "placeholder_state_rows": 143,
+    "whitespace_state_rows": 107,
+    "case_variant_rows": 107,
+    "negative_dwell_rows": 18,
+    "dwell_over_1_day_rows": 20,
+    "event_id_in_multiple_sessions_rows": 7,
+    "sessions_with_multiple_users": [
+      {
+        "visit_id": "v49b443d0ac39",
+        "users": [
+          "u2028bfd4f3ca",
+          "u943eb8abd962"
+        ]
+      }
+    ],
+    "extra_columns": [
+      "browser_language",
+      "screen_resolution"
+    ]
+  },
+  "effects": [
+    {
+      "id": "friction_with_cost",
+      "page": "Comparador",
+      "expect": "friction_reading = friction ('Posible fricción')",
+      "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
+      "planted_p_back": 0.45,
+      "observed": {
+        "arrivals": 1047,
+        "bounce_backs": 462,
+        "bounce_back_rate": 0.441261
+      }
+    },
+    {
+      "id": "backtrack_without_cost",
+      "page": "Galería",
+      "expect": "friction_reading = navigation ('Explorando')",
+      "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
+      "planted_p_back": 0.45,
+      "observed": {
+        "arrivals": 1401,
+        "bounce_backs": 630,
+        "bounce_back_rate": 0.449679
+      }
+    },
+    {
+      "id": "drift_week",
+      "week_start": "2026-06-29",
+      "src": "Noticias",
+      "dst": "Perfil",
+      "expect": "is_drift_week = true esa semana (link nuevo src → dst)",
+      "observed": {
+        "transitions_that_week": 45,
+        "median_other_weeks": 0
+      }
+    },
+    {
+      "id": "worse_route",
+      "route": [
+        "Portada",
+        "Ofertas"
+      ],
+      "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
+      "observed": {
+        "sessions": 1028,
+        "return_30d_rate": 0.093385,
+        "overall_return_30d_rate": 0.254454
+      }
+    },
+    {
+      "id": "spike_day",
+      "date": "2026-06-17",
+      "expect": "día inusual (is_anomalous) por pico de tráfico",
+      "observed": {
+        "sessions": 193,
+        "median_daily_sessions": 72
+      }
+    },
+    {
+      "id": "missing_day",
+      "date": "2026-05-12",
+      "expect": "día faltante (is_missing); missing_days = 1",
+      "observed": {
+        "sessions": 0
+      }
+    }
+  ]
+}
