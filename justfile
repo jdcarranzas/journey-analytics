@@ -21,3 +21,11 @@ types:
 
 test:
     uv run pytest
+
+# Golden master y determinismo de los 4 journeys sintéticos
+regression:
+    uv run python scripts/regression.py
+
+# Reescribe harness/golden/ (solo si el PR explica qué tablas cambian y por qué)
+golden-update:
+    uv run python scripts/regression.py --update

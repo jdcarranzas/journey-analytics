@@ -1,0 +1,361 @@
+{
+  "schema": "ja-golden/1",
+  "journey_id": "eventos",
+  "now": "2026-07-31 23:59:59.999999",
+  "tables": {
+    "events": {
+      "rows": 41131,
+      "table_hash": "a7d32fc68e3982eb8ae3240216aba6d47fcc7c05413a59cfb3e9694b09afe40f",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "user_id",
+          "String"
+        ],
+        [
+          "session_id",
+          "String"
+        ],
+        [
+          "hit_id",
+          "String"
+        ],
+        [
+          "state_raw",
+          "String"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "ts",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "dwell_reported",
+          "Float64"
+        ],
+        [
+          "visit_num",
+          "Int64"
+        ],
+        [
+          "order_tiebreak",
+          "Int64"
+        ],
+        [
+          "hit_idx",
+          "Int64"
+        ],
+        [
+          "prev_state",
+          "String"
+        ],
+        [
+          "next_state",
+          "String"
+        ],
+        [
+          "secs_to_next",
+          "Float64"
+        ],
+        [
+          "is_entry",
+          "Boolean"
+        ],
+        [
+          "same_ts_as_prev",
+          "Boolean"
+        ],
+        [
+          "channel",
+          "String"
+        ],
+        [
+          "device",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "6bf45f441f1db2708a9737c1d8dd3e8d98f5b06f6a1affec1c048289ecf9faa4",
+        "user_id": "4948119e8f55f8202bec6dc9ea6713726a71e1767d12004347031499e9aa4248",
+        "session_id": "e4fa6f65bdbf369236420020c14ebe6e221f49818f93bf27fc956e502184dce9",
+        "hit_id": "a820b9196a22c11f91320f11e3502e763a2be08eb295e7facdfa56d7979f0e2c",
+        "state_raw": "49fe14c688175ff36f73b0e49aad315ebae55ed0b6b7be8a10a5dc515a882a28",
+        "state": "3d56049ff75e82a51d246ef51b60aab7c7b29088efb18bb933e6451ded7795e7",
+        "ts": "8b0373be191fea906be9b021f939fee7f12aecbc313c2953fdb28831771abd84",
+        "dwell_reported": "d381043320e2b64ebf5cf304158c2b4cb8d0050deb73b200143ed2811dec0175",
+        "visit_num": "0e794155f99f8a918afed42092ed8826db97c754f4886ca3c731f8e21974e07b",
+        "order_tiebreak": "0aecc2a796f847052ee8c9c10a8d20231644c54361c9cb649428f3e1469972f6",
+        "hit_idx": "0aecc2a796f847052ee8c9c10a8d20231644c54361c9cb649428f3e1469972f6",
+        "prev_state": "fa7f1e0ee79d9247b6ed70ad716f4e364223143c32c55578cb1b0088c5b49e04",
+        "next_state": "060ba77bfcab61e1a5beec977fae0eb62d9ffb42fac7651007c087ed543a2145",
+        "secs_to_next": "3cee5737f02bac966e98ac032adfe79e1089020a8a1a7312c1deee1a8bc32057",
+        "is_entry": "02aec746b0c9253513a34887fd35f91afb60f872efafcef61a7764f49b5afef4",
+        "same_ts_as_prev": "467b852b541abb257f5b8252dd00aacffc80309aaad1f8f06179167d082edabe",
+        "channel": "8403a29c2499983a6d3580ba4f0525558d6f0c92202d1e731603fd1b42276529",
+        "device": "f05b12342f332fd71d4e456a6d4a29a4ed7396bdfb4311b2f1109badccf18199"
+      }
+    },
+    "runs": {
+      "rows": 38043,
+      "table_hash": "e49f19d6a3ac4f29e8d9d01bb6777f839bfe390026e794925452d91fd7f40ea2",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "user_id",
+          "String"
+        ],
+        [
+          "session_id",
+          "String"
+        ],
+        [
+          "run_idx",
+          "Int64"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "run_start_ts",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "hits_in_run",
+          "Int64"
+        ],
+        [
+          "dwell_run",
+          "Float64"
+        ],
+        [
+          "is_exit_run",
+          "Boolean"
+        ],
+        [
+          "prev_run_state",
+          "String"
+        ],
+        [
+          "is_revisit",
+          "Boolean"
+        ],
+        [
+          "is_pingpong",
+          "Boolean"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "0570f9973471c1065705c821122b2a87a182ef9d59a0a9c3b670fe98ea9bcaed",
+        "user_id": "5b4b59b299b64bd1a28f4ff22664d7e4a49a5166d005a49645a45f0baeb7b8f5",
+        "session_id": "82bd050052806240eab5c66fe5fa1d32be2fa9df18dd65f8eac0477042883e4c",
+        "run_idx": "222ce178c2513252525a776811e2b50545591ed4eb8b1a1d07c666199cf7c3ca",
+        "state": "43dd4c589abbbc2191b8fb73c1cd539a1ef358b6b4e92bbd790d4e7082455b71",
+        "run_start_ts": "4cb912c7162fd3d6d60f4decdc5863d3caacec2571ce5535bffe4e87e09a60d5",
+        "hits_in_run": "b25997a8327e879ca94e4bdf2bec2f2050a487b0ac854a95e3630507bfb855ec",
+        "dwell_run": "f29e2fd8de61115156ab74412556654ef5fd446141c8dda98435d2f863a6b30e",
+        "is_exit_run": "609766c409fd1bb2a814bcad8177d3df9b43bff66bc6fb4e93658c8f50692116",
+        "prev_run_state": "9d3fbc4a507a96db365ea9fcb3fe28929c6fcaab339ac8c7b7439b6f9f29e17b",
+        "is_revisit": "2996f5fb3112bc96726d97032bd5b54d4d535a091ad6bf8d4e24c78923787c0a",
+        "is_pingpong": "7e8bf3753d49dbf27aab2d2c90a3a76b3b586a4f246a7d5055701c29e2b1a6f3"
+      }
+    },
+    "sessions": {
+      "rows": 13103,
+      "table_hash": "1ce310a1c99e2c48b46dc4698f791b75786aa6b6bffe3f3d57a8a02760562040",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "user_id",
+          "String"
+        ],
+        [
+          "session_id",
+          "String"
+        ],
+        [
+          "n_steps",
+          "Int64"
+        ],
+        [
+          "n_distinct_states",
+          "Int64"
+        ],
+        [
+          "n_revisits",
+          "Int64"
+        ],
+        [
+          "n_pingpong",
+          "Int64"
+        ],
+        [
+          "n_hits",
+          "Int64"
+        ],
+        [
+          "total_dwell_secs",
+          "Float64"
+        ],
+        [
+          "session_start",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "session_end",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "duration_secs",
+          "Float64"
+        ],
+        [
+          "is_single_step",
+          "Boolean"
+        ],
+        [
+          "path",
+          "List(String)"
+        ],
+        [
+          "path_str",
+          "String"
+        ],
+        [
+          "entry_state",
+          "String"
+        ],
+        [
+          "exit_state",
+          "String"
+        ],
+        [
+          "session_rank",
+          "Int64"
+        ],
+        [
+          "visit_type",
+          "String"
+        ],
+        [
+          "days_since_prev_session",
+          "Float64"
+        ],
+        [
+          "next_session_start",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "days_to_next_session",
+          "Float64"
+        ],
+        [
+          "returned_7d",
+          "Int8"
+        ],
+        [
+          "returned_14d",
+          "Int8"
+        ],
+        [
+          "returned_30d",
+          "Int8"
+        ],
+        [
+          "returned__return_30d",
+          "Int8"
+        ],
+        [
+          "outcome__registration",
+          "Int8"
+        ],
+        [
+          "outcome__registration__step",
+          "Int64"
+        ],
+        [
+          "attempted__registration",
+          "Int8"
+        ],
+        [
+          "achieved_primary_goal",
+          "Int8"
+        ],
+        [
+          "attempted",
+          "Int8"
+        ],
+        [
+          "start_step",
+          "Int64"
+        ],
+        [
+          "pre_start_node",
+          "String"
+        ],
+        [
+          "steps_before_start",
+          "Int64"
+        ],
+        [
+          "channel",
+          "String"
+        ],
+        [
+          "device",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "217dfa86f2b6ed70659365a9dad3d6448a32905ece69c3d2bcfe4b239f7b77fc",
+        "user_id": "37834c98beff5f3ab57494440f53bce53b24f132c77d33236c51d0cb0601b269",
+        "session_id": "3b2ba49703393c8d5291d00539d819ef5c11335eb0665c4fc8018df3a3607999",
+        "n_steps": "bf0fb890862dbc353ca685eae862f25267ec391598320c48db3d0e372bfdfcb7",
+        "n_distinct_states": "962f1cbc009b392661d3419c5315f2c6a988a96f483a526d600745abe32c4d33",
+        "n_revisits": "3e55e04c2a277f9eed5b944315e31e1b31fe1b76f9aad8d14625fbd206b2eb61",
+        "n_pingpong": "43dec28c76738d2f6d6d9a7951c208e8785fbdacf811528b7508271840e2290f",
+        "n_hits": "47ec4135e1d5d19f200af0abb9d72cabc11bf5a74f5ede426879ede901d4649e",
+        "total_dwell_secs": "56dd3ecba64150f39ed0bc359759c2e8ca7cb7a98e0c72e964908f324ba436ee",
+        "session_start": "a2a4d3f32a23993bf46670bb5860f830cee55e8ec28d90c42541fca319a54cd9",
+        "session_end": "0b88aca2dd6ae8e43ad1836db5977d34df01ce85edc8ca17472cae1cd7e9938e",
+        "duration_secs": "22856629377dc26635f00f3404b718f3493151f6a49e3fdecec64087f3ddc62b",
+        "is_single_step": "06ce76245e84f5657998ce1dd21951376c019bb272c2c88d3fdad5079549474f",
+        "path": "29ffc5a0667fe314ededb3a199e23e01f937e57350ce6be183a5bcf397a18ab0",
+        "path_str": "9122073c07373aa79a1b3f159eb187e51b229704f74b8cfe014c95187301cc2d",
+        "entry_state": "409236224631945967ca3ae078c68c1de05d8131c4966dbe553b37455fbcf3fd",
+        "exit_state": "e0c754c44bfb08d3bf5d705f425dd61eb352caaf83b15918c24bc585a68e8d80",
+        "session_rank": "f4f1b8036443170995945bf9e4e596060f77d082b56a3f60f91cdb0d7cab43c6",
+        "visit_type": "c0a5daebafd731995d1bcaebc473c7b96be327086855ea278c9898782ff2a9b0",
+        "days_since_prev_session": "0ad13f11ce616ecc6d1ac027dbdd6acde84a6d1578940a6c124e35e120aa8f78",
+        "next_session_start": "abf3a2dc1cd36e1a3e10024937c7aa7a7db712e1b86292fe1457eec7c5c56320",
+        "days_to_next_session": "d67cbcfaabca010fd7551f332c0c0f5d4e1e0d27619fe6653d635c90190fcb22",
+        "returned_7d": "a785a3ebcf4b71ef2cffdddc02495f085a10f5ef1d7fe843d2bc1e59d4281631",
+        "returned_14d": "0a3a0c05bc71fccc9e278fd12da6eb9a9a675bb862da8f3b72fe31a4d7a01368",
+        "returned_30d": "24783ad59a9b836c9c7196cb1584334d8b1822925fc4febb9c0cf8d306cb019b",
+        "returned__return_30d": "24783ad59a9b836c9c7196cb1584334d8b1822925fc4febb9c0cf8d306cb019b",
+        "outcome__registration": "1900560557ad5f58347e47c023e075dd13022456325c159ee07bb0c4c30e15e2",
+        "outcome__registration__step": "e04ca1604faea6076b6dc9e396865273203607217564a1f2ccb6a358396c21fc",
+        "attempted__registration": "cad687705e3c5e417c1193246a73d30ba0d02c34a7db76c5e1a978ac19b23150",
+        "achieved_primary_goal": "1900560557ad5f58347e47c023e075dd13022456325c159ee07bb0c4c30e15e2",
+        "attempted": "cad687705e3c5e417c1193246a73d30ba0d02c34a7db76c5e1a978ac19b23150",
+        "start_step": "96fe865bdc9af3e86523e0be07976ca5d1b28cb4f7ce126564b36e4998048317",
+        "pre_start_node": "fec18d6ad1db560d93a76d9e0537a7fee6d44b1d023670e3b506a80685cb9d16",
+        "steps_before_start": "d3250cbe955dbdb6c6c50b82877ff56054411abe271e84afb37c809631e6c67d",
+        "channel": "597427b5fa2dc1a06f25c8e96f7a5fa4aa274fabdf6fdf09fce61b995da6f3e0",
+        "device": "85c629fc75eb2bf2c73eb0d54867fda555757d2799ca889451ddd1c6695916f7"
+      }
+    }
+  }
+}
