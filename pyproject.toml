@@ -1,0 +1,63 @@
+[project]
+name = "journey-analytics"
+version = "0.1.0"
+description = "Generic, config-driven engine for analyzing navigation journeys from hit-level data"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "polars>=1.20",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "networkx>=3.3",
+    "pydantic>=2.8",
+    "typer>=0.12",
+]
+
+[project.scripts]
+ja = "ja.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ja"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # textos en español: tildes, "›" y comillas tipográficas son intencionales
+
+[tool.ruff.lint.isort]
+known-first-party = ["ja"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+strict = ["src"]
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=ja --cov-report=term-missing:skip-covered --cov-report=xml"
+
+[tool.coverage.run]
+branch = true
+source = ["ja"]
+omit = ["src/ja/__main__.py"]
