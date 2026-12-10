@@ -1,0 +1,178 @@
+# Tanda 02 · Explore: volumen, chequeos, estabilidad, deriva y hallazgos
+
+**Objetivo de la tanda:** al cerrarla, `uv run ja run configs/<journey>.json` produce las tablas de Explore de
+`docs/spec/03-explore.md` para los 4 journeys sintéticos, y Explore **recupera la verdad plantada que le toca**: los conteos de
+calidad de `_truth.json`, el día faltante (2026-05-12), el día con pico (2026-06-17) y la semana de deriva (2026-06-29, con
+su página de origen) en los 4 journeys, sin falsos positivos de deriva en las demás semanas.
+
+Orden obligatorio: JA-10 → JA-11 → JA-12 → JA-13 → JA-14 → JA-15 → JA-16.
+
+Reglas que valen para toda la tanda:
+- Cada historia agrega tablas a la salida: el golden cambia **solo** por las tablas nuevas (las del Builder siguen `ALL
+  IDENTICAL`) y el PR corre `just golden-update` y lo explica.
+- Umbrales `warn` / `fail` de la data card como constantes de `ja.explore` con los valores de spec 03 §2 (ver P3).
+- Todo texto de hallazgos se redacta como asociación, nunca como causa.
+
+---
+
+## JA-10 · Base de Explore y volumen diario (`eda_base`, `eda_daily`)
+
+**Como** analista, **quiero** ver el tráfico diario contra lo esperado, **para** saber qué días faltan o son inusuales antes de
+leer cualquier otro número.
+
+**Criterios de aceptación**
+- [ ] Paquete `ja.explore` y etapa `explore` en `ja run` (después del Builder; tiempo propio en `run.json` → `timings_secs`).
+- [ ] `eda_base`: los hits de la ventana con las columnas que fije la precisión de spec de esta historia (ver P1).
+- [ ] `eda_daily` con las columnas de spec 03 §1; un día sin datos dentro de la ventana aparece con 0 y `is_missing = true`.
+- [ ] Nivel esperado: mediana de los mismos días de la semana en ±4 semanas, escalada por la mediana móvil de 7 días; z robusto
+      con `ja.stats.robust_z`; `is_anomalous` si |z| > 3.5. Casos de borde documentados (pocas semanas, MAD = 0).
+- [ ] Test con una serie chica escrita a mano (nivel, z, faltante, MAD = 0).
+- [ ] Verdad plantada, en los 4 journeys: 2026-05-12 `is_missing`; 2026-06-17 `is_anomalous` con `sessions_z` > 3.5.
+
+**Spec:** 03 §1, 01 §6, 07 §1.3. **Depende de:** JA-09.
+**Fuera de alcance:** data card (JA-11), gráficos.
+
+---
+
+## JA-11 · Data card I: chequeos de fuente y de calidad
+
+**Como** analista, **quiero** una tarjeta con el estado de cada chequeo de datos, **para** decidir de un vistazo si puedo confiar
+en la fuente.
+
+**Criterios de aceptación**
+- [ ] `eda_data_card` con las columnas de spec 03 §2 y estados `ok` / `warn` / `fail` / `info`.
+- [ ] Chequeos de fuente y calidad: nulos (usuario, sesión, tiempo, segmentos, página), timestamps ilegibles y futuros, `dwell`
+      negativo / nulo / > 1 día, espacios, variantes de mayúsculas, duplicados, mismo nodo en el mismo segundo, `event_id` en
+      varias sesiones, sesión con varios usuarios, sesiones > 24 h, placeholders.
+- [ ] Tamaño y tiempo: `rows`, `users`, `sessions`, `distinct_states`, `top5_states_hit_share_pct`, `peak_hour_of_day`,
+      `rows_kept_in_base_pct`, `window_days`, `complete_weeks`, `missing_days`, `anomalous_days`, `avg_daily_sessions`,
+      `daily_sessions_cv`.
+- [ ] Efecto del tope de nodos (`nodes_kept_by_cap`, `other_label_hits_pct`, `sessions_touching_other_label_pct`,
+      `steps_merged_by_cap_pct`): en `articulos`, `info`; sin tope, la fila dice `n/a` en `note`.
+- [ ] Denominadores según P2, escritos en `note`.
+- [ ] Test por umbral: un valor justo debajo y justo encima de `warn` y de `fail`.
+- [ ] Verdad plantada: cada conteo de `_truth.json` se reproduce como valor de su chequeo (mismas cantidades que el verificador
+      de JA-08) en los 4 journeys.
+
+**Spec:** 03 §2, 01 §1–§3, §6. **Depende de:** JA-10.
+**Fuera de alcance:** chequeos de estabilidad y deriva (JA-13, JA-14).
+
+---
+
+## JA-12 · Sesiones y usuarios (`eda_session_profile`, `eda_user_profile`)
+
+**Como** analista, **quiero** perfiles de sesión y de usuario, **para** saber cuánto navega la gente y cuántos logran la meta.
+
+**Criterios de aceptación**
+- [ ] `eda_session_profile` (una fila por sesión de la ventana) con `achieved_goal` / `attempted_goal` / no logró y
+      `hits_pre_funnel`.
+- [ ] `eda_user_profile` (una fila por usuario), con la marca de usuario observable (primera sesión ≥ 30 días antes del fin).
+- [ ] Métricas de spec 03 §3 en la data card (`info`): pasos, hits por sesión (mediana, media, p90), sesiones por usuario (solo
+      observables), usuarios de una sola sesión, `session_goal_rate_pct` y `user_goal_rate_pct` (solo journeys con meta).
+- [ ] Chequeo de calidad: hallazgo si > 1 % de las sesiones que logran la meta no pasan por un nodo de intento.
+- [ ] Test: `user_goal_rate_pct` ≥ `session_goal_rate_pct` (propiedad con hypothesis sobre sesiones chicas).
+- [ ] Engagement y educativo: las columnas de meta quedan nulas y no hay filas de meta en la data card.
+
+**Spec:** 03 §3, 01 §5.5. **Depende de:** JA-11.
+
+---
+
+## JA-13 · Qué miran, quién visita y estabilidad de páginas
+
+**Como** analista, **quiero** saber qué páginas concentran el tráfico, cómo cambia el mix por semana y qué páginas son
+inestables, **para** no confundir un cambio de tracking con un cambio de comportamiento.
+
+**Criterios de aceptación**
+- [ ] `eda_state_weekly` (`week, state, sessions, week_sessions, share, complete_week`); semanas lunes–domingo.
+- [ ] Participación en vistas por nodo y concentración (páginas que cubren el 80 % de las sesiones, con
+      `ja.stats.paths_for_share`).
+- [ ] Mix semanal de cada segmento; `max_weekly_<segmento>_share_swing_pts` y `users_with_multiple_<segmento>_values_pct` en la
+      data card; `users_observable_pct`.
+- [ ] `eda_state_stability` con las columnas y flags de spec 03 §5 (`late_start`, `early_end`, `gaps`, `volatile`,
+      `level_shift`, `low_volume`), solo sobre semanas completas.
+- [ ] Data card: `states_appearing_late_or_ending_early` y `unstable_states` con sus umbrales.
+- [ ] Test por flag con una serie semanal escrita a mano.
+- [ ] Verdad plantada: la página destino de la semana de deriva (p. ej. "Mapa de sedes" en `eventos`) existe desde el primer
+      día, así que **no** sale `late_start`: la deriva es un link nuevo, no una página nueva (eso lo detecta JA-14).
+
+**Spec:** 03 §2, §4, §5. **Depende de:** JA-12.
+
+---
+
+## JA-14 · Deriva de navegación (`eda_navigation_drift`)
+
+**Como** analista, **quiero** detectar las semanas en que cambió la forma de navegar, **para** separar un rediseño o un link nuevo
+de un cambio en el mix de tráfico.
+
+**Criterios de aceptación**
+- [ ] `eda_navigation_drift` por semana con `js_flow`, `js_joint`, `js_entry` (JS base 2 con `ja.stats.js_divergence`),
+      `js_flow_noise` (simulación multinomial con la distribución de la ventana, generador `rng_for(run.seed, "explore.drift")`,
+      50 réplicas, mediana), `js_flow_excess`, `flow_z`, `is_drift_week` (`flow_z` > 3.5) y `top_drift_node`.
+- [ ] Data card: `navigation_drift_weeks` (1 / 3) y `median_weekly_flow_divergence`.
+- [ ] Determinismo: dos corridas → `ALL IDENTICAL` (la simulación no usa el generador global).
+- [ ] Test chico: un grafo de 3 páginas con una semana en la que aparece un link nuevo → esa semana es la única con deriva.
+- [ ] Verdad plantada, en los 4 journeys: la semana del 2026-06-29 tiene `is_drift_week = true` y `top_drift_node` = la página
+      de origen de `_truth.json` (`Calendario`, `Noticias`, `Índice`, `Inicio guía`); ninguna otra semana completa sale con
+      deriva (o el PR muestra cuáles y por qué).
+
+**Spec:** 03 §6, 08 §2.1, §5. **Depende de:** JA-13.
+
+---
+
+## JA-15 · Hallazgos y resumen (`eda_findings`, `eda_summary`)
+
+**Como** analista, **quiero** los hallazgos en oraciones y un resumen con los números, **para** leer Explore en un minuto y que
+un agente pueda redactar sin inventar.
+
+**Criterios de aceptación**
+- [ ] `eda_findings` con las columnas de spec 03 §7; una regla por hallazgo, cada una con su test (dispara / no dispara).
+- [ ] Hallazgos mínimos: chequeos en `warn`/`fail`, días faltantes e inusuales, semanas de deriva, salto de mix > 10 pts,
+      páginas inestables, meta lograda sin intento (> 1 %), usuarios no observables (caveat).
+- [ ] Orden de lectura determinista: severidad → categoría → `finding_id`.
+- [ ] `eda_summary`: `facts_json` (journey, config, volumen, calidad, cobertura, nodos, segmentos, sesiones, usuarios, meta),
+      `brief_markdown` y `n_findings`.
+- [ ] Test: todo número de `brief_markdown` existe en `facts_json` o en `eda_findings.value`; ningún texto usa lenguaje causal
+      (lista de palabras prohibidas en el test).
+- [ ] Verdad plantada: los 4 journeys tienen hallazgos de día faltante, día inusual y semana de deriva.
+
+**Spec:** 03 §7, 00 (principios). **Depende de:** JA-14.
+**Fuera de alcance:** redacción con IA; el reporte HTML (tanda 06).
+
+---
+
+## JA-16 · Explore en el harness: verdad plantada recuperada y métricas
+
+**Como** desarrollador, **quiero** que el harness confirme que Explore recupera lo plantado y que lo publique, **para** tener la
+evidencia en cada PR y en la página del portafolio.
+
+**Criterios de aceptación**
+- [ ] `ja verify truth <dir>` (o extensión de `ja verify`): compara la salida de Explore con `_truth.json` y lista cada efecto
+      como `recovered` / `missed` (calidad, día faltante, pico, deriva).
+- [ ] Corre en `just regression` para los 4 journeys; falla si algún efecto de Explore sale `missed`.
+- [ ] `metrics.extra.json` generado por la regresión con `extra.planted_truth_recovered` / `planted_truth_total` (lo recoge el
+      job `metrics` del estándar) y tiempos por etapa.
+- [ ] `harness/README.md` y `docs/spec/08-harness.md` §2.1 dicen qué efectos verifica Explore.
+
+**Spec:** 08 §2.1, §4, §6. **Depende de:** JA-15.
+
+---
+
+## Preguntas para revisar antes de empezar
+
+- **P1 · Columnas de `eda_base`.** La spec la lista en 07 §1.3 pero no define sus columnas. Propuesta: los hits de la ventana
+  con las columnas de `events` + `date`, `week`, `hour`. ¿O debería ser la base **antes** de limpiar (para los chequeos de
+  fuente)?
+- **P2 · Denominador de los chequeos de fuente.** Spec 03 dice que Explore corre "antes del Builder para los chequeos de
+  fuente". Los nulos, ilegibles y duplicados no se pueden ubicar en la ventana (no tienen fecha válida). Propuesta: chequeos de
+  fuente sobre **todas las filas leídas** (`run.json` → `source.rows_read`); el resto, sobre la ventana. ¿De acuerdo?
+- **P3 · Umbrales configurables.** La spec fija los umbrales en la tabla de 03 §2 y `02-configuracion.md` no tiene un bloque
+  para ellos. Propuesta: constantes en código por ahora; si hacen falta por journey, se propone el bloque en la spec.
+- **P4 · `same_second_same_state_rows_pct`.** Sobre `events` ya normalizados (un placeholder normalizado a `_MISSING` cuenta
+  como nodo). En `_truth.json`, `clean.same_second_same_state_rows` se cuenta antes de inyectar los problemas y difiere en
+  5–11 filas: propuesta, agregar al generador el conteo observable (cambia `_truth.json`, no los parquet) en JA-11.
+- **P5 · Idioma de los hallazgos.** `headline` y `brief_markdown` en español (como los mensajes), columnas en inglés.
+
+## Al cerrar la tanda
+
+- Resumen en el PR de JA-16: verdad plantada recuperada por journey y precisiones hechas a la spec 03.
+- Proponer la tanda 03 (Friction I) a partir de `docs/spec/04-friction.md`.
