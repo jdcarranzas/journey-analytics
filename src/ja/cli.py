@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from datetime import date
+from pathlib import Path
 from typing import Annotated, Any
 
 import typer
@@ -70,6 +72,22 @@ def validate(config: str, set_: SetOption = None) -> None:
     typer.echo(f"segments_all: {list(d.segments_all)}")
     typer.echo(f"terminals: { {k: list(v) for k, v in d.terminals.items()} }")
     typer.echo("OK")
+
+
+@app.command()
+def synth(
+    out: Annotated[Path, typer.Option(help="Carpeta de salida.")] = Path("harness/synthetic"),
+    seed: Annotated[int, typer.Option(help="Semilla del generador.")] = 20261210,
+    base_date: Annotated[str, typer.Option(help="Primer día de datos (YYYY-MM-DD).")] = "2026-03-01",
+    days: Annotated[int, typer.Option(help="Días de datos.")] = 153,
+    journey: Annotated[list[str] | None, typer.Option(help="Solo estos journeys (repetible).")] = None,
+) -> None:
+    """Genera los parquet sintéticos y su verdad plantada (`<journey>_truth.json`)."""
+    from ja.harness.synthetic import JOURNEYS, SynthOptions, generate_all
+
+    opts = SynthOptions(seed=seed, base_date=date.fromisoformat(base_date), n_days=days)
+    for path in generate_all(out, opts, tuple(journey) if journey else JOURNEYS):
+        typer.echo(f"escrito {path.as_posix()}")
 
 
 @app.command()

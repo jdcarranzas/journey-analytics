@@ -1,0 +1,111 @@
+{
+  "journey_id": "guia",
+  "generator_version": 1,
+  "seed": 20261210,
+  "base_date": "2026-03-01",
+  "n_days": 153,
+  "scale": 1.0,
+  "rows": 34323,
+  "clean": {
+    "rows": 34161,
+    "sessions": 12776,
+    "users": 9320,
+    "sessions_without_start_node": 0,
+    "same_second_rows": 1111,
+    "same_second_same_state_rows": 910
+  },
+  "quality": {
+    "identical_duplicate_rows": 102,
+    "null_user_rows": 17,
+    "null_session_rows": 14,
+    "null_timestamp_rows": 10,
+    "unparseable_timestamp_rows": 7,
+    "future_timestamp_rows": 12,
+    "blank_state_rows": 68,
+    "placeholder_state_rows": 137,
+    "whitespace_state_rows": 102,
+    "case_variant_rows": 102,
+    "negative_dwell_rows": 17,
+    "dwell_over_1_day_rows": 20,
+    "event_id_in_multiple_sessions_rows": 7,
+    "sessions_with_multiple_users": [
+      {
+        "visit_id": "vbb9b74ea1aa1",
+        "users": [
+          "u80e42d2a359c",
+          "ub87a88e08252"
+        ]
+      }
+    ],
+    "extra_columns": [
+      "browser_language",
+      "screen_resolution"
+    ]
+  },
+  "effects": [
+    {
+      "id": "friction_with_cost",
+      "page": "Glosario",
+      "expect": "friction_reading = friction ('Posible fricción')",
+      "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
+      "planted_p_back": 0.45,
+      "observed": {
+        "arrivals": 1363,
+        "bounce_backs": 609,
+        "bounce_back_rate": 0.446809
+      }
+    },
+    {
+      "id": "backtrack_without_cost",
+      "page": "Calculadora",
+      "expect": "friction_reading = navigation ('Explorando')",
+      "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
+      "planted_p_back": 0.45,
+      "observed": {
+        "arrivals": 1230,
+        "bounce_backs": 541,
+        "bounce_back_rate": 0.439837
+      }
+    },
+    {
+      "id": "drift_week",
+      "week_start": "2026-06-29",
+      "src": "Inicio guía",
+      "dst": "Asistente",
+      "expect": "is_drift_week = true esa semana (link nuevo src → dst)",
+      "observed": {
+        "transitions_that_week": 62,
+        "median_other_weeks": 0
+      }
+    },
+    {
+      "id": "worse_route",
+      "route": [
+        "Serie: Noticias"
+      ],
+      "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
+      "observed": {
+        "sessions": 1859,
+        "return_30d_rate": 0.076385,
+        "overall_return_30d_rate": 0.255244
+      }
+    },
+    {
+      "id": "spike_day",
+      "date": "2026-06-17",
+      "expect": "día inusual (is_anomalous) por pico de tráfico",
+      "observed": {
+        "sessions": 212,
+        "median_daily_sessions": 84
+      }
+    },
+    {
+      "id": "missing_day",
+      "date": "2026-05-12",
+      "expect": "día faltante (is_missing); missing_days = 1",
+      "observed": {
+        "sessions": 0
+      }
+    }
+  ]
+}
