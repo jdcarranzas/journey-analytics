@@ -41,20 +41,20 @@ leer cualquier otro número.
 en la fuente.
 
 **Criterios de aceptación**
-- [ ] `eda_data_card` con las columnas de spec 03 §2 y estados `ok` / `warn` / `fail` / `info`.
-- [ ] Chequeos de fuente y calidad: nulos (usuario, sesión, tiempo, segmentos, página), timestamps ilegibles y futuros, `dwell`
+- [x] `eda_data_card` con las columnas de spec 03 §2 y estados `ok` / `warn` / `fail` / `info`.
+- [x] Chequeos de fuente y calidad: nulos (usuario, sesión, tiempo, segmentos, página), timestamps ilegibles y futuros, `dwell`
       negativo / nulo / > 1 día, espacios, variantes de mayúsculas, duplicados, mismo nodo en el mismo segundo, `event_id` en
       varias sesiones, sesión con varios usuarios, sesiones > 24 h, placeholders.
-- [ ] Tamaño y tiempo: `rows`, `users`, `sessions`, `distinct_states`, `top5_states_hit_share_pct`, `peak_hour_of_day`,
+- [x] Tamaño y tiempo: `rows`, `users`, `sessions`, `distinct_states`, `top5_states_hit_share_pct`, `peak_hour_of_day`,
       `rows_kept_in_base_pct`, `window_days`, `complete_weeks`, `missing_days`, `anomalous_days`, `avg_daily_sessions`,
       `daily_sessions_cv`.
-- [ ] Efecto del tope de nodos (`nodes_kept_by_cap`, `other_label_hits_pct`, `sessions_touching_other_label_pct`,
+- [x] Efecto del tope de nodos (`nodes_kept_by_cap`, `other_label_hits_pct`, `sessions_touching_other_label_pct`,
       `steps_merged_by_cap_pct`): en `articulos`, `info`; sin tope, la fila dice `n/a` en `note`.
-- [ ] Denominadores según D2, escritos en `note`.
-- [ ] Umbrales en `ja.explore.thresholds` (D3) y test que los compara con la tabla de spec 03 §2.
-- [ ] Conteo observable de `same_second_same_state_rows` agregado al generador (D4); test: los parquet sintéticos conservan su hash.
-- [ ] Test por umbral: un valor justo debajo y justo encima de `warn` y de `fail`.
-- [ ] Verdad plantada: cada conteo de `_truth.json` se reproduce como valor de su chequeo (mismas cantidades que el verificador
+- [x] Denominadores según D2, escritos en `note`.
+- [x] Umbrales en `ja.explore.thresholds` (D3) y test que los compara con la tabla de spec 03 §2.
+- [x] Conteo observable de `same_second_same_state_rows` agregado al generador (D4); test: los parquet sintéticos conservan su hash.
+- [x] Test por umbral: un valor justo debajo y justo encima de `warn` y de `fail`.
+- [x] Verdad plantada: cada conteo de `_truth.json` se reproduce como valor de su chequeo (mismas cantidades que el verificador
       de JA-08) en los 4 journeys.
 
 **Spec:** 03 §2, 01 §1–§3, §6. **Depende de:** JA-10.

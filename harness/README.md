@@ -16,7 +16,9 @@ uv run ja synth --seed 7 --base-date 2025-01-06 --out out/synth   # otra semilla
     recargas en el mismo segundo (`same_second_same_state_rows`) de las filas limpias.
   - `quality`: cantidad exacta de cada problema plantado (filas disjuntas): duplicados idénticos, llaves nulas, timestamps
     nulos/ilegibles/futuros, nodos vacíos, placeholders, espacios, variantes de mayúsculas, tiempos negativos y > 1 día,
-    `event_id` repetido entre sesiones, una sesión con dos usuarios y columnas extra.
+    `event_id` repetido entre sesiones, una sesión con dos usuarios y columnas extra. Desde el generador v2, también
+    `same_second_same_state_rows` **observable**: las recargas en el mismo segundo después de plantar los problemas,
+    como las ve el Builder antes del tope de nodos. Los parquet no cambiaron (test de hash).
   - `effects`: los efectos de spec 08 §2.1 que tiene el journey, con qué se espera que el motor encuentre y lo observado.
 - Los días de pico (2026-06-17) y faltante (2026-05-12) y la semana de deriva (2026-06-29) caen dentro de la ventana de
   90 días que termina el 2026-07-31.
@@ -51,8 +53,8 @@ recalcula desde los hits de `events` (spec 08 §4.1) y exige **0 diferencias**:
   retornos dirigidos, `visit_type`, segmentos con top + `Other`).
 - Verdad plantada (`<fuente>_truth.json`): filas leídas y eliminadas por motivo (`run.json` → `source`) y lo marcado en
   `events` (`_MISSING`, espacios, variantes de mayúsculas, `dwell` negativo o > 1 día, `event_id` repetido, sesión con dos
-  usuarios, empates en el mismo segundo) y sesiones sin nodo de inicio. `same_second_same_state_rows` no se compara: el
-  generador lo cuenta antes de inyectar los problemas de calidad.
+  usuarios, empates en el mismo segundo) y sesiones sin nodo de inicio. `same_second_same_state_rows` lo compara el
+  chequeo de Explore (`tests/explore/test_card.py`), que usa el nodo antes del tope.
 
 Necesita `output.persist = full` (tabla `events`). Código de salida 1 si hay diferencias. Los tests mutan una corrida real
 (una celda o una fila) y exigen que el verificador lo detecte.

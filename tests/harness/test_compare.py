@@ -42,6 +42,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
     assert sorted(p.name for p in (tmp_path / "out" / "tables").iterdir()) == [
         "eda_base.parquet",
         "eda_daily.parquet",
+        "eda_data_card.parquet",
         "events.parquet",
         "runs.parquet",
         "sessions.parquet",
@@ -58,6 +59,7 @@ def test_core_persist_skips_events(config_path: Path, tmp_path: Path) -> None:
     run_pipeline(config_path, tmp_path / "core", [{"output": {"persist": "core"}}])
     for detail in ("events", "eda_base", "eda_daily"):
         assert not (tmp_path / "core" / "tables" / f"{detail}.parquet").exists()
+    assert (tmp_path / "core" / "tables" / "eda_data_card.parquet").exists()
 
 
 def test_identical_runs(config_path: Path, tmp_path: Path) -> None:

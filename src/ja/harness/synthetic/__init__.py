@@ -5,6 +5,7 @@ No usa el reloj del sistema: la semilla y la fecha base son parámetros con defa
 
 from __future__ import annotations
 
+import itertools
 import json
 from dataclasses import dataclass, replace
 from datetime import date
@@ -13,14 +14,14 @@ from typing import Any
 
 import polars as pl
 
-from ja.harness.synthetic.quality import plant_quality_problems
+from ja.harness.synthetic.quality import PLACEHOLDERS, plant_quality_problems
 from ja.harness.synthetic.rows import COLUMNS, EXTRA_COLUMNS, Rows, sessions_to_rows
 from ja.harness.synthetic.simulate import Calendar, Sampler, Session, simulate_journey
 from ja.harness.synthetic.specs import JourneySpec, all_specs
 from ja.harness.synthetic.truth import planted_effects
 from ja.stats import rng_for
 
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = 2  # 2: quality.same_second_same_state_rows observable (JA-11, D4); parquet iguales
 DEFAULT_SEED = 20261210
 DEFAULT_BASE_DATE = date(2026, 3, 1)
 DEFAULT_DAYS = 153  # 2026-03-01 … 2026-07-31
@@ -52,6 +53,38 @@ def _native_ties(sessions: list[Session]) -> tuple[int, int]:
                 same_second += 1
                 same_second_same_state += s.hit_pages[h] == s.hit_pages[h - 1]
     return same_second, same_second_same_state
+
+
+def _observable_state(page: object) -> str:
+    """Página como la ve el Builder antes del tope: sin espacios, vacíos y placeholders → `_MISSING`, sin mayúsculas."""
+    text = page.strip() if isinstance(page, str) else ""
+    return "_MISSING" if text in ("", *PLACEHOLDERS) else text.lower()
+
+
+def _observable_ties(rows: Rows, clean_rows: int) -> int:
+    """Filas con el mismo nodo y el mismo segundo que la anterior de su sesión **después** de plantar los problemas.
+
+    Cuenta sobre las filas que llegan a `events` (las primeras `clean_rows`: las agregadas son llaves inválidas o
+    duplicados) con la sesión = (usuario, sesión) y el orden del Builder (fecha, contador de página, `event_id`).
+    No usa el generador aleatorio: los parquet no cambian.
+    """
+    d = rows.data
+    order = sorted(
+        range(clean_rows),
+        key=lambda i: (
+            str(d["visitor_id"][i]),
+            str(d["visit_id"][i]),
+            str(d["ts"][i]),
+            d["page_counter"][i],
+            str(d["hit_id"][i]),
+        ),
+    )
+    ties = 0
+    for prev, cur in itertools.pairwise(order):
+        same_visit = (d["visitor_id"][prev], d["visit_id"][prev]) == (d["visitor_id"][cur], d["visit_id"][cur])
+        if same_visit and d["ts"][prev] == d["ts"][cur]:
+            ties += _observable_state(d["page_group"][prev]) == _observable_state(d["page_group"][cur])
+    return ties
 
 
 def _frame(rows: Rows, order: list[int]) -> pl.DataFrame:
@@ -93,7 +126,11 @@ def generate_journey(spec: JourneySpec, opts: SynthOptions) -> tuple[pl.DataFram
             "same_second_rows": same_second,
             "same_second_same_state_rows": same_second_same_state,
         },
-        "quality": {**quality, "extra_columns": list(EXTRA_COLUMNS)},
+        "quality": {
+            **quality,
+            "same_second_same_state_rows": _observable_ties(rows, clean_rows),
+            "extra_columns": list(EXTRA_COLUMNS),
+        },
         "effects": planted_effects(scaled, sessions, cal),
     }
     return frame, truth

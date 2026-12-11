@@ -184,6 +184,59 @@
         "is_anomalous": "8f4b37421b816f738112ee8f51e1dd9c82dfcb3d6588593cecef5fe0a8c24ddf"
       }
     },
+    "eda_data_card": {
+      "rows": 36,
+      "table_hash": "3e7da3d8b887832ee95645415ace3270f3d05363e3a810c9add30ec853c0d855",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "section",
+          "String"
+        ],
+        [
+          "check",
+          "String"
+        ],
+        [
+          "value",
+          "Float64"
+        ],
+        [
+          "unit",
+          "String"
+        ],
+        [
+          "status",
+          "String"
+        ],
+        [
+          "warn_at",
+          "Float64"
+        ],
+        [
+          "fail_at",
+          "Float64"
+        ],
+        [
+          "note",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "bf6338e735f2869849cb47b730b5d9adfe913be9b6be4965bfd0f81a10e8a197",
+        "section": "f0e912a62d236102708290619428156bc68157404e5dcc6a8ed8fbcbb3b8a102",
+        "check": "e09789c9d50a4685f7dedf372216f6f43b9185be32bd6e4f1e111431a7e71a3a",
+        "value": "44f67c0a3b3d07e869f36f5b0b38de5e0ad6b43f74d60278aea7af474a19697d",
+        "unit": "ba6eb8f9c4e6d4065b9ff12c3312b76a7cb46601e7036d5d330382556ac46be0",
+        "status": "b82b8269c999a9f54b5964bc8d68d268070bae2e45954b03375d8d990fb044d3",
+        "warn_at": "25e8dfef46ab894565e67546c12d346523572b6f6b7f07a3b1a1cd12457d9679",
+        "fail_at": "1747f14fef7ba05b65eb3b21fa7446f16b38d1808dc44010b7a38aeef1ffab9a",
+        "note": "80e26ba8b98a32e20ce58ed351ce8b7c3bf224462420059044198bc308993005"
+      }
+    },
     "events": {
       "rows": 41131,
       "table_hash": "a7d32fc68e3982eb8ae3240216aba6d47fcc7c05413a59cfb3e9694b09afe40f",

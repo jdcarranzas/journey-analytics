@@ -16,7 +16,7 @@ from ja.builder import BuildResult, build, resolve_now
 from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
 
-CORE_TABLES = ("sessions", "runs", "node_ranking")
+CORE_TABLES = ("sessions", "runs", "node_ranking", "eda_data_card")
 DETAIL_TABLES = ("events", "eda_base", "eda_daily")
 RUN_SCHEMA = "ja-run/1"
 
