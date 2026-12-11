@@ -12,6 +12,7 @@ Reglas que valen para toda la tanda:
   IDENTICAL`) y el PR corre `just golden-update` y lo explica.
 - Umbrales `warn` / `fail` de la data card como constantes de `ja.explore` con los valores de spec 03 §2 (ver P3).
 - Todo texto de hallazgos se redacta como asociación, nunca como causa.
+- Textos que ve el lector (`headline`, `brief_markdown`, etiquetas) en **inglés**; mensajes de la CLI en español (ver D5).
 
 ---
 
@@ -22,7 +23,7 @@ leer cualquier otro número.
 
 **Criterios de aceptación**
 - [ ] Paquete `ja.explore` y etapa `explore` en `ja run` (después del Builder; tiempo propio en `run.json` → `timings_secs`).
-- [ ] `eda_base`: los hits de la ventana con las columnas que fije la precisión de spec de esta historia (ver P1).
+- [ ] `eda_base`: los hits **limpios** de la ventana con las columnas de `events` + `date`, `week` (lunes), `hour` (D1).
 - [ ] `eda_daily` con las columnas de spec 03 §1; un día sin datos dentro de la ventana aparece con 0 y `is_missing = true`.
 - [ ] Nivel esperado: mediana de los mismos días de la semana en ±4 semanas, escalada por la mediana móvil de 7 días; z robusto
       con `ja.stats.robust_z`; `is_anomalous` si |z| > 3.5. Casos de borde documentados (pocas semanas, MAD = 0).
@@ -49,7 +50,9 @@ en la fuente.
       `daily_sessions_cv`.
 - [ ] Efecto del tope de nodos (`nodes_kept_by_cap`, `other_label_hits_pct`, `sessions_touching_other_label_pct`,
       `steps_merged_by_cap_pct`): en `articulos`, `info`; sin tope, la fila dice `n/a` en `note`.
-- [ ] Denominadores según P2, escritos en `note`.
+- [ ] Denominadores según D2, escritos en `note`.
+- [ ] Umbrales en `ja.explore.thresholds` (D3) y test que los compara con la tabla de spec 03 §2.
+- [ ] Conteo observable de `same_second_same_state_rows` agregado al generador (D4); test: los parquet sintéticos conservan su hash.
 - [ ] Test por umbral: un valor justo debajo y justo encima de `warn` y de `fail`.
 - [ ] Verdad plantada: cada conteo de `_truth.json` se reproduce como valor de su chequeo (mismas cantidades que el verificador
       de JA-08) en los 4 journeys.
@@ -69,7 +72,7 @@ en la fuente.
 - [ ] `eda_user_profile` (una fila por usuario), con la marca de usuario observable (primera sesión ≥ 30 días antes del fin).
 - [ ] Métricas de spec 03 §3 en la data card (`info`): pasos, hits por sesión (mediana, media, p90), sesiones por usuario (solo
       observables), usuarios de una sola sesión, `session_goal_rate_pct` y `user_goal_rate_pct` (solo journeys con meta).
-- [ ] Chequeo de calidad: hallazgo si > 1 % de las sesiones que logran la meta no pasan por un nodo de intento.
+- [ ] Métrica `goal_without_attempt_pct` (sesiones que logran la meta sin pasar por un nodo de intento) en la data card. La oración del hallazgo (> 1 %) la escribe JA-15.
 - [ ] Test: `user_goal_rate_pct` ≥ `session_goal_rate_pct` (propiedad con hypothesis sobre sesiones chicas).
 - [ ] Engagement y educativo: las columnas de meta quedan nulas y no hay filas de meta en la data card.
 
@@ -132,7 +135,8 @@ un agente pueda redactar sin inventar.
 - [ ] `eda_summary`: `facts_json` (journey, config, volumen, calidad, cobertura, nodos, segmentos, sesiones, usuarios, meta),
       `brief_markdown` y `n_findings`.
 - [ ] Test: todo número de `brief_markdown` existe en `facts_json` o en `eda_findings.value`; ningún texto usa lenguaje causal
-      (lista de palabras prohibidas en el test).
+      (lista de palabras prohibidas en inglés en el test: *causes, drives, leads to, results in, because of*…).
+- [ ] `headline` y `brief_markdown` en inglés (D5).
 - [ ] Verdad plantada: los 4 journeys tienen hallazgos de día faltante, día inusual y semana de deriva.
 
 **Spec:** 03 §7, 00 (principios). **Depende de:** JA-14.
@@ -149,28 +153,28 @@ evidencia en cada PR y en la página del portafolio.
 - [ ] `ja verify truth <dir>` (o extensión de `ja verify`): compara la salida de Explore con `_truth.json` y lista cada efecto
       como `recovered` / `missed` (calidad, día faltante, pico, deriva).
 - [ ] Corre en `just regression` para los 4 journeys; falla si algún efecto de Explore sale `missed`.
-- [ ] `metrics.extra.json` generado por la regresión con `extra.planted_truth_recovered` / `planted_truth_total` (lo recoge el
-      job `metrics` del estándar) y tiempos por etapa.
+- [ ] `metrics.extra.json` generado por `just regression` con `extra.planted_truth_recovered` / `planted_truth_total` y tiempos
+      por etapa. Llega al job `metrics` como artefacto gracias a `ci-standard` **v1.1.0** (CS-08); verificar en el artefacto
+      `portfolio-metrics` del run que el campo `extra` aparece.
 - [ ] `harness/README.md` y `docs/spec/08-harness.md` §2.1 dicen qué efectos verifica Explore.
 
-**Spec:** 08 §2.1, §4, §6. **Depende de:** JA-15.
+**Spec:** 08 §2.1, §4, §6. **Depende de:** JA-15 y `ci-standard` v1.1.0 (CS-08).
 
 ---
 
-## Preguntas para revisar antes de empezar
+## Decisiones de la revisión (2026-12-10)
 
-- **P1 · Columnas de `eda_base`.** La spec la lista en 07 §1.3 pero no define sus columnas. Propuesta: los hits de la ventana
-  con las columnas de `events` + `date`, `week`, `hour`. ¿O debería ser la base **antes** de limpiar (para los chequeos de
-  fuente)?
-- **P2 · Denominador de los chequeos de fuente.** Spec 03 dice que Explore corre "antes del Builder para los chequeos de
-  fuente". Los nulos, ilegibles y duplicados no se pueden ubicar en la ventana (no tienen fecha válida). Propuesta: chequeos de
-  fuente sobre **todas las filas leídas** (`run.json` → `source.rows_read`); el resto, sobre la ventana. ¿De acuerdo?
-- **P3 · Umbrales configurables.** La spec fija los umbrales en la tabla de 03 §2 y `02-configuracion.md` no tiene un bloque
-  para ellos. Propuesta: constantes en código por ahora; si hacen falta por journey, se propone el bloque en la spec.
-- **P4 · `same_second_same_state_rows_pct`.** Sobre `events` ya normalizados (un placeholder normalizado a `_MISSING` cuenta
-  como nodo). En `_truth.json`, `clean.same_second_same_state_rows` se cuenta antes de inyectar los problemas y difiere en
-  5–11 filas: propuesta, agregar al generador el conteo observable (cambia `_truth.json`, no los parquet) en JA-11.
-- **P5 · Idioma de los hallazgos.** `headline` y `brief_markdown` en español (como los mensajes), columnas en inglés.
+- **D1 · `eda_base`.** Hits **limpios** de la ventana con las columnas de `events` + `date`, `week`, `hour`. Los conteos de la
+  fuente cruda van solo a la data card; no se guarda una tabla de la fuente sin limpiar.
+- **D2 · Denominadores.** Chequeos de fuente (nulos, ilegibles, futuros, duplicados, placeholders, espacios, mayúsculas, `dwell`)
+  sobre **todas las filas leídas** (`run.json` → `source.rows_read`); el resto, sobre la ventana. Cada fila de la data card dice
+  su denominador en `note`.
+- **D3 · Umbrales.** Constantes en un único módulo `ja.explore.thresholds`, con un test que las compara con la tabla de spec 03 §2
+  para que no se separen. Si algún journey necesita otros, se propone un bloque `explore.thresholds` en la spec 02.
+- **D4 · `same_second_same_state_rows`.** Se cuenta sobre `events` normalizados. El generador agrega a `_truth.json` el conteo
+  observable; los parquet no cambian (test de hash).
+- **D5 · Idioma.** `headline`, `brief_markdown` y cualquier texto que llegue a reportes o al portafolio, en **inglés**. Mensajes
+  de la CLI, specs e historias, en español. Se actualiza la regla de idioma del `CLAUDE.md` del proyecto en JA-15.
 
 ## Al cerrar la tanda
 
