@@ -292,7 +292,7 @@
     },
     "eda_navigation_drift": {
       "rows": 14,
-      "table_hash": "d775eeffe0efe2c4d78a4c86023d67144069f0460354a7938a25fbb00bc43bd4",
+      "table_hash": "4c1e169d1157ed6b07df64ab9a1734268496dfa751ee6141091a381387e411f7",
       "columns": [
         [
           "journey_id",
@@ -348,12 +348,12 @@
         "week": "58b64b548b4a81435fcf4446d7ab98a939ee019eae55f0b88f3a67f559ff5d83",
         "complete_week": "592c3073b325c8d18ef1a9b504b055d9999ec42cefa4165201236e18c68c17e8",
         "transitions": "aaa7b57a192b9540b337ff79ced18ef86fefb1e7829f7d4a636c316bc5f3f5a8",
-        "js_flow": "fa4da4728b41847e4fdf03d20e10039d8a320428ef55a78e6074a38e7632225b",
-        "js_joint": "d3784e54911023f749bd80630440d0653df4ebfa3769f7261aace31d56709e93",
-        "js_entry": "37bc79010f0e508ef49038c4b9fdfb0dbca64ab92a85e78617e25cc0891c91b0",
-        "js_flow_noise": "7b000e1c1a020a23017cd57fcf3475406657830d2bec25f664721d03b840ff98",
-        "js_flow_excess": "f304a9458fdef4b6f78a3bae94f7c715878bc194da4e63bf1a5039be19acf1f7",
-        "flow_z": "73e84b54c42ae320a7ccbb3d26d6b044220f77e9c76564f1d48a366e78b284ee",
+        "js_flow": "8ae634307e8524e89244380a261d8862881dfd0c0271860e950d638d9b7777c5",
+        "js_joint": "920d60ce565ca418cc714944d29215ecb38ed2d31a564f9a1b03eed8c48e848f",
+        "js_entry": "4e1e23328ce7ad92d44d607b26916783aac7e92d1b6775a28e6be8bb8d9648b1",
+        "js_flow_noise": "8b151c99a208d243d44c017b8c56bcdb2c38000089b20a21cc0ebec3bd6d3303",
+        "js_flow_excess": "7c92b0a8a9b49f5fead51fc6c9e759a467e29b3dbfc549a62c5f506286567721",
+        "flow_z": "b67255ac2fdd84a6f6669161d7c840a7baf9c1fc1f0f42e992a0a0b76f8cfa16",
         "is_drift_week": "7db89ccea61e844cbc180325b073b857ec3fcffc0aaf89c0b38db34abc25459c",
         "top_drift_node": "4512f9d1dce8357f51a48344abf06678bc4ad4b88805f431de4a25a5b85aa76e"
       }
