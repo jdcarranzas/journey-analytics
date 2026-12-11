@@ -129,16 +129,17 @@ de un cambio en el mix de tráfico.
 un agente pueda redactar sin inventar.
 
 **Criterios de aceptación**
-- [ ] `eda_findings` con las columnas de spec 03 §7; una regla por hallazgo, cada una con su test (dispara / no dispara).
-- [ ] Hallazgos mínimos: chequeos en `warn`/`fail`, días faltantes e inusuales, semanas de deriva, salto de mix > 10 pts,
+- [x] `eda_findings` con las columnas de spec 03 §7; una regla por hallazgo, cada una con su test (dispara / no dispara).
+- [x] Hallazgos mínimos: chequeos en `warn`/`fail`, días faltantes e inusuales, semanas de deriva, salto de mix > 10 pts,
       páginas inestables, meta lograda sin intento (> 1 %), usuarios no observables (caveat).
-- [ ] Orden de lectura determinista: severidad → categoría → `finding_id`.
-- [ ] `eda_summary`: `facts_json` (journey, config, volumen, calidad, cobertura, nodos, segmentos, sesiones, usuarios, meta),
+- [x] Orden de lectura determinista: severidad → categoría → `finding_id`.
+- [x] `eda_summary`: `facts_json` (journey, config, volumen, calidad, cobertura, nodos, segmentos, sesiones, usuarios, meta),
       `brief_markdown` y `n_findings`.
-- [ ] Test: todo número de `brief_markdown` existe en `facts_json` o en `eda_findings.value`; ningún texto usa lenguaje causal
+- [x] Test: todo número de `brief_markdown` existe en `facts_json` o en `eda_findings.value`; ningún texto usa lenguaje causal
       (lista de palabras prohibidas en inglés en el test: *causes, drives, leads to, results in, because of*…).
-- [ ] `headline` y `brief_markdown` en inglés (D5).
+- [x] `headline` y `brief_markdown` en inglés (D5).
 - [ ] Verdad plantada: los 4 journeys tienen hallazgos de día faltante, día inusual y semana de deriva.
+      **Día faltante e inusual en los 4; deriva en 3** (`articulos`, ver JA-14).
 
 **Spec:** 03 §7, 00 (principios). **Depende de:** JA-14.
 **Fuera de alcance:** redacción con IA; el reporte HTML (tanda 06).

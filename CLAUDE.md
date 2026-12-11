@@ -60,7 +60,8 @@ uv run ja compare harness/golden/eventos out/eventos     # RESULT: ALL IDENTICAL
   del análisis; nada depende del reloj (`run.now`, `run_ts` inyectados).
 - **Funciones puras** para la estadística (`ja.stats`), con tests unitarios contra valores calculados a mano.
 - Ningún módulo > 400 líneas ni función > 60 líneas (aviso en CI). Si crece, se divide.
-- Nombres de columna exactamente como en la spec (inglés). Mensajes, docs y comentarios en español.
+- Nombres de columna exactamente como en la spec (inglés). Mensajes de la CLI, docs y comentarios en español.
+- Textos que llegan al lector (`headline`, `brief_markdown`, etiquetas de reportes, portafolio) en **inglés**.
 - Toda opción nueva es **opcional por config**: sin activarla, el golden master no cambia.
 - Todo resultado se redacta como asociación ("va de la mano con"), nunca como causa.
 

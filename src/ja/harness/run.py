@@ -26,6 +26,8 @@ DETAIL_TABLES = (
     "eda_state_weekly",
     "eda_state_stability",
     "eda_navigation_drift",
+    "eda_findings",
+    "eda_summary",
 )
 RUN_SCHEMA = "ja-run/1"
 
