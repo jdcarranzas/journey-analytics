@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import polars as pl
 
 from ja.builder import BuildResult
+from ja.builder.source import map_columns
 from ja.config import Journey
 from ja.explore.base import build_eda_base, window_days_range
+from ja.explore.card import card_frame
+from ja.explore.checks import (
+    cap_rows,
+    integrity_counts,
+    integrity_rows,
+    other_label,
+    size_rows,
+    time_rows,
+    window_raw_rows,
+)
 from ja.explore.daily import build_eda_daily
+from ja.explore.source_checks import read_source_raw, source_rows
 
 __all__ = ["ExploreResult", "run_explore"]
 
@@ -18,15 +30,29 @@ __all__ = ["ExploreResult", "run_explore"]
 class ExploreResult:
     eda_base: pl.DataFrame
     eda_daily: pl.DataFrame
+    eda_data_card: pl.DataFrame
+    counts: dict[str, int] = field(default_factory=dict[str, int])
 
     def tables(self) -> dict[str, pl.DataFrame]:
-        return {"eda_base": self.eda_base, "eda_daily": self.eda_daily}
+        return {"eda_base": self.eda_base, "eda_daily": self.eda_daily, "eda_data_card": self.eda_data_card}
 
 
 def run_explore(result: BuildResult, journey: Journey) -> ExploreResult:
-    """Etapa `explore`: corre después del Builder, sobre la ventana de análisis."""
+    """Etapa `explore`: corre después del Builder, sobre la ventana de análisis (los chequeos de fuente, sobre todo)."""
+    config = journey.config
     context = result.context
-    first_day, last_day = window_days_range(context.data_start, context.data_end, journey.config.analysis.window_days)
+    first_day, last_day = window_days_range(context.data_start, context.data_end, config.analysis.window_days)
     base = build_eda_base(result.events, first_day)
-    daily = build_eda_daily(base, first_day, last_day, journey.config.journey_id)
-    return ExploreResult(eda_base=base, eda_daily=daily)
+    daily = build_eda_daily(base, first_day, last_day, config.journey_id)
+
+    raw = read_source_raw(config)
+    rows, counts = source_rows(raw, result.stats, config)
+    integrity = integrity_counts(result.events, other_label(journey))
+    counts.update(integrity)
+    rows += integrity_rows(integrity, counts["placeholder_state_rows"], result.stats.rows_read)
+    raw_ts = map_columns(raw, config)["ts"]
+    rows += size_rows(base, window_raw_rows(raw_ts, first_day, last_day))
+    rows += time_rows(daily, first_day, last_day)
+    rows += cap_rows(base, result.node_ranking, journey)
+    card = card_frame(rows, config.journey_id, tuple(config.segments.columns))
+    return ExploreResult(eda_base=base, eda_daily=daily, eda_data_card=card, counts=counts)

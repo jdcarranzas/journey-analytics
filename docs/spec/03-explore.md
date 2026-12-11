@@ -69,6 +69,36 @@ Columnas: `section, check, value, unit, status, warn_at, fail_at, note`. Estados
 | `median_weekly_flow_divergence` | Cambio semanal típico | info |
 | Sesiones y usuarios (§3) | Mismas métricas de la sección siguiente | info |
 
+Precisiones de implementación (JA-11):
+
+- **Estado:** `fail` si `value ≥ fail_at`; `warn` si `value ≥ warn_at`; si no, `ok`. Un chequeo sin umbral o sin valor
+  (`n/a`) es `info`.
+- **Umbrales:** viven en un solo módulo, `ja.explore.thresholds`, y un test los compara con esta tabla. Porcentajes en
+  puntos (0.1 = 0.1 %).
+- **Columnas:** `journey_id` + las de arriba. `note` dice el conteo y su denominador, p. ej. `82 of 41323 rows read`.
+- **Denominadores:**
+  - **Fuente**, sobre todas las filas leídas (`run.json` → `source.rows_read`, duplicados incluidos): nulos de
+    usuario, sesión, tiempo, segmentos y página; fechas ilegibles y futuras; duplicados; placeholders; espacios;
+    mayúsculas; `dwell`. Los nulos de segmento cuentan por hit: un segmento que la fuente solo anota en algunos hits
+    de la visita da un porcentaje alto aunque la sesión tenga valor.
+  - **Integridad**, sobre todos los hits limpios (`events`, toda la historia): `event_id` en varias sesiones (filas
+    más allá de la primera sesión), mismo nodo en el mismo segundo, sesiones con varios usuarios (sobre los
+    `session_id` distintos) y sesiones de más de 24 h (sobre las visitas). Describen la fuente, no la ventana.
+  - **Tamaño, tiempo y tope de nodos**, sobre la ventana (`eda_base`, `eda_daily`).
+- **Mismo nodo en el mismo segundo:** se compara el nodo normalizado **antes del tope**. Dos páginas distintas que caen
+  en `other_label` en el mismo segundo no son un tag disparado dos veces.
+- **`states_with_case_variants`:** cantidad de páginas con más de una grafía. `note` lleva las filas con una grafía
+  distinta de la canónica.
+- **`rows_kept_in_base_pct`:** filas de `eda_base` sobre las filas leídas cuyo timestamp cae en la ventana.
+- **`distinct_states` y `top5_states_hit_share_pct`:** sin `_MISSING`.
+- **`peak_hour_of_day`:** desempate por la hora menor.
+- **`avg_daily_sessions` y `daily_sessions_cv`:** sobre los días con datos; CV = desvío estándar muestral / media.
+- **Efecto del tope:**
+  - `nodes_kept_by_cap`: nodos con `kept` en `node_ranking`.
+  - `steps_merged_by_cap_pct`: pasos que se fusionan porque dos páginas distintas seguidas caen en `other_label`, sobre
+    los pasos que habría sin tope.
+  - Sin tope, las cuatro filas valen `n/a`.
+
 ## 3. Sesiones y usuarios
 
 | Métrica | Definición |

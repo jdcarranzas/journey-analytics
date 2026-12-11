@@ -6,8 +6,9 @@
   `event_id` repetido, sesiones con dos usuarios, empates en el mismo segundo) y en `sessions` (las que no tocan un
   nodo de inicio).
 
-`clean.same_second_same_state_rows` no se compara: el generador lo cuenta sobre las páginas antes de inyectar los
-problemas de calidad (una página en blanco o con placeholder cambia el estado), así que no es observable en `events`.
+`same_second_same_state_rows` no se compara aquí: el conteo observable (`quality.same_second_same_state_rows`, generador
+v2) usa el nodo antes del tope, y lo compara el chequeo de Explore (`tests/explore/test_card.py`). `clean.…` es el
+conteo antes de plantar los problemas.
 """
 
 from __future__ import annotations

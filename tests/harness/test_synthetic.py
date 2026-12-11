@@ -25,6 +25,7 @@ QUALITY_KEYS = {
     "case_variant_rows",
     "negative_dwell_rows",
     "dwell_over_1_day_rows",
+    "same_second_same_state_rows",
     "event_id_in_multiple_sessions_rows",
     "sessions_with_multiple_users",
     "extra_columns",
@@ -116,3 +117,17 @@ def test_quality_counts_are_visible_in_data() -> None:
 def test_page_names_are_generic() -> None:
     names = {page for spec in all_specs() for page in spec.transitions}
     assert all(len(name) < 30 for name in names)
+
+
+# Hash de los parquet commiteados. Generador v2 (JA-11) agregó un conteo a `_truth.json` sin tocar los parquet: si un
+# cambio del generador los altera, este test lo hace explícito (y el PR debe explicarlo).
+PARQUET_SHA256 = {
+    "articulos": "c7e3655ef25cbde5c53c51350bfdb715f6955f2b8aa6560fde4aa80fca45bb37",
+    "eventos": "ecdb590882b2f0f56b4ac74fd84d12ce92fc9442cd85bd7059dd127da99bbdbd",
+    "guia": "a84d2ce81c4f240c8530c2065815688a0c58bee2bc9d284495a62f4bc8fb9397",
+    "portada": "43a2f42fced24758445c0b4dfb1ffc1c83e988238606b60a261f49c866f385fe",
+}
+
+
+def test_parquet_hashes_are_stable() -> None:
+    assert {j: sha(SYNTHETIC / f"{j}.parquet") for j in PARQUET_SHA256} == PARQUET_SHA256
