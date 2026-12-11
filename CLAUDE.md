@@ -58,6 +58,8 @@ uv run ja compare harness/golden/eventos out/eventos     # RESULT: ALL IDENTICAL
 
 - **Determinismo:** todo `sort` con desempate hasta una llave única; todo azar desde un generador derivado de `run.seed` + nombre
   del análisis; nada depende del reloj (`run.now`, `run_ts` inyectados).
+- **Floats entre plataformas:** las columnas que salen de `log`, `exp` o de scipy se redondean a 10 decimales antes de
+  guardar. Pueden diferir en el último ulp entre Windows y Linux, y el golden se genera en uno y se compara en el otro.
 - **Funciones puras** para la estadística (`ja.stats`), con tests unitarios contra valores calculados a mano.
 - Ningún módulo > 400 líneas ni función > 60 líneas (aviso en CI). Si crece, se divide.
 - Nombres de columna exactamente como en la spec (inglés). Mensajes, docs y comentarios en español.
