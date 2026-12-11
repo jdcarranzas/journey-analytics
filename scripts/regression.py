@@ -1,22 +1,40 @@
-"""Red de regresión: golden master, verificador del Builder y determinismo sobre los 4 journeys sintéticos.
+"""Red de regresión: golden master, verificadores y determinismo sobre los 4 journeys sintéticos.
 
 Uso: uv run python scripts/regression.py [--golden] [--determinism] [--update] [--out out/regression]
-Sin flags corre golden (+ verificador del Builder) y determinismo.
+Sin flags corre golden (+ verificador del Builder + verdad plantada de Explore) y determinismo.
 `--update` reescribe harness/golden/ (solo si el PR lo justifica).
+
+Con golden escribe `metrics.extra.json` (estándar §9): verdad plantada recuperada y tiempos por etapa (suma de los 4
+journeys). Se escribe también si algo falla.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 from ja.harness.compare import compare, write_golden
 from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
+from ja.harness.verifiers.truth import verify_truth
 
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
 NOW = "2026-07-31"
+METRICS_EXTRA = Path("metrics.extra.json")
+
+
+def write_metrics_extra(statuses: Counter[str], timings: Counter[str]) -> None:
+    extra: dict[str, float] = {
+        "planted_truth_recovered": statuses["recovered"],
+        "planted_truth_total": sum(statuses.values()),
+        "planted_truth_masked": statuses["masked"],
+        **{f"stage_secs_{k}": round(v, 4) for k, v in sorted(timings.items())},
+    }
+    METRICS_EXTRA.write_text(json.dumps({"extra": extra}, indent=2) + "\n", encoding="utf-8")
+    print(f"escrito {METRICS_EXTRA.as_posix()}: {extra}")
 
 
 def run(journey: str, out: Path) -> Path:
@@ -35,6 +53,8 @@ def main() -> int:
     do_all = not (args.golden or args.determinism or args.update)
     out = Path(args.out)
     failures: list[str] = []
+    statuses: Counter[str] = Counter()
+    timings: Counter[str] = Counter()
     for journey in JOURNEYS:
         first = run(journey, out / "a")
         if args.update:
@@ -48,6 +68,13 @@ def main() -> int:
             print("\n".join(report))
             if not ok:
                 failures.append(f"{journey}/verify-builder")
+            ok, report, effects = verify_truth(first)
+            print(f"== {journey} · verify truth")
+            print("\n".join(report))
+            statuses.update(e.status for e in effects)
+            timings.update(json.loads((first / "run.json").read_text(encoding="utf-8"))["timings_secs"])
+            if not ok:
+                failures.append(f"{journey}/verify-truth")
         if args.determinism or do_all:
             checks.append(("determinism", first, run(journey, out / "b")))
         for name, a, b in checks:
@@ -56,6 +83,8 @@ def main() -> int:
             print("\n".join(report))
             if not identical:
                 failures.append(f"{journey}/{name}")
+    if statuses:
+        write_metrics_extra(statuses, timings)
     if failures:
         print(f"FALLÓ: {', '.join(failures)}")
         return 1

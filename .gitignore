@@ -16,6 +16,7 @@ htmlcov/
 
 # Salidas del motor
 out/
+metrics.extra.json
 
 # Parquet solo dentro de harness/
 *.parquet

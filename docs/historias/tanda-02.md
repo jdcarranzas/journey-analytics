@@ -152,13 +152,13 @@ un agente pueda redactar sin inventar.
 evidencia en cada PR y en la página del portafolio.
 
 **Criterios de aceptación**
-- [ ] `ja verify truth <dir>` (o extensión de `ja verify`): compara la salida de Explore con `_truth.json` y lista cada efecto
+- [x] `ja verify truth <dir>` (o extensión de `ja verify`): compara la salida de Explore con `_truth.json` y lista cada efecto
       como `recovered` / `missed` (calidad, día faltante, pico, deriva).
-- [ ] Corre en `just regression` para los 4 journeys; falla si algún efecto de Explore sale `missed`.
-- [ ] `metrics.extra.json` generado por `just regression` con `extra.planted_truth_recovered` / `planted_truth_total` y tiempos
+- [x] Corre en `just regression` para los 4 journeys; falla si algún efecto de Explore sale `missed`.
+- [x] `metrics.extra.json` generado por `just regression` con `extra.planted_truth_recovered` / `planted_truth_total` y tiempos
       por etapa. Llega al job `metrics` como artefacto gracias a `ci-standard` **v1.1.0** (CS-08); verificar en el artefacto
-      `portfolio-metrics` del run que el campo `extra` aparece.
-- [ ] `harness/README.md` y `docs/spec/08-harness.md` §2.1 dicen qué efectos verifica Explore.
+      `portfolio-metrics` del run que el campo `extra` aparece. **Verificado** en el run 48895752687 de #18.
+- [x] `harness/README.md` y `docs/spec/08-harness.md` §2.1 dicen qué efectos verifica Explore.
 
 **Spec:** 08 §2.1, §4, §6. **Depende de:** JA-15 y `ci-standard` v1.1.0 (CS-08).
 

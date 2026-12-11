@@ -159,3 +159,16 @@ def verify_builder_cmd(
     ok, report = verify_builder(run_dir, truth)
     typer.echo("\n".join(report))
     raise typer.Exit(code=0 if ok else 1)
+
+
+@verify_app.command("truth")
+def verify_truth_cmd(
+    run_dir: str,
+    truth: Annotated[str | None, typer.Option(help="`_truth.json` (por defecto, junto a la fuente).")] = None,
+) -> None:
+    """Compara la salida de Explore con la verdad plantada: recovered / masked / missed por efecto."""
+    from ja.harness.verifiers.truth import verify_truth
+
+    ok, report, _ = verify_truth(run_dir, truth)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)

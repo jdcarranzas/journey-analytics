@@ -31,6 +31,7 @@ uv run ja run configs/eventos.json --out out/e30 --window 30 --set '{"run":{"sam
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja compare out/a out/b --atol 1e-9                                 # tolerancia para columnas float
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
+uv run ja verify truth out/eventos                                        # RESULT: 18/18 recovered · 0 masked · 0 missed
 just regression                                                           # verificador + golden + determinismo, 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
@@ -59,6 +60,22 @@ recalcula desde los hits de `events` (spec 08 §4.1) y exige **0 diferencias**:
 Necesita `output.persist = full` (tabla `events`). Código de salida 1 si hay diferencias. Los tests mutan una corrida real
 (una celda o una fila) y exigen que el verificador lo detecte.
 
+## Verdad plantada de Explore (`ja verify truth <dir>`)
+
+Compara las tablas de Explore de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
+
+| Efecto | Recuperado si |
+|---|---|
+| `quality.<conteo>` (15 por journey) | la `note` del chequeo de la data card empieza con el número plantado (p. ej. `82 of …`) |
+| `missing_day` (2026-05-12) | `eda_daily.is_missing` |
+| `spike_day` (2026-06-17) | `eda_daily.is_anomalous` con `sessions_z` > 3.5 |
+| `drift_week` (2026-06-29) | `eda_navigation_drift.is_drift_week` con `top_drift_node` = la página de origen |
+
+Estados: `recovered`, `masked` (no se puede ver con la config: la deriva apunta a una página que el tope de nodos agrupa
+en `other_label`, como "Artículo 30" en `articulos`) y `missed`. Código de salida 1 si algo sale `missed`.
+
+Resultado actual: eventos, portada y guia 18/18; articulos 17/18 con la deriva `masked`. Total **71/72**.
+
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
 Un hash por columna y por tabla (esquema + contenido ordenado por llave) y las filas de cada tabla; no se versionan parquet de
@@ -75,5 +92,14 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | Paso | Qué exige |
 |---|---|
 | verify builder | `RESULT: 0 DIFFERENCES` (incluida la verdad plantada) |
+| verify truth | ningún efecto de Explore `missed` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
 | determinism | dos corridas seguidas → `ALL IDENTICAL` |
+
+`just regression` escribe además `metrics.extra.json` (estándar §9, no versionado), y lo escribe aunque algo falle:
+
+- `planted_truth_recovered`, `planted_truth_total` y `planted_truth_masked`, sumados en los 4 journeys;
+- `stage_secs_<etapa>`, la suma de `run.json` → `timings_secs`.
+
+El job `regression` del estándar lo sube como artefacto `metrics-extra`, y `metrics` lo agrega a `portfolio-metrics.json`
+en `extra`.

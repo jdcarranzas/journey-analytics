@@ -37,6 +37,16 @@ que el motor los recupera:
 
 Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que está ahí.
 
+**Lo que verifica Explore** (`ja verify truth <dir>`, JA-16):
+
+- los conteos de calidad de `quality` (cada uno es el número de su chequeo en la data card);
+- el día faltante (`is_missing`) y el día con pico (`is_anomalous`, `sessions_z` > 3.5);
+- la semana de deriva (`is_drift_week` y `top_drift_node` = origen del link).
+
+Cada efecto sale `recovered`, `masked` (la config no permite verlo: la deriva de `articulos` apunta a una página fuera del
+tope de nodos) o `missed`. `just regression` falla si alguno sale `missed`. Los demás efectos los verifican Friction y
+Paths en sus tandas.
+
 ## 3. Herramientas
 
 | Comando | Qué hace |
@@ -45,6 +55,7 @@ Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que 
 | `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
 | `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
+| `ja verify builder <dir>` / `ja verify truth <dir>` | Verificador independiente del Builder (§4) / verdad plantada de Explore (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página resumida solo desde su JSON y verifica que muestra el mismo texto y datos que el HTML |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
 | `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
@@ -78,6 +89,7 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 | determinism | cada PR | corre dos veces y compara |
 | history | cada PR | `--seq` de 3 corridas + `check-history` |
 | reports | cada PR | `rebuild-check` |
+| truth | cada PR (dentro de `regression`) | `ja verify truth` en los 4 journeys; escribe `metrics.extra.json` con la verdad plantada recuperada y los tiempos por etapa |
 | benchmark | manual / semanal | tiempos por etapa; se publican en `portfolio-metrics.json` |
 
 Para no versionar parquet grandes, el golden master guarda **hashes por tabla** (esquema + contenido ordenado) y un resumen; las

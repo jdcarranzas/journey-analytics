@@ -1,0 +1,120 @@
+"""Verdad plantada que le toca a Explore (spec 08 §2.1): ¿la salida de una corrida recupera lo que plantó el generador?
+
+Lee las tablas de la corrida (`eda_data_card`, `eda_daily`, `eda_navigation_drift`, `node_ranking`) y el
+`_truth.json`, y marca cada efecto como:
+
+- `recovered`: la salida lo muestra.
+- `masked`: no se puede ver con la config (la deriva apunta a una página que el tope de nodos agrupa en `other_label`).
+- `missed`: debería verse y no se ve. Es lo único que hace fallar `just regression`.
+
+Efectos: un conteo de calidad por clave de `_truth.json` → `quality` (la `note` de su chequeo empieza con el mismo
+número), el día faltante (`is_missing`), el día con pico (`is_anomalous` con `sessions_z` > 3.5) y la semana de deriva
+(`is_drift_week` con `top_drift_node` = la página de origen).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+Row = dict[str, Any]
+Z = 3.5
+
+# Conteo de `_truth.json` → chequeo de la data card (spec 03 §2). `extra_columns` no es un chequeo de Explore.
+TRUTH_TO_CHECK = {
+    "null_user_rows": "null_user_pct",
+    "null_session_rows": "null_session_pct",
+    "null_timestamp_rows": "null_timestamp_pct",
+    "unparseable_timestamp_rows": "unparseable_timestamp_pct",
+    "future_timestamp_rows": "future_timestamp_pct",
+    "blank_state_rows": "null_or_blank_state_pct",
+    "placeholder_state_rows": "placeholder_state_hits_pct",
+    "whitespace_state_rows": "state_with_whitespace_pct",
+    "case_variant_rows": "states_with_case_variants",
+    "negative_dwell_rows": "negative_dwell_pct",
+    "dwell_over_1_day_rows": "dwell_over_1_day_pct",
+    "identical_duplicate_rows": "identical_duplicate_rows_pct",
+    "event_id_in_multiple_sessions_rows": "event_id_in_multiple_sessions_pct",
+    "same_second_same_state_rows": "same_second_same_state_rows_pct",
+    "sessions_with_multiple_users": "sessions_with_multiple_users_pct",
+}
+
+
+@dataclass(frozen=True)
+class Effect:
+    effect: str
+    status: str
+    detail: str
+
+
+def _rows(tables: Path, name: str) -> list[Row]:
+    import polars as pl
+
+    path = tables / f"{name}.parquet"
+    return pl.read_parquet(path).to_dicts() if path.is_file() else []
+
+
+def quality_effects(truth: Row, card: dict[str, Row]) -> list[Effect]:
+    out: list[Effect] = []
+    for key, check in TRUTH_TO_CHECK.items():
+        planted: int | list[Row] = truth["quality"][key]
+        want = len(planted) if isinstance(planted, list) else int(planted)
+        note = card.get(check, {}).get("note") or ""
+        ok = note.startswith(f"{want} ")
+        out.append(Effect(f"quality.{key}", "recovered" if ok else "missed", f"{check}: planted {want}, card '{note}'"))
+    return out
+
+
+def calendar_effects(effects: dict[str, Row], daily: dict[str, Row]) -> list[Effect]:
+    out: list[Effect] = []
+    missing = effects["missing_day"]["date"]
+    row = daily.get(missing, {})
+    out.append(Effect("missing_day", "recovered" if row.get("is_missing") else "missed", f"{missing}"))
+    spike = effects["spike_day"]["date"]
+    row = daily.get(spike, {})
+    z = row.get("sessions_z")
+    ok = bool(row.get("is_anomalous")) and z is not None and z > Z
+    out.append(Effect("spike_day", "recovered" if ok else "missed", f"{spike}: sessions_z {z}"))
+    return out
+
+
+def drift_effect(effect: Row, drift: dict[str, Row], ranking: list[Row]) -> Effect:
+    week = effect["week_start"]
+    row = drift.get(week, {})
+    got = (row.get("is_drift_week"), row.get("top_drift_node"))
+    detail = f"{week} {effect['src']} -> {effect['dst']}: is_drift_week {got[0]}, top_drift_node {got[1]}"
+    if got == (True, effect["src"]):
+        return Effect("drift_week", "recovered", detail)
+    capped = any(r["node"] == effect["dst"] and not r["kept"] for r in ranking)
+    if capped:
+        return Effect("drift_week", "masked", f"{detail}; '{effect['dst']}' is outside the node cap")
+    return Effect("drift_week", "missed", detail)
+
+
+def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> list[Effect]:
+    run_dir = Path(run_dir)
+    info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    source = Path(info["config"]["source"]["path"])
+    truth_path = Path(truth_file) if truth_file else source.with_name(f"{source.stem}_truth.json")
+    truth = json.loads(truth_path.read_text(encoding="utf-8"))
+    tables = run_dir / "tables"
+    card = {r["check"]: r for r in _rows(tables, "eda_data_card")}
+    daily = {r["date"].isoformat(): r for r in _rows(tables, "eda_daily")}
+    drift = {r["week"].isoformat(): r for r in _rows(tables, "eda_navigation_drift")}
+    effects = {e["id"]: e for e in truth["effects"]}
+    out = quality_effects(truth, card) + calendar_effects(effects, daily)
+    if "drift_week" in effects:
+        out.append(drift_effect(effects["drift_week"], drift, _rows(tables, "node_ranking")))
+    return out
+
+
+def verify_truth(run_dir: str | Path, truth_file: str | Path | None = None) -> tuple[bool, list[str], list[Effect]]:
+    """Reporte por efecto; `ok` es falso si alguno sale `missed`."""
+    effects = truth_effects(run_dir, truth_file)
+    counts = {s: sum(e.status == s for e in effects) for s in ("recovered", "masked", "missed")}
+    lines = [f"{e.status:<9} {e.effect:<45} {e.detail}" for e in effects]
+    lines.append(f"RESULT: {counts['recovered']}/{len(effects)} recovered · {counts['masked']} masked · "
+                 f"{counts['missed']} missed")  # fmt: skip
+    return counts["missed"] == 0, lines, effects
