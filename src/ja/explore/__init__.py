@@ -23,6 +23,8 @@ from ja.explore.checks import (
 from ja.explore.daily import build_eda_daily
 from ja.explore.profiles import build_session_profile, build_user_profile, profile_rows
 from ja.explore.source_checks import read_source_raw, source_rows
+from ja.explore.stability import build_state_stability, stability_rows
+from ja.explore.weekly import build_state_weekly, complete_week_starts, concentration_rows, segment_rows
 
 __all__ = ["ExploreResult", "run_explore"]
 
@@ -34,6 +36,8 @@ class ExploreResult:
     eda_data_card: pl.DataFrame
     eda_session_profile: pl.DataFrame
     eda_user_profile: pl.DataFrame
+    eda_state_weekly: pl.DataFrame
+    eda_state_stability: pl.DataFrame
     counts: dict[str, int] = field(default_factory=dict[str, int])
 
     def tables(self) -> dict[str, pl.DataFrame]:
@@ -43,6 +47,8 @@ class ExploreResult:
             "eda_data_card": self.eda_data_card,
             "eda_session_profile": self.eda_session_profile,
             "eda_user_profile": self.eda_user_profile,
+            "eda_state_weekly": self.eda_state_weekly,
+            "eda_state_stability": self.eda_state_stability,
         }
 
 
@@ -66,5 +72,11 @@ def run_explore(result: BuildResult, journey: Journey) -> ExploreResult:
     sessions = build_session_profile(result.window_sessions(config.analysis.window_days), result.runs, journey)
     users = build_user_profile(sessions, result.events, context.data_end, config.journey_id)
     rows += profile_rows(sessions, users, result.runs, journey)
-    card = card_frame(rows, config.journey_id, tuple(config.segments.columns))
-    return ExploreResult(base, daily, card, sessions, users, counts)
+    weekly = build_state_weekly(base, first_day, last_day, config.journey_id)
+    stability = build_state_stability(base, weekly, config.journey_id)
+    segments = list(config.segments.columns)
+    rows += concentration_rows(base)
+    rows += segment_rows(sessions, segments, complete_week_starts(first_day, last_day))
+    rows += stability_rows(stability)
+    card = card_frame(rows, config.journey_id, tuple(segments))
+    return ExploreResult(base, daily, card, sessions, users, weekly, stability, counts)

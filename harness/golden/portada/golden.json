@@ -185,8 +185,8 @@
       }
     },
     "eda_data_card": {
-      "rows": 46,
-      "table_hash": "b8922c541101cbeff162b56e412e3b22408733a0ed4615bb4e76474cf9a270c7",
+      "rows": 53,
+      "table_hash": "d487483b61a2ca8951a565c4b0ebe6e6eb5b572b32ec48776920f3148691f5f1",
       "columns": [
         [
           "journey_id",
@@ -226,15 +226,15 @@
         ]
       ],
       "column_hashes": {
-        "journey_id": "60af7dc57d690c06f6dca198d37374fc815ef079469ac14911d9729f484225a5",
-        "section": "996f02d373ef182298bb3b922d226c40eca423625af1fb422d5d2dbea64b000c",
-        "check": "f322f2d6a03cd3760dfb958f46d42a8a462bf5256d48eeb260707c6305c91b32",
-        "value": "9bc5ae22bd5019d9c13d78aaed9d240dab321c49aec27a44ba8eac60e4b5517e",
-        "unit": "af39563bec197e3e48ff38b4e0c29e98abfa3f62ce5a4c1bb651399489811141",
-        "status": "7103f89ce03604e4f29d94a9f27952e1d9175df9f371e70f33f3254f3c22bf20",
-        "warn_at": "fdde1e7e669872772589804307f176b0fb959e0e96144f8df0c9de8456fbc233",
-        "fail_at": "5af17a6656850d6062db8a4e6448a4c66f03bff096d3ebbf9aad73a049d66a14",
-        "note": "e832acd8174c118e61fa1cfb743d7490ba018e19ac392d4f4def540a32490342"
+        "journey_id": "3eaa87e3056ccaa6775d7174ef630056c618b4818ca80ac1906f49aa3add9983",
+        "section": "762a2010d20716df1bd17d6b5bad61e23161a22aa586c563f0314a9bf61193a4",
+        "check": "fde0e6fdfac78562a7173c4b6ac16fb64f0dc9f7ff16e3652f0f8f80dfba8268",
+        "value": "fe74a9a18ccd454b1511c9a1f957f9305a84b5e0b3b4a2c57314f63dc3e335a2",
+        "unit": "d2f21532a557b90d40ea6e1e06234b579e17766abe3c1c9f1a6416dd7dda4ce6",
+        "status": "5e6c66fd77aa5b841ea332d430b2d7455fe7e7609252382a34360f3fae095e06",
+        "warn_at": "840fe81653197435d01d07c1794115fa0955147e28ac29b00c5817d0af04365f",
+        "fail_at": "a8d03d1e53ffbc5bc25b6f6ade9036cc0c371f9bf460cf867da466214aae34b7",
+        "note": "5d2deaaced7d3c1af8b009d2b65377578c431c879c64f1f291bb2c00e94d82fa"
       }
     },
     "eda_session_profile": {
@@ -333,6 +333,112 @@
         "hits_pre_funnel": "8cc4778bb3354fb36de5c6b16916a6b8b6e38796bbd6f0552725382fe0c62695",
         "channel": "cb0f1428878562347b1763d3bf13379d94a9e6f57a0fa53f52c3c2856f404a0d",
         "device": "b41dd2457b2a5d3ad22157552bf9b52eedb7003081d118fbdeb3b146de228f2c"
+      }
+    },
+    "eda_state_stability": {
+      "rows": 15,
+      "table_hash": "44c7cf35a03250793c248d11a6c3d397daf2a33ba393571b25a84fff4aaf657b",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "overall_session_share",
+          "Float64"
+        ],
+        [
+          "overall_hit_share",
+          "Float64"
+        ],
+        [
+          "first_seen",
+          "Date"
+        ],
+        [
+          "last_seen",
+          "Date"
+        ],
+        [
+          "complete_weeks_active",
+          "Int64"
+        ],
+        [
+          "zero_weeks",
+          "Int64"
+        ],
+        [
+          "weekly_cv",
+          "Float64"
+        ],
+        [
+          "second_vs_first_half",
+          "Float64"
+        ],
+        [
+          "flags",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "6e94cab3ecc14e6264bebb65205d19e3e52d335a57dfdc512d49142076e61f30",
+        "state": "fedf1c92589c86c4ce4951e838bb72691353f40c613c0c05e095d1bd764f269f",
+        "overall_session_share": "7d2f0b47e16830423b41c9e53d37b6b90a142a08c08e2fdfd18ec57f3495998b",
+        "overall_hit_share": "f70e4489a5a32b6af4a0023af7f124b2d73f4233c60f6bdab26fb72d50e97835",
+        "first_seen": "eff74be5e4371a49ab81e35272f97fb38e9f326271509e90e5ad8f148bd3d8ef",
+        "last_seen": "aceb87277ff1357e64f9babbf96d9ffa05896648ba61cac8f746bd0ec96922c1",
+        "complete_weeks_active": "3f94daea745b4a36872694da1bf3873c5bb43613e77f6c5b97df1cbf57febd8e",
+        "zero_weeks": "b80677e1ad5330c7090494cf83a57509c5991dce9392a0c377d2d337f5e49ed5",
+        "weekly_cv": "538bd2bb5c893552c1b2bf1c73963361ed6812399dffb1bfbe2e55d1aae65d2b",
+        "second_vs_first_half": "8348c5e8cf34006ec6fcbc1dc55d7cecd783bf3273bbf243b8b1cdf682b72cd5",
+        "flags": "495f6fb8cf68f07a0db097d42c7bb5aed515a8ef366cf0a352b4de5a3ee62373"
+      }
+    },
+    "eda_state_weekly": {
+      "rows": 209,
+      "table_hash": "e6f16e8cc802b836b619edcc468f43f8577c873e9870bf496f22fefd47f845a7",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "week",
+          "Date"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "sessions",
+          "Int64"
+        ],
+        [
+          "week_sessions",
+          "Int64"
+        ],
+        [
+          "share",
+          "Float64"
+        ],
+        [
+          "complete_week",
+          "Boolean"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "e9c62e952b9ab95696b1b05b216e1680212e44ecedeefcc77c88a79ab0460e4f",
+        "week": "ddd9466d206f5711cc63595ff0f57f8490ef612f7636a0205e4f62a2292fd134",
+        "state": "092f2e6835c5e1fd36c79bf25628633403929d985ada63bc553a34f9bd065e2b",
+        "sessions": "07d6d1f5978bb43b901f2aab13b57027a593b9dd4892d1bccb2ee7473bd6239a",
+        "week_sessions": "4a915d0d20e9f3c8cbfd2cb416a2c11230692b1512c01f934b0ca24f9bac6297",
+        "share": "ba4e7ce1e93b28587af99cbfe0ad1c211f35647d87e3f110ed66ad6ec0d5ead3",
+        "complete_week": "54336533ce0769af98bed2dc723a57d9a8812ad00026342726f6a18a45c2ad8f"
       }
     },
     "eda_user_profile": {
