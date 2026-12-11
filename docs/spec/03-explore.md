@@ -219,6 +219,8 @@ Precisiones de implementación (JA-14):
 - **`flow_z`:** `robust_z(js_flow_excess, mediana de js_flow_excess)` entre las semanas completas; nulo en las parciales,
   que nunca son de deriva.
 - **`top_drift_node`:** el origen con mayor `peso × (JS − mediana de su JS simulado)`; desempate por nombre.
+- **Redondeo:** las columnas float se guardan con 10 decimales. `log2` puede diferir en el último ulp entre plataformas,
+  y sin redondear el golden de Windows no coincide con el de Linux (CI).
 - **Data card** (sección `navigation`): `navigation_drift_weeks` (semanas completas con deriva; `note` las lista con su
   `top_drift_node`) y `median_weekly_flow_divergence` (mediana de `js_flow` en las semanas completas).
 - **Límite conocido:** un link nuevo hacia una página que el tope agrupa en `other_label` no se distingue si el origen ya
