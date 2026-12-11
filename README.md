@@ -51,5 +51,6 @@ the shared standard ([`ci-standard`](https://github.com/jdcarranzas/ci-standard)
 ## Project status
 
 Early development. Done: config, synthetic data with planted truth, Builder (events, runs, sessions) and the regression harness
-with its independent verifier (batch 01, JA-01…JA-09). Next: Explore, Friction, Paths and reports. Only synthetic data is used; no real data from any
+with its independent verifier (batch 01, JA-01…JA-09). In progress: Explore (batch 02) — daily volume against the expected
+level (JA-10). Next: the data card, Friction, Paths and reports. Only synthetic data is used; no real data from any
 organization.

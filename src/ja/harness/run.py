@@ -14,9 +14,10 @@ import polars as pl
 from ja import __version__
 from ja.builder import BuildResult, build, resolve_now
 from ja.config import Journey, load_config
+from ja.explore import ExploreResult, run_explore
 
 CORE_TABLES = ("sessions", "runs", "node_ranking")
-DETAIL_TABLES = ("events",)
+DETAIL_TABLES = ("events", "eda_base", "eda_daily")
 RUN_SCHEMA = "ja-run/1"
 
 
@@ -24,15 +25,14 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat(sep=" ") if value is not None else None
 
 
-def collect_tables(result: BuildResult, journey: Journey) -> dict[str, pl.DataFrame]:
+def collect_tables(result: BuildResult, explore: ExploreResult, journey: Journey) -> dict[str, pl.DataFrame]:
     """Tablas a guardar según `output.persist` (core = contrato; full = también detalle)."""
     names = CORE_TABLES + (DETAIL_TABLES if journey.config.output.persist == "full" else ())
-    tables: dict[str, pl.DataFrame] = {}
-    for name in names:
-        frame: pl.DataFrame | None = getattr(result, name)
-        if frame is not None:
-            tables[name] = frame
-    return tables
+    available: dict[str, pl.DataFrame | None] = {
+        "sessions": result.sessions, "runs": result.runs, "node_ranking": result.node_ranking,
+        "events": result.events, **explore.tables(),
+    }  # fmt: skip
+    return {name: frame for name in names if (frame := available[name]) is not None}
 
 
 def run_pipeline(
@@ -53,12 +53,16 @@ def run_pipeline(
     timings["builder"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
+    explore = run_explore(result, journey)
+    timings["explore"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
     out = Path(out_dir)
     tables_dir = out / "tables"
     tables_dir.mkdir(parents=True, exist_ok=True)
     for stale in tables_dir.glob("*.parquet"):
         stale.unlink()
-    tables = collect_tables(result, journey)
+    tables = collect_tables(result, explore, journey)
     for name, frame in tables.items():
         frame.write_parquet(tables_dir / f"{name}.parquet", compression="zstd")
     timings["write"] = time.perf_counter() - t0
