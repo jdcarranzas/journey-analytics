@@ -203,6 +203,30 @@ Por semana, divergencia de Jensen-Shannon (base 2, 0–1) contra la ventana comp
 | `is_drift_week` | `flow_z` > 3.5 |
 | `top_drift_node` | Página cuyas salidas cambiaron más esa semana |
 
+Precisiones de implementación (JA-14):
+
+- **Columnas:** `journey_id, week, complete_week, transitions` + las de arriba. Una fila por semana (lunes) con datos en
+  la ventana, también las parciales.
+- **Transiciones:** pasos seguidos de una visita de `eda_base`, con los hits repetidos de la misma página colapsados y sin
+  `_MISSING`, en la semana del hit de destino. **Entradas:** la primera página de cada visita, en la semana de su primer
+  hit. La referencia es la ventana completa (incluye la semana que se mide). Se usan los nodos **con** tope, los mismos
+  que ve el lector.
+- **`js_flow`:** por origen, JS entre "a dónde van" esa semana y en la ventana; promedio ponderado por las transiciones de
+  la semana desde cada origen.
+- **`js_flow_noise`:** 50 réplicas; en cada una, por origen, `multinomial(transiciones de la semana, distribución de la
+  ventana)`; mediana de los `js_flow` simulados. Un solo generador `rng_for(run.seed, "explore.drift")`, consumido en
+  orden de semana y de origen.
+- **`flow_z`:** `robust_z(js_flow_excess, mediana de js_flow_excess)` entre las semanas completas; nulo en las parciales,
+  que nunca son de deriva.
+- **`top_drift_node`:** el origen con mayor `peso × (JS − mediana de su JS simulado)`; desempate por nombre.
+- **Redondeo:** las columnas float se guardan con 10 decimales. `log2` puede diferir en el último ulp entre plataformas,
+  y sin redondear el golden de Windows no coincide con el de Linux (CI).
+- **Data card** (sección `navigation`): `navigation_drift_weeks` (semanas completas con deriva; `note` las lista con su
+  `top_drift_node`) y `median_weekly_flow_divergence` (mediana de `js_flow` en las semanas completas).
+- **Límite conocido:** un link nuevo hacia una página que el tope agrupa en `other_label` no se distingue si el origen ya
+  enlazaba a `other_label` (le pasa a `articulos`, ver 08 §2.1). Medirlo sobre los nodos antes del tope se probó y da
+  falsos positivos: los destinos poco frecuentes hacen ruidosa la JS.
+
 ## 7. Hallazgos y resumen
 
 - `eda_findings`: una oración generada por reglas a partir de los números. Columnas: `finding_id, category, type (context |
