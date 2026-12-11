@@ -6,7 +6,7 @@ con lo aprendido y se escribe la siguiente.
 | Tanda | Tema | Estado |
 |---|---|---|
 | [01](tanda-01.md) | Esqueleto, config, datos sintéticos, Builder y harness v0 | cerrada |
-| [02](tanda-02.md) | Explore: volumen, chequeos, estabilidad, deriva, hallazgos | en revisión |
+| [02](tanda-02.md) | Explore: volumen, chequeos, estabilidad, deriva, hallazgos | en curso |
 | 03 | Friction I: actividad, fricción, engagement, transiciones, embudos | por escribir |
 | 04 | Friction II: Markov, red, scores, validación del score | por escribir |
 | 05 | Paths: rutas, ranking, entropía, crédito, valor de navegación | por escribir |
