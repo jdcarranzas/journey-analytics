@@ -86,16 +86,16 @@ en la fuente.
 inestables, **para** no confundir un cambio de tracking con un cambio de comportamiento.
 
 **Criterios de aceptación**
-- [ ] `eda_state_weekly` (`week, state, sessions, week_sessions, share, complete_week`); semanas lunes–domingo.
-- [ ] Participación en vistas por nodo y concentración (páginas que cubren el 80 % de las sesiones, con
+- [x] `eda_state_weekly` (`week, state, sessions, week_sessions, share, complete_week`); semanas lunes–domingo.
+- [x] Participación en vistas por nodo y concentración (páginas que cubren el 80 % de las sesiones, con
       `ja.stats.paths_for_share`).
-- [ ] Mix semanal de cada segmento; `max_weekly_<segmento>_share_swing_pts` y `users_with_multiple_<segmento>_values_pct` en la
+- [x] Mix semanal de cada segmento; `max_weekly_<segmento>_share_swing_pts` y `users_with_multiple_<segmento>_values_pct` en la
       data card; `users_observable_pct`.
-- [ ] `eda_state_stability` con las columnas y flags de spec 03 §5 (`late_start`, `early_end`, `gaps`, `volatile`,
+- [x] `eda_state_stability` con las columnas y flags de spec 03 §5 (`late_start`, `early_end`, `gaps`, `volatile`,
       `level_shift`, `low_volume`), solo sobre semanas completas.
-- [ ] Data card: `states_appearing_late_or_ending_early` y `unstable_states` con sus umbrales.
-- [ ] Test por flag con una serie semanal escrita a mano.
-- [ ] Verdad plantada: la página destino de la semana de deriva (p. ej. "Mapa de sedes" en `eventos`) existe desde el primer
+- [x] Data card: `states_appearing_late_or_ending_early` y `unstable_states` con sus umbrales.
+- [x] Test por flag con una serie semanal escrita a mano.
+- [x] Verdad plantada: la página destino de la semana de deriva (p. ej. "Mapa de sedes" en `eventos`) existe desde el primer
       día, así que **no** sale `late_start`: la deriva es un link nuevo, no una página nueva (eso lo detecta JA-14).
 
 **Spec:** 03 §2, §4, §5. **Depende de:** JA-12.

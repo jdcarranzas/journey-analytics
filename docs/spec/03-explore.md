@@ -150,12 +150,44 @@ Precisiones de implementación (JA-12):
 - **Participación semanal de cada página** (`eda_state_weekly`: `week, state, sessions, week_sessions, share, complete_week`).
 - **Mix de segmentos por semana.** Un salto brusco suele ser campaña o cambio de tracking, no de comportamiento.
 
+Precisiones de implementación (JA-13):
+
+- **`eda_state_weekly`:** `journey_id` + las columnas de arriba. Sobre `eda_base` (todo el tráfico), por semana del hit
+  (lunes): `sessions` = visitas con algún hit en la página; `week_sessions` = visitas con algún hit esa semana;
+  `share = sessions / week_sessions`. Sin `_MISSING`. `complete_week` = la semana lunes–domingo cae entera en la ventana.
+- **Participación en vistas:** columna `overall_hit_share` de `eda_state_stability` (hits de la página / hits de la
+  ventana), junto a `overall_session_share`.
+- **Concentración:** `states_for_80pct_sessions` (`info`, sección `content`) = `ja.stats.paths_for_share(…, 0.8)` sobre
+  las visitas por página. Cuenta pares visita × página: una visita que toca tres páginas suma en las tres.
+- **Mix de segmentos** (sección `segments`): sobre las sesiones **del journey** de la ventana, con el valor de segmento
+  de la sesión, por semana de `session_start`, solo semanas completas.
+  - `max_weekly_<segmento>_share_swing_pts`: mayor |Δ| en puntos de la participación de un valor (nulo incluido) entre
+    dos semanas completas seguidas. Nulo con menos de 2 semanas completas.
+  - `users_with_multiple_<segmento>_values_pct`: usuarios con más de un valor no nulo en sus sesiones de la ventana.
+  - `users_observable_pct` ya la escribe JA-12 (sección `users`).
+
 ## 5. Estabilidad de páginas (`eda_state_stability`)
 
 Sobre semanas completas: `late_start` / `early_end` (aparece después de la primera semana / desaparece antes de la última),
 `gaps` (semanas en cero entre su primera y última aparición), `volatile` (CV semanal > 0.40), `level_shift` (promedio de la
 segunda mitad > 2× o < 0.5× la primera), `low_volume` (< 0.1 % de sesiones). Columnas: `state, overall_session_share,
 first_seen, last_seen, complete_weeks_active, zero_weeks, weekly_cv, second_vs_first_half, flags`.
+
+Precisiones de implementación (JA-13):
+
+- **Columnas:** `journey_id, state, overall_session_share, overall_hit_share` + las de arriba. Una fila por página de
+  `eda_base` (sin `_MISSING`). `flags` es texto separado por comas, en el orden de arriba (vacío si no hay).
+- **Serie:** visitas por semana completa (`eda_state_weekly.sessions`, 0 en las semanas sin visitas).
+  - `first_seen` / `last_seen`: lunes de la primera / última semana completa con visitas.
+  - `weekly_cv`: desvío estándar muestral / media entre `first_seen` y `last_seen` (los huecos cuentan como 0); nulo
+    con menos de 2 semanas.
+  - `second_vs_first_half`: con un número impar de semanas, la del medio no cuenta; nulo si la primera mitad es 0.
+  - `overall_session_share`: visitas de la ventana que tocan la página / visitas de la ventana.
+- **Data card** (sección `stability`): `states_appearing_late_or_ending_early` cuenta `late_start` o `early_end`;
+  `unstable_states` cuenta `gaps`, `volatile` o `level_shift`. **Ninguna cuenta las páginas `low_volume`**: con pocas
+  visitas, huecos y volatilidad son ruido. `note` lista hasta 5 páginas.
+- **Un link nuevo no es una página nueva:** el destino de un link que aparece una semana ya existía, así que no sale
+  `late_start`; su volumen sube esa semana y puede salir `volatile` (p. ej. "Perfil" en `portada`). La deriva la mide §6.
 
 ## 6. Deriva de navegación (`eda_navigation_drift`)
 
