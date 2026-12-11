@@ -22,13 +22,13 @@ Reglas que valen para toda la tanda:
 leer cualquier otro número.
 
 **Criterios de aceptación**
-- [ ] Paquete `ja.explore` y etapa `explore` en `ja run` (después del Builder; tiempo propio en `run.json` → `timings_secs`).
-- [ ] `eda_base`: los hits **limpios** de la ventana con las columnas de `events` + `date`, `week` (lunes), `hour` (D1).
-- [ ] `eda_daily` con las columnas de spec 03 §1; un día sin datos dentro de la ventana aparece con 0 y `is_missing = true`.
-- [ ] Nivel esperado: mediana de los mismos días de la semana en ±4 semanas, escalada por la mediana móvil de 7 días; z robusto
+- [x] Paquete `ja.explore` y etapa `explore` en `ja run` (después del Builder; tiempo propio en `run.json` → `timings_secs`).
+- [x] `eda_base`: los hits **limpios** de la ventana con las columnas de `events` + `date`, `week` (lunes), `hour` (D1).
+- [x] `eda_daily` con las columnas de spec 03 §1; un día sin datos dentro de la ventana aparece con 0 y `is_missing = true`.
+- [x] Nivel esperado: mediana de los mismos días de la semana en ±4 semanas, escalada por la mediana móvil de 7 días; z robusto
       con `ja.stats.robust_z`; `is_anomalous` si |z| > 3.5. Casos de borde documentados (pocas semanas, MAD = 0).
-- [ ] Test con una serie chica escrita a mano (nivel, z, faltante, MAD = 0).
-- [ ] Verdad plantada, en los 4 journeys: 2026-05-12 `is_missing`; 2026-06-17 `is_anomalous` con `sessions_z` > 3.5.
+- [x] Test con una serie chica escrita a mano (nivel, z, faltante, MAD = 0).
+- [x] Verdad plantada, en los 4 journeys: 2026-05-12 `is_missing`; 2026-06-17 `is_anomalous` con `sessions_z` > 3.5.
 
 **Spec:** 03 §1, 01 §6, 07 §1.3. **Depende de:** JA-09.
 **Fuera de alcance:** data card (JA-11), gráficos.

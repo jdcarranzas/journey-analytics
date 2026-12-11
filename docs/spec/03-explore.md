@@ -14,6 +14,24 @@ is_anomalous`.
 - **z robusto** = (observado − esperado) / (1.4826 · MAD de los residuos). **Día inusual** si |z| > 3.5.
 - **Día faltante:** día sin datos dentro de la ventana.
 
+Precisiones de implementación (JA-10):
+
+- **`eda_base`** = hits limpios (`events`) de las visitas que **empiezan** dentro de la ventana, con las columnas de `events`
+  + `date` (fecha del hit), `week` (lunes de esa semana) y `hour` (0–23). Incluye las visitas que no tocan un nodo de
+  inicio: Explore mira todo el tráfico; los perfiles (§3) usan solo las sesiones del journey.
+- **`eda_daily`** tiene una fila por día de la ventana y cuenta por **fecha del hit**: `hits` suma `eda_base`; `sessions` y
+  `users` son los distintos con algún hit ese día (una visita que cruza la medianoche cuenta en los dos días).
+- **Nivel esperado** de un día `d`, por separado para `sessions` y `hits`:
+  `base` = mediana del valor en `d ± 7k` (k = 1…4, dentro de la ventana y con datos);
+  `nivel(x)` = mediana móvil centrada de 7 días (solo días con datos);
+  esperado = `base · nivel(d) / mediana(nivel de esos vecinos)`, o `base` si esa mediana es 0.
+- **Casos de borde:**
+  - Sin vecinos (ventana < 8 días): esperado y z nulos, no inusual.
+  - Un día faltante no cuenta como vecino ni en la mediana móvil; tiene esperado, pero su z es nulo y no se marca como
+    inusual (ya está marcado como faltante).
+  - Con MAD = 0, un residuo distinto de 0 da z = ±inf (inusual).
+- **`is_anomalous`** = |`sessions_z`| > 3.5 o |`hits_z`| > 3.5.
+
 ## 2. Chequeos de datos (`eda_data_card`)
 
 Columnas: `section, check, value, unit, status, warn_at, fail_at, note`. Estados: `ok`, `warn`, `fail`, `info` (sin umbral).

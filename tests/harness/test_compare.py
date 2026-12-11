@@ -40,6 +40,8 @@ def tamper(run_dir: Path, table: str, change: pl.Expr) -> None:
 def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> None:
     info = run_pipeline(config_path, tmp_path / "out", run_ts=None)
     assert sorted(p.name for p in (tmp_path / "out" / "tables").iterdir()) == [
+        "eda_base.parquet",
+        "eda_daily.parquet",
         "events.parquet",
         "runs.parquet",
         "sessions.parquet",
@@ -48,13 +50,14 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
     assert saved["schema"] == "ja-run/1"
     assert saved["config"]["journey_id"] == "t"
     assert saved["tables"] == info["tables"]
-    assert set(saved["timings_secs"]) == {"config", "builder", "write"}
+    assert set(saved["timings_secs"]) == {"config", "builder", "explore", "write"}
     assert saved["run_ts"]
 
 
 def test_core_persist_skips_events(config_path: Path, tmp_path: Path) -> None:
     run_pipeline(config_path, tmp_path / "core", [{"output": {"persist": "core"}}])
-    assert not (tmp_path / "core" / "tables" / "events.parquet").exists()
+    for detail in ("events", "eda_base", "eda_daily"):
+        assert not (tmp_path / "core" / "tables" / f"{detail}.parquet").exists()
 
 
 def test_identical_runs(config_path: Path, tmp_path: Path) -> None:
