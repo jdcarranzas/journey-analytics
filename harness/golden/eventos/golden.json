@@ -185,8 +185,8 @@
       }
     },
     "eda_data_card": {
-      "rows": 56,
-      "table_hash": "148f7696464147c5bb878543aef4a9f51cbc9c8a8f079465985de3469fbacf4f",
+      "rows": 58,
+      "table_hash": "d292f92f050052e603c38f6e88a7ca0fb75888179ad27d1667165812ad5e8294",
       "columns": [
         [
           "journey_id",
@@ -226,15 +226,83 @@
         ]
       ],
       "column_hashes": {
-        "journey_id": "05595eb40a2ef75ecb5d2fb88b82d95b5f7ff8dba7aef3ecf188a8233532c99f",
-        "section": "45789969e8cfafb1d5aa688130ba9e82e9b2844bda0b08c2b61ee3c50d68e746",
-        "check": "624586847935006d229832c3fd34cb096e4516d04c442a2e51362b26090bd183",
-        "value": "f0478a0dd7462d2fcd6db6e251b749ef19ec698f95aed4a2067123dbc268ebfa",
-        "unit": "2dffedde22864b5ba02202a3b30b7ba61cd0423f70eab19a38ce822627a15b10",
-        "status": "e8dbfa2039ab72ee3c6b56e84d41779e6031fd63f1f5ca6490b76b57809028d4",
-        "warn_at": "cf51c4e66dcee7d30d59903411645cea0b2bec1dbb06b1e97df18381bb634b10",
-        "fail_at": "ef95c010e0103a5d31dd6ef3c41427e33e75b645b6a67faeebc6d89a70259b41",
-        "note": "86b9da6a291792f3fc61dd5691d451dd461ce20d64be28fd1e7e6cc665466c86"
+        "journey_id": "a93040730469104308703c3ab6414ca0ce0da827dbabc8a2e0843194e1efc067",
+        "section": "189dc536aaeff55760e23a1303777d3db851760168f47ebad5950dabdc6c6729",
+        "check": "e595599e1b34bf3270281569ef66587598adfc1de0b8908fd92b6abd5b90a70b",
+        "value": "b04a251169dfec11c49959b5a428312a6d9f4f910e6bb86bec0b44e00ffbec1c",
+        "unit": "fe737b3dd0b13d1a6e595c199963b16903191de615918db1a4c20a0fe107e607",
+        "status": "a2b2fc986c5bb7dbee791b42cb8d724eecc162ca39e98c2c30550ec452305766",
+        "warn_at": "971e1287c0e701e190830988630d06f9c8c7a65eb873abe64ad370a4f97c4514",
+        "fail_at": "b4fda4faada681d3cf985522369d23ff4356bafb9b90e562ff3f2136f87d3520",
+        "note": "9be5790e4b8eb4eac8c846fd62f79abb4a83cb252122e6d4b687d8b6d079d841"
+      }
+    },
+    "eda_navigation_drift": {
+      "rows": 14,
+      "table_hash": "2756a25613106edbeaa1e362e23a3cdb0fe1308535dc7b1d316ca3ab49df4b0b",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "week",
+          "Date"
+        ],
+        [
+          "complete_week",
+          "Boolean"
+        ],
+        [
+          "transitions",
+          "Int64"
+        ],
+        [
+          "js_flow",
+          "Float64"
+        ],
+        [
+          "js_joint",
+          "Float64"
+        ],
+        [
+          "js_entry",
+          "Float64"
+        ],
+        [
+          "js_flow_noise",
+          "Float64"
+        ],
+        [
+          "js_flow_excess",
+          "Float64"
+        ],
+        [
+          "flow_z",
+          "Float64"
+        ],
+        [
+          "is_drift_week",
+          "Boolean"
+        ],
+        [
+          "top_drift_node",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "deadca3471b8ea6730bf303df7effdc5e0179fbe0ff49576b394acf80aef8a98",
+        "week": "58b64b548b4a81435fcf4446d7ab98a939ee019eae55f0b88f3a67f559ff5d83",
+        "complete_week": "592c3073b325c8d18ef1a9b504b055d9999ec42cefa4165201236e18c68c17e8",
+        "transitions": "5775b42c303889b8c03b94204fe365e94a08c1f359e679f63b56e2a92b94d13e",
+        "js_flow": "8413ec391dd281ec663cdcaa37fc72bbaaddfc29b271a86bf3321c91599413e0",
+        "js_joint": "63d70b36fb0a75812d9940c7dc164ec3d32b50f613b29e891400d7aa6300b4e6",
+        "js_entry": "e1260aa35db2a331568f07ccb47fdc9c06efcdb65be75a5492a887d6cbcd3366",
+        "js_flow_noise": "4c795911b49930bac5f81e5aea5bdd247e406e925d71dba0b0d40026682658d3",
+        "js_flow_excess": "9f3d1149b9871246a7840be7e913f020920595f396ce5a9600864408a54a663c",
+        "flow_z": "652fa3c73d00c5f9d732084050218f2d00e304cec0aec4583a57148c99417b83",
+        "is_drift_week": "7db89ccea61e844cbc180325b073b857ec3fcffc0aaf89c0b38db34abc25459c",
+        "top_drift_node": "6fae6769e3bcf2d558c659688e51c2730dafa89bc1f9b33cfdf37a77f5ff9c77"
       }
     },
     "eda_session_profile": {

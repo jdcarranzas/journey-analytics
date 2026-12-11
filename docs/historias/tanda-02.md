@@ -108,15 +108,16 @@ inestables, **para** no confundir un cambio de tracking con un cambio de comport
 de un cambio en el mix de tráfico.
 
 **Criterios de aceptación**
-- [ ] `eda_navigation_drift` por semana con `js_flow`, `js_joint`, `js_entry` (JS base 2 con `ja.stats.js_divergence`),
+- [x] `eda_navigation_drift` por semana con `js_flow`, `js_joint`, `js_entry` (JS base 2 con `ja.stats.js_divergence`),
       `js_flow_noise` (simulación multinomial con la distribución de la ventana, generador `rng_for(run.seed, "explore.drift")`,
       50 réplicas, mediana), `js_flow_excess`, `flow_z`, `is_drift_week` (`flow_z` > 3.5) y `top_drift_node`.
-- [ ] Data card: `navigation_drift_weeks` (1 / 3) y `median_weekly_flow_divergence`.
-- [ ] Determinismo: dos corridas → `ALL IDENTICAL` (la simulación no usa el generador global).
-- [ ] Test chico: un grafo de 3 páginas con una semana en la que aparece un link nuevo → esa semana es la única con deriva.
+- [x] Data card: `navigation_drift_weeks` (1 / 3) y `median_weekly_flow_divergence`.
+- [x] Determinismo: dos corridas → `ALL IDENTICAL` (la simulación no usa el generador global).
+- [x] Test chico: un grafo de 3 páginas con una semana en la que aparece un link nuevo → esa semana es la única con deriva.
 - [ ] Verdad plantada, en los 4 journeys: la semana del 2026-06-29 tiene `is_drift_week = true` y `top_drift_node` = la página
       de origen de `_truth.json` (`Calendario`, `Noticias`, `Índice`, `Inicio guía`); ninguna otra semana completa sale con
       deriva (o el PR muestra cuáles y por qué).
+      **3 de 4:** en `articulos` el destino cae en `other_label` por el tope y la deriva no se ve (PR de JA-14, spec 03 §6).
 
 **Spec:** 03 §6, 08 §2.1, §5. **Depende de:** JA-13.
 
