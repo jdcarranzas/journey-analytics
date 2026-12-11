@@ -67,14 +67,14 @@ en la fuente.
 **Como** analista, **quiero** perfiles de sesión y de usuario, **para** saber cuánto navega la gente y cuántos logran la meta.
 
 **Criterios de aceptación**
-- [ ] `eda_session_profile` (una fila por sesión de la ventana) con `achieved_goal` / `attempted_goal` / no logró y
+- [x] `eda_session_profile` (una fila por sesión de la ventana) con `achieved_goal` / `attempted_goal` / no logró y
       `hits_pre_funnel`.
-- [ ] `eda_user_profile` (una fila por usuario), con la marca de usuario observable (primera sesión ≥ 30 días antes del fin).
-- [ ] Métricas de spec 03 §3 en la data card (`info`): pasos, hits por sesión (mediana, media, p90), sesiones por usuario (solo
+- [x] `eda_user_profile` (una fila por usuario), con la marca de usuario observable (primera sesión ≥ 30 días antes del fin).
+- [x] Métricas de spec 03 §3 en la data card (`info`): pasos, hits por sesión (mediana, media, p90), sesiones por usuario (solo
       observables), usuarios de una sola sesión, `session_goal_rate_pct` y `user_goal_rate_pct` (solo journeys con meta).
-- [ ] Métrica `goal_without_attempt_pct` (sesiones que logran la meta sin pasar por un nodo de intento) en la data card. La oración del hallazgo (> 1 %) la escribe JA-15.
-- [ ] Test: `user_goal_rate_pct` ≥ `session_goal_rate_pct` (propiedad con hypothesis sobre sesiones chicas).
-- [ ] Engagement y educativo: las columnas de meta quedan nulas y no hay filas de meta en la data card.
+- [x] Métrica `goal_without_attempt_pct` (sesiones que logran la meta sin pasar por un nodo de intento) en la data card. La oración del hallazgo (> 1 %) la escribe JA-15.
+- [x] Test: `user_goal_rate_pct` ≥ `session_goal_rate_pct` (propiedad con hypothesis sobre sesiones chicas).
+- [x] Engagement y educativo: las columnas de meta quedan nulas y no hay filas de meta en la data card.
 
 **Spec:** 03 §3, 01 §5.5. **Depende de:** JA-11.
 
