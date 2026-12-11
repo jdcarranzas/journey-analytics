@@ -104,18 +104,18 @@ def build_state_stability(base: pl.DataFrame, weekly: pl.DataFrame, journey_id: 
     return pl.DataFrame(rows, schema=schema, orient="row").select(STABILITY_COLUMNS)
 
 
-def _count(stability: pl.DataFrame, flags: tuple[str, ...]) -> tuple[int, list[str]]:
-    names = [
-        r["state"]
-        for r in stability.iter_rows(named=True)
-        if "low_volume" not in (f := r["flags"].split(",")) and any(x in f for x in flags)
+def flagged_states(stability: pl.DataFrame, flags: tuple[str, ...]) -> list[str]:
+    """Páginas con alguno de `flags`, sin las `low_volume`."""
+    return [
+        state
+        for state, text in stability.select("state", "flags").iter_rows()
+        if "low_volume" not in (found := text.split(",")) and any(f in found for f in flags)
     ]
-    return len(names), names
 
 
 def stability_rows(stability: pl.DataFrame) -> list[CardRow]:
-    late, late_names = _count(stability, LATE_OR_EARLY)
-    unstable, unstable_names = _count(stability, UNSTABLE)
+    late_names, unstable_names = flagged_states(stability, LATE_OR_EARLY), flagged_states(stability, UNSTABLE)
+    late, unstable = len(late_names), len(unstable_names)
     return [
         CardRow("stability", "states_appearing_late_or_ending_early", float(late), "states",
                 "; ".join(late_names[:5]) or "none (low_volume states not counted)"),
