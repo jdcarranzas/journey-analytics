@@ -32,6 +32,7 @@ SESSION_KEY = ["user_id", "session_id"]
 MISSING = "_MISSING"
 REPLICAS = 50
 Z_DRIFT = 3.5
+FLOAT_DECIMALS = 10
 DRIFT_COLUMNS = [
     "journey_id", "week", "complete_week", "transitions", "js_flow", "js_joint", "js_entry", "js_flow_noise",
     "js_flow_excess", "flow_z", "is_drift_week", "top_drift_node",
@@ -135,7 +136,10 @@ def build_navigation_drift(base: pl.DataFrame, complete_weeks: list[date], seed:
         "js_flow": pl.Float64, "js_joint": pl.Float64, "js_entry": pl.Float64, "js_flow_noise": pl.Float64,
         "js_flow_excess": pl.Float64, "flow_z": pl.Float64, "is_drift_week": pl.Boolean, "top_drift_node": pl.String,
     }  # fmt: skip
-    return pl.DataFrame(rows, schema=schema, orient="row").select(DRIFT_COLUMNS)
+    # log2 puede variar en el último ulp entre plataformas: con el redondeo, el golden es igual en Windows y Linux.
+    floats = ["js_flow", "js_joint", "js_entry", "js_flow_noise", "js_flow_excess", "flow_z"]
+    frame = pl.DataFrame(rows, schema=schema, orient="row").with_columns(pl.col(floats).round(FLOAT_DECIMALS))
+    return frame.select(DRIFT_COLUMNS)
 
 
 def _add_z(rows: list[dict[str, object]]) -> None:
