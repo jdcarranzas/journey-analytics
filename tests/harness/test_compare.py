@@ -43,6 +43,8 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "eda_base.parquet",
         "eda_daily.parquet",
         "eda_data_card.parquet",
+        "eda_session_profile.parquet",
+        "eda_user_profile.parquet",
         "events.parquet",
         "runs.parquet",
         "sessions.parquet",
@@ -57,7 +59,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
 
 def test_core_persist_skips_events(config_path: Path, tmp_path: Path) -> None:
     run_pipeline(config_path, tmp_path / "core", [{"output": {"persist": "core"}}])
-    for detail in ("events", "eda_base", "eda_daily"):
+    for detail in ("events", "eda_base", "eda_daily", "eda_session_profile", "eda_user_profile"):
         assert not (tmp_path / "core" / "tables" / f"{detail}.parquet").exists()
     assert (tmp_path / "core" / "tables" / "eda_data_card.parquet").exists()
 

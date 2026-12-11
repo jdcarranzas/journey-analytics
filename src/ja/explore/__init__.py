@@ -21,6 +21,7 @@ from ja.explore.checks import (
     window_raw_rows,
 )
 from ja.explore.daily import build_eda_daily
+from ja.explore.profiles import build_session_profile, build_user_profile, profile_rows
 from ja.explore.source_checks import read_source_raw, source_rows
 
 __all__ = ["ExploreResult", "run_explore"]
@@ -31,10 +32,18 @@ class ExploreResult:
     eda_base: pl.DataFrame
     eda_daily: pl.DataFrame
     eda_data_card: pl.DataFrame
+    eda_session_profile: pl.DataFrame
+    eda_user_profile: pl.DataFrame
     counts: dict[str, int] = field(default_factory=dict[str, int])
 
     def tables(self) -> dict[str, pl.DataFrame]:
-        return {"eda_base": self.eda_base, "eda_daily": self.eda_daily, "eda_data_card": self.eda_data_card}
+        return {
+            "eda_base": self.eda_base,
+            "eda_daily": self.eda_daily,
+            "eda_data_card": self.eda_data_card,
+            "eda_session_profile": self.eda_session_profile,
+            "eda_user_profile": self.eda_user_profile,
+        }
 
 
 def run_explore(result: BuildResult, journey: Journey) -> ExploreResult:
@@ -54,5 +63,8 @@ def run_explore(result: BuildResult, journey: Journey) -> ExploreResult:
     rows += size_rows(base, window_raw_rows(raw_ts, first_day, last_day))
     rows += time_rows(daily, first_day, last_day)
     rows += cap_rows(base, result.node_ranking, journey)
+    sessions = build_session_profile(result.window_sessions(config.analysis.window_days), result.runs, journey)
+    users = build_user_profile(sessions, result.events, context.data_end, config.journey_id)
+    rows += profile_rows(sessions, users, result.runs, journey)
     card = card_frame(rows, config.journey_id, tuple(config.segments.columns))
-    return ExploreResult(eda_base=base, eda_daily=daily, eda_data_card=card, counts=counts)
+    return ExploreResult(base, daily, card, sessions, users, counts)

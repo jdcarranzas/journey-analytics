@@ -115,6 +115,34 @@ Precisiones de implementación (JA-11):
 
 Tablas de detalle: `eda_session_profile` (por sesión) y `eda_user_profile` (por usuario).
 
+Precisiones de implementación (JA-12):
+
+- **Universo:** las sesiones **del journey** que empiezan en la ventana (`sessions`, recortadas a `start_at`), no todo
+  el tráfico de `eda_base`. Los hits por sesión son `n_hits`, desde el inicio.
+- **`eda_session_profile`:**
+  - Columnas: `journey_id, user_id, session_id, session_start, n_steps, n_hits, n_distinct_states, duration_secs,
+    is_single_step, visit_type, entry_state, exit_state, achieved_goal, attempted_goal, goal_status, hits_pre_funnel`
+    + una columna por segmento.
+  - `goal_status` vale `achieved`, `attempted` o `not_achieved`.
+  - Sin meta primaria `reaches_node` (engagement y educativo), las columnas de meta son nulas.
+- **`hits_pre_funnel`:** hits antes del primer paso en un nodo del embudo de la meta primaria (`nodes`,
+  `attempt_nodes`, `funnel_nodes` y las entradas de `funnels`). Si la sesión no llega al embudo, son todos sus hits.
+- **`eda_user_profile`:** `journey_id, user_id, sessions, hits, first_seen, first_window_session, last_window_session,
+  is_observable, sessions_with_goal, achieved_goal`.
+  - `first_seen` es la primera visita del usuario en toda la historia (como `visit_type`).
+  - Observable = `first_seen ≤ fin de datos − 30 días`.
+- **Métricas en la data card** (todas `info`; secciones `sessions`, `users` y `goal`):
+  - `median_/mean_/p90_hits_per_session` y `…_sessions_per_user`, con p90 por interpolación lineal; las de usuario,
+    solo con observables.
+  - `users_observable_pct`.
+  - `goal_without_attempt_pct`: sesiones que logran la meta sin pasar por un `attempt_node`, sobre las que la logran.
+    La oración del hallazgo (> 1 %) la escribe JA-15.
+  - En journeys sin meta no hay filas `goal`.
+- **"La de usuarios siempre es mayor" no es un teorema.** Lo que sí vale siempre es `user_goal_rate_pct` ≥ el promedio
+  por usuario de su tasa de sesiones con meta. Hay igualdad con las dos tasas si cada usuario tiene una sola sesión.
+  Contraejemplo de "siempre": A logra la meta en 3 de 3 sesiones y B en 0 de 1 → sesiones 75 %, usuarios 50 %. En los
+  datos reales suele ser mayor (más visitas = más oportunidades).
+
 ## 4. Qué miran y quién visita
 
 - **Participación en vistas de página** por nodo.
