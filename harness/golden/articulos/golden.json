@@ -237,6 +237,59 @@
         "note": "e6f6bddfda3490526411bc848782a3c4c8d86dbe93fe5678f314e4db8cdde227"
       }
     },
+    "eda_findings": {
+      "rows": 11,
+      "table_hash": "8deb2ea012353f1089fbbc5c9ad36328ac05561c0dbda43ce83483424a00c1f6",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "finding_id",
+          "String"
+        ],
+        [
+          "category",
+          "String"
+        ],
+        [
+          "type",
+          "String"
+        ],
+        [
+          "severity",
+          "String"
+        ],
+        [
+          "headline",
+          "String"
+        ],
+        [
+          "metric",
+          "String"
+        ],
+        [
+          "value",
+          "Float64"
+        ],
+        [
+          "section",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "02b45736d692580b9acc45c94f5b32f735728440eb0be3324ab32494c0cc42f6",
+        "finding_id": "cb32615376e6a8ac7ced061c228a09357baa69201bec533276e066a898f17a2c",
+        "category": "c6469c37dafc2270dc82d83b8cf2ce0d2d59c530e9eb3cf48344479450368661",
+        "type": "8167b78bf05851e527ad086425b7cc6c279dd3b1db89aa8893b03ba2b38f06f1",
+        "severity": "7c02195d24973f9e0a6366d1904cbc1d82860311d12a66cefdad3af3e591a5c7",
+        "headline": "f34f2feedf2864e512b05f795d23ec392c70145445e683eb377a0369eb38557f",
+        "metric": "27fb71a0dbca17f8173b016cbee26abb5dde483bac35610a3addcac15e6dcd53",
+        "value": "a3f71e3701fe210673910fc1255d562ffb6097c1cf96337798d173a1d7c41b85",
+        "section": "088bc6e562a5d9b5b04a0aec6a943a9ad9a526349b0ae22dc1277ce37b5ad4f9"
+      }
+    },
     "eda_navigation_drift": {
       "rows": 14,
       "table_hash": "ac2382c1739bfe4ca055c9906cfab7cf3b9f9d9e5bffd92218558b1cca1f14e7",
@@ -507,6 +560,34 @@
         "week_sessions": "227cd330d6b92ad3cdb616c4d28d2770ea4fa617649cfc6c4f4272ff44f1dbd7",
         "share": "a07224efc45384eaa438d0da58d899140e1e1130efe17b197792b460263d9ca7",
         "complete_week": "33b6a7cb1423afb0baf1bc161a48a69d963ffc69c5710547411042cf199c1eb9"
+      }
+    },
+    "eda_summary": {
+      "rows": 1,
+      "table_hash": "da7653dc49829938cb1b96bfa54d29c7dfb46d8367f2f33b7dced2daf99b51b9",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "facts_json",
+          "String"
+        ],
+        [
+          "brief_markdown",
+          "String"
+        ],
+        [
+          "n_findings",
+          "Int64"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "9a65c7dd70b0e7d5b069b8085dc224766f6f93af983ca1c7db1474ce1ccdc495",
+        "facts_json": "cb29aba313e8425a64f41bc243974d8596c56ad7482bfde4e2da79b71b4d21a9",
+        "brief_markdown": "b86128446680b7af983d69c1ce58355b71d216d769ee9a762fda8badd56d685c",
+        "n_findings": "95bce61a71a78185f4b6f8f25fc6986108043727fe9d9c19dbe44b0081ef928a"
       }
     },
     "eda_user_profile": {

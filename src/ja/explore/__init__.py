@@ -22,9 +22,11 @@ from ja.explore.checks import (
 )
 from ja.explore.daily import build_eda_daily
 from ja.explore.drift import build_navigation_drift, drift_rows
+from ja.explore.findings import build_findings
 from ja.explore.profiles import build_session_profile, build_user_profile, profile_rows
 from ja.explore.source_checks import read_source_raw, source_rows
 from ja.explore.stability import build_state_stability, stability_rows
+from ja.explore.summary import build_facts, build_summary
 from ja.explore.weekly import build_state_weekly, complete_week_starts, concentration_rows, segment_rows
 
 __all__ = ["ExploreResult", "run_explore"]
@@ -40,6 +42,8 @@ class ExploreResult:
     eda_state_weekly: pl.DataFrame
     eda_state_stability: pl.DataFrame
     eda_navigation_drift: pl.DataFrame
+    eda_findings: pl.DataFrame
+    eda_summary: pl.DataFrame
     counts: dict[str, int] = field(default_factory=dict[str, int])
 
     def tables(self) -> dict[str, pl.DataFrame]:
@@ -52,6 +56,8 @@ class ExploreResult:
             "eda_state_weekly": self.eda_state_weekly,
             "eda_state_stability": self.eda_state_stability,
             "eda_navigation_drift": self.eda_navigation_drift,
+            "eda_findings": self.eda_findings,
+            "eda_summary": self.eda_summary,
         }
 
 
@@ -85,4 +91,8 @@ def run_explore(result: BuildResult, journey: Journey) -> ExploreResult:
     rows += stability_rows(stability)
     rows += drift_rows(drift)
     card = card_frame(rows, config.journey_id, tuple(segments))
-    return ExploreResult(base, daily, card, sessions, users, weekly, stability, drift, counts)
+    facts = build_facts(journey, (first_day, last_day), card, daily, stability, drift)
+    findings = build_findings(card, facts, config.journey_id)
+    summary = build_summary(config.journey_id, facts, findings)
+    tables = (base, daily, card, sessions, users, weekly, stability, drift, findings, summary)
+    return ExploreResult(*tables, counts)

@@ -233,3 +233,34 @@ Precisiones de implementación (JA-14):
   meta), `brief_markdown` (los hallazgos en orden de lectura) y `n_findings`.
 - El brief es apto para que un agente redacte un documento: **solo puede usar los números de `facts_json` y de los hallazgos**,
   mantiene los caveats y separa problemas de datos de comportamiento.
+
+Precisiones de implementación (JA-15):
+
+- **Columnas:** `journey_id` + las de arriba en las dos tablas. `eda_summary` tiene una fila. Textos en inglés (D5).
+- **Reglas** (`ja.explore.findings`; una función por regla). La severidad sale del estado del chequeo en la card:
+  `fail` → `critical`, `warn` → `attention`, el resto → `info`.
+
+  | `finding_id` | Tipo | Dispara si |
+  |---|---|---|
+  | `context.window` | context | siempre (días, sesiones y usuarios de la ventana) |
+  | `quality.<check>` | data_issue | un chequeo de las secciones `source` o `quality` está en `warn` o `fail` |
+  | `volume.missing_days` | data_issue | hay días faltantes (lista las fechas) |
+  | `volume.anomalous_days` | insight | hay días inusuales (fecha y el z de mayor valor absoluto entre sesiones y hits) |
+  | `navigation.drift.<semana>` | insight | una semana completa con deriva (con `top_drift_node` y `flow_z`) |
+  | `segments.max_weekly_<seg>_share_swing_pts` | caveat (`attention`) | el salto semanal del mix es > 10 pts |
+  | `stability.unstable_states`, `stability.states_appearing_late_or_ending_early` | caveat | el conteo es > 0 |
+  | `goal.goal_without_attempt_pct` | data_issue (`attention`) | > 1 % |
+  | `users.users_observable_pct` | caveat (`info`) | < 100 % |
+
+- **Orden de lectura:** severidad (`critical`, `attention`, `info`) → `category` → `finding_id`.
+- **`facts_json`** (JSON con llaves ordenadas): `journey`, `config`, `volume`, `quality`, `coverage`, `nodes`,
+  `segments`, `sessions`, `users`, `goal` (nulo sin meta) y `navigation`.
+  - Cada sección trae los valores de la card de su sección.
+  - `quality` trae además, por chequeo, `unit`, `status`, `warn_at` y `fail_at`.
+  - `volume` agrega `missing_dates` y `anomalous_dates`; `nodes`, las listas de páginas de estabilidad; `navigation`,
+    `drift_weeks`; `users`, `observable_days`.
+  - Un z infinito (MAD = 0) queda nulo y el texto dice `n/a`.
+- **`brief_markdown`:** título, la línea "Descriptive only" y los hallazgos agrupados por tipo (Context, Data issues,
+  Caveats, Behavior), en orden de lectura dentro de cada grupo. Los números de los textos usan un solo formato (entero, o
+  hasta 2 decimales). Un test exige que cada número del brief esté en `facts_json` o en `eda_findings.value`, y que
+  ningún texto use lenguaje causal.
