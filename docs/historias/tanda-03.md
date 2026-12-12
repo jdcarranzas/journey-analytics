@@ -165,13 +165,13 @@ idas y vueltas normales de las que no lo son.
 loops que apuntan a problemas de acceso.
 
 **Criterios de aceptación**
-- [ ] Por sesión: `session_friction_score` (backtracks ÷ llegadas; nulo en sesiones de un paso) y
+- [x] Por sesión: `session_friction_score` (backtracks ÷ llegadas; nulo en sesiones de un paso) y
       `pre_goal_friction_score` (antes de la meta). Viven en una tabla de detalle de esta tanda; `session_scores` es de la
       tanda 04, que las reusa (el PR dice dónde quedaron).
-- [ ] % de sesiones multipágina con al menos un ir y volver, por grupo.
-- [ ] `loops`: patrones A → B → A (`returns_to`, `via`, `loops`, `sessions`, `share_of_sessions`), con desempate
+- [x] % de sesiones multipágina con al menos un ir y volver, por grupo.
+- [x] `loops`: patrones A → B → A (`returns_to`, `via`, `loops`, `sessions`, `share_of_sessions`), con desempate
       determinista; marca si `via` es estructural.
-- [ ] Test a mano: una sesión con dos loops distintos y uno repetido.
+- [x] Test a mano: una sesión con dos loops distintos y uno repetido.
 
 **Spec:** 04 §3.3. **Depende de:** JA-20.
 

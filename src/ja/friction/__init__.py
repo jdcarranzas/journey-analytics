@@ -18,6 +18,7 @@ from ja.friction.cost import exploring_arrivals, friction_reading, page_cost
 from ja.friction.depth import engagement_depth
 from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
+from ja.friction.loops import loops, pingpong_share, session_friction
 
 __all__ = ["FrictionResult", "run_friction"]
 
@@ -26,6 +27,8 @@ __all__ = ["FrictionResult", "run_friction"]
 class FrictionResult:
     step_metrics: pl.DataFrame
     friction_pairs: pl.DataFrame
+    loops: pl.DataFrame
+    session_friction: pl.DataFrame
     engagement_depth: pl.DataFrame
     segment_coverage: pl.DataFrame
 
@@ -33,6 +36,8 @@ class FrictionResult:
         return {
             "step_metrics": self.step_metrics,
             "friction_pairs": self.friction_pairs,
+            "loops": self.loops,
+            "session_friction": self.session_friction,
             "engagement_depth": self.engagement_depth,
             "segment_coverage": self.segment_coverage,
         }
@@ -81,7 +86,20 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     ctx = Context(result.runs.join(sessions.select(SESSION_KEY), on=SESSION_KEY, how="semi"), journey)
     groups, coverage = journey_groups(sessions, journey)
     max_position = config.engagement.max_position
-    depth = per_group("engagement_depth", groups, coverage, lambda g: engagement_depth(g.sessions, max_position))
+    by_session = session_friction(ctx.runs, sessions, ctx.primary_goal)
+
+    def depth_of(g: Group) -> pl.DataFrame:
+        multi, share = pingpong_share(by_session.join(g.keys, on=SESSION_KEY, how="semi"))
+        return engagement_depth(g.sessions, max_position).with_columns(
+            pl.lit(multi, dtype=pl.Int64).alias("multipage_sessions"),
+            pl.lit(share, dtype=pl.Float64).alias("pingpong_session_share"),
+        )
+
+    depth = per_group("engagement_depth", groups, coverage, depth_of)
     steps = per_group("step_metrics", groups, coverage, ctx.page_steps)
     pairs = per_group("friction_pairs", groups, coverage, lambda g: friction_pairs(arrivals(ctx.group_runs(g))))
-    return FrictionResult(steps, pairs, depth, coverage.frame())
+    loop_table = per_group(
+        "loops", groups, coverage, lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural)
+    )
+    session_table = by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all())
+    return FrictionResult(steps, pairs, loop_table, session_table, depth, coverage.frame())
