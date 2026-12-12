@@ -55,6 +55,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "runs.parquet",
         "segment_coverage.parquet",
         "sessions.parquet",
+        "step_metrics.parquet",
     ]
     saved = json.loads((tmp_path / "out" / "run.json").read_text(encoding="utf-8"))
     assert saved["schema"] == "ja-run/1"

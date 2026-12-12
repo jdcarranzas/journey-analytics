@@ -32,6 +32,24 @@ Precisiones de implementación (JA-17):
 visitas que terminan la sesión ahí), `to_other_terminal_rate`, `revisit_rate`, `pingpong_rate`, `p50_secs` (mediana de tiempo en
 página).
 
+Denominadores (JA-18). Tabla core, una fila por página × grupo, con `is_structural` (la página está en `structural_nodes`):
+
+| Columna | Numerador | Denominador |
+|---|---|---|
+| `sessions` | sesiones del grupo con algún paso en la página | — |
+| `visits` | pasos (`runs`) en la página | — |
+| `entries` | sesiones cuyo primer paso (`run_idx = 1`) es la página | — |
+| `entry_share` | `entries` | sesiones del grupo |
+| `session_reach` | `sessions` | sesiones del grupo |
+| `exit_rate` | visitas que son el último paso de la sesión (`is_exit_run`) | `visits` |
+| `to_other_terminal_rate` | visitas cuyo paso siguiente es un nodo de `other_terminals` | `visits` |
+| `revisit_rate` | visitas con `is_revisit` | `visits` |
+| `pingpong_rate` | visitas con `is_pingpong` | `visits` |
+| `p50_secs` | mediana de `dwell_run` (suma de `secs_to_next` del paso) | visitas con paso siguiente y `dwell_run` no nulo |
+
+El último paso de la sesión no tiene tiempo medido (no hay hit siguiente), así que no entra en `p50_secs`; una página
+donde todas las visitas son salida queda con `p50_secs` nulo.
+
 ## 3. Fricción: volver en vez de avanzar
 
 Una **llegada** (`arrivals`) es una visita a la página que viene **desde otra página** (no es el primer paso). Tras llegar pueden

@@ -1,7 +1,8 @@
 """Friction: ¿hasta dónde llega la gente y dónde se atasca? (spec 04).
 
 Corre después de Explore sobre las sesiones **del journey** en la ventana (`sessions`) y sus pasos (`runs`), para `ALL`
-y para cada grupo de segmento (`ja.friction.groups`).
+y para cada grupo de segmento (`ja.friction.groups`). `step_metrics` (core) junta, por página × grupo, las columnas que
+agrega cada análisis.
 """
 
 from __future__ import annotations
@@ -12,25 +13,57 @@ import polars as pl
 
 from ja.builder import BuildResult
 from ja.config import Journey
+from ja.friction.activity import step_activity
 from ja.friction.depth import engagement_depth
-from ja.friction.groups import journey_groups, per_group
+from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
 
 __all__ = ["FrictionResult", "run_friction"]
 
 
 @dataclass
 class FrictionResult:
+    step_metrics: pl.DataFrame
     engagement_depth: pl.DataFrame
     segment_coverage: pl.DataFrame
 
     def tables(self) -> dict[str, pl.DataFrame]:
-        return {"engagement_depth": self.engagement_depth, "segment_coverage": self.segment_coverage}
+        return {
+            "step_metrics": self.step_metrics,
+            "engagement_depth": self.engagement_depth,
+            "segment_coverage": self.segment_coverage,
+        }
+
+
+@dataclass(frozen=True)
+class Context:
+    """Lo que necesitan los análisis de un grupo, además de sus sesiones."""
+
+    runs: pl.DataFrame  # pasos de las sesiones de la ventana
+    journey: Journey
+
+    def group_runs(self, group: Group) -> pl.DataFrame:
+        return self.runs.join(group.keys, on=SESSION_KEY, how="semi")
+
+    @property
+    def structural(self) -> list[str]:
+        return list(self.journey.derived.structural_nodes)
+
+    @property
+    def other_terminals(self) -> list[str]:
+        return sorted({n for nodes in self.journey.config.other_terminals.values() for n in nodes})
 
 
 def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     config = journey.config
     sessions = result.window_sessions(config.analysis.window_days)
+    ctx = Context(result.runs.join(sessions.select(SESSION_KEY), on=SESSION_KEY, how="semi"), journey)
     groups, coverage = journey_groups(sessions, journey)
     max_position = config.engagement.max_position
     depth = per_group("engagement_depth", groups, coverage, lambda g: engagement_depth(g.sessions, max_position))
-    return FrictionResult(depth, coverage.frame())
+    steps = per_group(
+        "step_metrics",
+        groups,
+        coverage,
+        lambda g: step_activity(ctx.group_runs(g), g.sessions.height, ctx.structural, ctx.other_terminals),
+    )
+    return FrictionResult(steps, depth, coverage.frame())
