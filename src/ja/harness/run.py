@@ -17,7 +17,7 @@ from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
 from ja.friction import FrictionResult, run_friction
 
-CORE_TABLES = ("sessions", "runs", "node_ranking", "eda_data_card", "step_metrics")
+CORE_TABLES = ("sessions", "runs", "node_ranking", "eda_data_card", "step_metrics", "funnel_summary")
 DETAIL_TABLES = (
     "events",
     "eda_base",
@@ -29,6 +29,7 @@ DETAIL_TABLES = (
     "eda_navigation_drift",
     "eda_findings",
     "eda_summary",
+    "edges",
     "friction_pairs",
     "loops",
     "session_friction",

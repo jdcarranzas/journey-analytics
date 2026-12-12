@@ -16,8 +16,10 @@ from ja.config import Journey
 from ja.friction.activity import step_activity
 from ja.friction.cost import exploring_arrivals, friction_reading, page_cost
 from ja.friction.depth import engagement_depth
+from ja.friction.edges import edges, next_steps
 from ja.friction.engagement import engagement_by_position, engagement_index
 from ja.friction.friction import arrivals, friction_pairs, page_friction
+from ja.friction.funnels import funnel_summary
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
 from ja.friction.loops import loops, pingpong_share, session_friction
 
@@ -27,6 +29,8 @@ __all__ = ["FrictionResult", "run_friction"]
 @dataclass
 class FrictionResult:
     step_metrics: pl.DataFrame
+    funnel_summary: pl.DataFrame | None  # solo journeys con `funnels`
+    edges: pl.DataFrame
     friction_pairs: pl.DataFrame
     loops: pl.DataFrame
     session_friction: pl.DataFrame
@@ -34,9 +38,11 @@ class FrictionResult:
     engagement_depth: pl.DataFrame
     segment_coverage: pl.DataFrame
 
-    def tables(self) -> dict[str, pl.DataFrame]:
+    def tables(self) -> dict[str, pl.DataFrame | None]:
         return {
             "step_metrics": self.step_metrics,
+            "funnel_summary": self.funnel_summary,
+            "edges": self.edges,
             "friction_pairs": self.friction_pairs,
             "loops": self.loops,
             "session_friction": self.session_friction,
@@ -69,6 +75,7 @@ class Context:
             activity.join(friction, on="state", how="left")
             .join(cost, on="state", how="left")
             .join(engagement, on="state", how="left")
+            .join(next_steps(edges(runs)), on="state", how="left")
             .sort("state")
         )
         min_sessions = self.journey.config.thresholds.min_page_sessions
@@ -124,4 +131,12 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     )
     session_table = by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all())
     positions = per_group("engagement_by_position", groups, coverage, lambda g: ctx.by_position(g).drop("_observed"))
-    return FrictionResult(steps, pairs, loop_table, session_table, positions, depth, coverage.frame())
+    edge_table = per_group("edges", groups, coverage, lambda g: edges(ctx.group_runs(g)))
+    funnels = None
+    if config.funnels:
+        funnels = per_group(
+            "funnel_summary", groups, coverage, lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
+        )
+    return FrictionResult(
+        steps, funnels, edge_table, pairs, loop_table, session_table, positions, depth, coverage.frame()
+    )

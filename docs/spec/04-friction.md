@@ -180,11 +180,22 @@ Precisiones de implementación (JA-22):
 Por página: `next_step_entropy` (bits), `next_step_choices` = 2^entropía (número equivalente de opciones), `top_next_state`,
 `top_next_share`. En journeys de engagement: a dónde va la gente después del nodo de inicio.
 
+Precisiones de implementación (JA-23): `edges` lleva `journey_id, segment, segment_value` al frente y se calcula por grupo
+sobre `runs`. Un movimiento es un par de pasos seguidos; **la salida no es un movimiento**, así que `prob` reparte solo
+los movimientos a otra página (la salida está en `exit_rate`). Una página sin movimientos de salida (todas sus visitas
+terminan la sesión) queda con `next_step_*` y `top_next_*` nulos. Desempate de `top_next_state` por nombre.
+
 ## 6. Embudos (`funnel_summary`, solo journeys con meta)
 
 `funnel, entry_node, complete_node, interrupt_node, sessions_entry, completed_rate, interrupt_next_rate,
 completed_rate_if_interrupt, completed_rate_if_no_interrupt, sessions_completed_without_entry`. Las tasas se guardan como
 fracción. `sessions_completed_without_entry` es una pregunta de tracking para los dueños de los datos.
+
+Precisiones de implementación (JA-23): tabla core por grupo, solo en journeys con `funnels` (si no, no se escribe).
+Todo se mide desde la **primera** entrada de la sesión: `completed_rate` = llega a `complete` en un paso posterior;
+`interrupt_next_rate` = el paso **siguiente** a la entrada es `interrupt` (nulo sin `interrupt`), y las dos tasas
+condicionadas separan `completed_rate` por eso. `sessions_completed_without_entry` = sesiones que llegan a `complete`
+sin haber pasado antes por `entry`.
 
 ## 7. Cadena de Markov absorbente
 

@@ -648,6 +648,54 @@
         "achieved_goal": "e3e36d921f8f74304a8c80ef35b449f871d1a0e74b4676f73be9be47f660e5dd"
       }
     },
+    "edges": {
+      "rows": 650,
+      "table_hash": "0220d900c58f56454ea410559a4febbbad6caa5635e9368e2f50fc8340939b9f",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "segment",
+          "String"
+        ],
+        [
+          "segment_value",
+          "String"
+        ],
+        [
+          "src",
+          "String"
+        ],
+        [
+          "dst",
+          "String"
+        ],
+        [
+          "transitions",
+          "Int64"
+        ],
+        [
+          "sessions",
+          "Int64"
+        ],
+        [
+          "prob",
+          "Float64"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "4219afd54f862753b9221dcfd4ed1326e53cda1afa080f205f6f5ec3b9047e0c",
+        "segment": "2ac7aa877232ff072056cab4b63d0939ff1f1be67f409b1bc16e9596456e4093",
+        "segment_value": "c27e7722f10706bac22b6e36e3165717c866ba29951f24af9dd0b9dbff51bf46",
+        "src": "7d95dd035fdd6d4c6092bd3212f85dee23b5f05917496254bb2f870a1e0f19d4",
+        "dst": "c83d46a88d182dc1ec37cb3eeaaeb6b9978de495667346456bb1d7d1904a9d43",
+        "transitions": "d7d14cd58655bf670fa8f6b35802fa1c92d8ae19e7c71ddf206fe5a933433f5a",
+        "sessions": "ac2948c3133bdf986ddf2b487d23a3c9d72d4b825138c965d092beed6f03fe0e",
+        "prob": "686ac43a233ab0b8db9e672566320335f2b854d36d465916cfcc5e0bb9cac424"
+      }
+    },
     "engagement_by_position": {
       "rows": 1253,
       "table_hash": "84fa2f6cc408217643cda8cd4d3e161fb7a2b428530cecd67e92366d03fba3b4",
@@ -1062,8 +1110,8 @@
       }
     },
     "segment_coverage": {
-      "rows": 70,
-      "table_hash": "508d7029b4938ee051abc62ba0c67749d33b80f5f1ef17f2dc617deb96d71016",
+      "rows": 84,
+      "table_hash": "a4cbbbbf9d958d365010eeb4b9c50280053087ae066d51fabafc3af16f36a302",
       "columns": [
         [
           "journey_id",
@@ -1099,14 +1147,14 @@
         ]
       ],
       "column_hashes": {
-        "journey_id": "265a764e5ff2d483725f20e1ae0165a23ea3013c1906d74921f1dcf1a2a3f7a0",
-        "stage": "9386193c32d5e89ab78d009d2b41d464b6cf038935af34762f1beb51803f048f",
-        "analysis": "c3d744bba2c9a83f8177599d1fb68962132473c8371939787467b804f614a8c8",
-        "segment": "5eb014d040a38285be1baf3913fb3429510885ce4a6708dfdbf17d643c220c50",
-        "segment_value": "53d744c4ed455ce76ffd1049a5045a222606a18f371d201bc96bf4eb632a1d31",
-        "sessions": "213b46fa589f39702510536676af962d8f2240d8940084c3acfb2c008d3fffc1",
-        "status": "82ad350ab9a9da0ea868e69d95c3f1742039e4764f830f6a243d011f6bd22fd5",
-        "reason": "c1055d9288e2f04bb0efd0d138bfa26e2dde81584d1930ae2c83a9bcb8542aea"
+        "journey_id": "a5ede0ddb367f2f1cf8eaf46e723a046f6be885ead70adbe12b6be6eaf41adcb",
+        "stage": "dc9b1475b99df7045376d7aba7b587c07cad727840de2d1b8e7c90078da3aeba",
+        "analysis": "1c72e446646f70ff0507533a5c0e59aa4a6c3500009e080c041c7ccdf63cfda5",
+        "segment": "4f16fa382ce2540e5ac85e3b1adb9ceaec02025a55a8fd58f66efb57f00e8223",
+        "segment_value": "837ef2307a7e6dc04731071e2a22d69e5369f92238cc697c8080b0412fc36ad9",
+        "sessions": "0125696ca7de2cac304174904bf5d017b6afadce06408a451d05fb0678d0bf02",
+        "status": "ec1069132f0b359c4ef95da504e884d5bea767fe1808c375351931d7f203ff32",
+        "reason": "bcb676f24f6809f8e1578ee149994ae15970056dbf8232b5af6d1154fb8e3fff"
       }
     },
     "session_friction": {
@@ -1357,7 +1405,7 @@
     },
     "step_metrics": {
       "rows": 182,
-      "table_hash": "621abf7617f23d5d01303ea6b4062e57758299d6927fd787e93a3c4fdd134024",
+      "table_hash": "edbe0d9d71052f63cb03a5b782f97add1ca1cd2de03e6ea8954bc24a50c4c426",
       "columns": [
         [
           "journey_id",
@@ -1560,6 +1608,22 @@
           "Float64"
         ],
         [
+          "next_step_entropy",
+          "Float64"
+        ],
+        [
+          "next_step_choices",
+          "Float64"
+        ],
+        [
+          "top_next_state",
+          "String"
+        ],
+        [
+          "top_next_share",
+          "Float64"
+        ],
+        [
           "friction_reading",
           "String"
         ]
@@ -1615,6 +1679,10 @@
         "engagement_reading": "f4b8dbc48027753a542cb7c619cfee91dc456eb4c63a5c478345af009475816a",
         "below_expected": "ee898150ae3eff1b7337893af3fe94ffe9ccf8e5bc000e8fdb3dc79f91160258",
         "avg_remaining_steps": "6d40dcecc06f4ab8ec018dea14fdb43e6c6a2b04388ee48765ba4a584ec31608",
+        "next_step_entropy": "e6581e91ff104f28e86217a4a1053fc99e3df96ffbf27f227d3916193cf49187",
+        "next_step_choices": "ed3cecc5e4192b7f3aa5571ca43418e3922ae46f96c2512e11eaf5daefbf3c10",
+        "top_next_state": "273bc3501780079ec4f6ef0ad5de924bdda25cf6543e3dcae3c760d0ccc6a1c2",
+        "top_next_share": "1fce7b2df0f047a725e2c430f5643a930b844ce021bcf5da758d17b7c2aaebad",
         "friction_reading": "bffe5559f9342faaebedd344dd02459b31b95a68cadc88e3cccb853f17f99e0b"
       }
     }
