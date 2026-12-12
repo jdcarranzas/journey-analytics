@@ -10,7 +10,7 @@ verdad plantada que le toca**:
 
 Un verificador independiente recalcula la tasa de fricción y sus componentes por página con 0 diferencias (spec 08 §4.2).
 
-Orden obligatorio: JA-17 → JA-18 → JA-19 → JA-20 → JA-21 → JA-22 → JA-23 → JA-24.
+Orden obligatorio: JA-16a → JA-16b → JA-17 → JA-18 → JA-19 → JA-20 → JA-21 → JA-22 → JA-23 → JA-24.
 
 Reglas que valen para toda la tanda:
 - Etapa `friction` en `ja run`, después de Explore, con tiempo propio en `run.json` → `timings_secs`.
@@ -27,12 +27,54 @@ Reglas que valen para toda la tanda:
 
 ---
 
+## JA-16a · Generador: deriva dentro del tope y día faltante sin visitas desplazadas (D2, D3)
+
+**Como** desarrollador, **quiero** que la verdad plantada sea detectable y que el generador no produzca efectos que nadie
+plantó, **para** que el harness mida al motor y no los errores del generador.
+
+**Criterios de aceptación**
+- [ ] En `articulos`, el destino de la deriva pasa de "Artículo 30" a una página que sobrevive al tope de 30 nodos (p. ej.
+      "Artículo 05"); en general, el generador valida que **todo** destino plantado esté dentro del tope o sea un nodo protegido,
+      y falla si no.
+- [ ] El día faltante es **pérdida de datos**: las visitas de ese día se descartan, no se corren al día siguiente.
+- [ ] `ja verify truth` en `articulos`: 18/18 `recovered`, 0 `masked`.
+- [ ] `eda_daily`: en los 4 journeys, el único día inusual es el pico plantado (2026-06-17); el 2026-05-13 ya no sale inusual.
+- [ ] Sube `generator_version` en `_truth.json`; el PR regenera los parquet y el golden, y lista qué tablas cambiaron en cada
+      journey y por qué.
+
+**Spec:** 08 §2, §2.1. **Depende de:** JA-16.
+
+---
+
+## JA-16b · Chequeo de segmentos a nivel de sesión (D4)
+
+**Como** analista, **quiero** que el chequeo de nulos de un segmento mida lo que de verdad afecta los resultados, **para** que la
+data card no abra con una alerta crítica que no lo es.
+
+**Contexto.** La sesión toma el **primer valor no nulo** de cada segmento (spec 01 §5.6), así que un hit sin canal no es un
+problema si la sesión tiene canal en otro hit. Medido por hit, `null_channel_pct` sale ~35 % en `critical` en los 4 journeys.
+
+**Criterios de aceptación**
+- [ ] ADR `docs/adr/NNNN-chequeo-de-segmentos-por-sesion.md` (contexto, decisión, alternativas: umbral por journey o dejarlo).
+- [ ] `null_<segmento>_pct` (por hit) pasa a `info`; nuevo chequeo `sessions_without_<segmento>_pct` = % de sesiones sin ningún
+      valor del segmento (quedan `unknown`), con warn / fail 1 % / 5 %.
+- [ ] Spec 03 §2 actualizada en el mismo PR; `ja.explore.thresholds` y su test de concordancia con la spec, también.
+- [ ] Los hallazgos de JA-15 usan el chequeo nuevo; en los 4 journeys sintéticos ya no hay hallazgo crítico de canal.
+- [ ] Golden actualizado solo en `eda_data_card`, `eda_findings` y `eda_summary`; Builder y el resto de Explore siguen
+      `ALL IDENTICAL`.
+
+**Spec:** 03 §2, §7; 01 §5.6. **Depende de:** JA-16a.
+
+---
+
 ## JA-17 · Base de Friction: grupos, `segment_coverage` y profundidad (`engagement_depth`)
 
 **Como** analista, **quiero** saber hasta qué paso llega la gente, en total y por grupo, **para** leer el resto de Friction
 contra la profundidad típica.
 
 **Criterios de aceptación**
+- [ ] Las 4 configs sintéticas fijan `thresholds.min_segment_sessions: 300` (D5); el default del código sigue en 1000.
+      `segment_coverage` muestra qué grupos entran con cada valor.
 - [ ] Paquete `ja.friction` y etapa `friction` en `ja run`.
 - [ ] Grupos: `ALL` + un grupo por valor de cada segmento de `segments_all` (incluye `visit_type`). Helper único que
       reparte las sesiones de la ventana en grupos y que reusan todas las historias de la tanda.
@@ -43,7 +85,7 @@ contra la profundidad típica.
 - [ ] KPI "se van tras la primera página" = 100 % − S(2), en la tabla (columna o fila; el PR lo precisa en la spec).
 - [ ] Test con sesiones escritas a mano (S(k) y páginas distintas), y propiedad con hypothesis: S(k) no crece con k.
 
-**Spec:** 04 §1, 07 §1.1, §1.3. **Depende de:** JA-16.
+**Spec:** 04 §1, 07 §1.1, §1.3. **Depende de:** JA-16b.
 **Fuera de alcance:** `step_metrics` (JA-18).
 
 ---
@@ -104,8 +146,11 @@ idas y vueltas normales de las que no lo son.
 - [ ] **Verdad plantada, en los 4 journeys:** la página con costo sale `friction` y la página sin costo sale `navigation`.
 
 **Spec:** 04 §3.1, §3.2. **Depende de:** JA-19.
-**Fuera de alcance:** las etiquetas cortas "Se van al llegar", "Rebote rápido" y "Debajo de lo esperado" (necesitan umbral;
-ver P1) y la página resumida (tanda 06).
+- [ ] Etiquetas cortas (D1): **Leave on arrival** si todo el intervalo de Wilson de `exit_after_arrival_rate` está sobre
+      `base_exit_after_arrival`; **Quick bounce back** si todo el intervalo de `quick_bounce_rate` está sobre `base_quick_bounce`;
+      con un test cada una. ("Below expected" entra en JA-22.)
+
+**Fuera de alcance:** la página resumida (tanda 06).
 
 ---
 
@@ -140,6 +185,8 @@ loops que apuntan a problemas de acceso.
 - [ ] `avg_remaining_steps` observado. `expected_remaining_steps` (Markov) queda para la tanda 04.
 - [ ] Test: una página que siempre continúa en una posición con base baja sale `above`; la estandarización indirecta
       reproduce a mano un caso de 2 páginas × 2 posiciones.
+
+- [ ] Etiqueta corta **Below expected** = `engagement_reading = below` (D1).
 
 **Spec:** 04 §4. **Depende de:** JA-21.
 
@@ -181,22 +228,18 @@ en cada PR, **para** confiar en la tabla que más se va a leer.
 
 ---
 
-## Preguntas para la revisión
+## Decisiones de la revisión (2026-12-11)
 
-- **P1 · Etiquetas cortas de spec 04 §3.2.** "Se van al llegar" (alta `exit_after_arrival_rate`), "Rebote rápido" y
-  "Debajo de lo esperado" no tienen umbral en la spec. Propuesta: la misma regla de `friction_tier` (todo el intervalo de
-  Wilson por encima de la referencia de contenido) para la salida al llegar y el rebote rápido; "Debajo de lo esperado" =
-  `engagement_reading = below`. Si se acepta, entran en JA-20 y JA-22.
-- **P2 · Deriva de `articulos` (de JA-14).** El generador planta la deriva hacia "Artículo 30", que queda fuera del tope
-  de 30 nodos, y Explore la reporta `masked`. Propuesta: una historia corta antes de JA-17 que mueva el destino a una
-  página que sobreviva al tope (p. ej. "Artículo 05"). Cambia el parquet y todo el golden de `articulos`.
-- **P3 · Rebote del 2026-05-13 (de JA-15).** El día siguiente al faltante sale inusual en los 4 journeys. ¿Es un hallazgo
-  legítimo (el generador corre de día las visitas del día faltante) o se corrige en el generador?
-- **P4 · `null_channel_pct` en `critical` (de JA-11/JA-15).** La fuente anota el canal solo en algunos hits. ¿Bloque
-  `explore.thresholds` por journey (D3) o se deja como está?
-- **P5 · Grupos por segmento.** Con `min_segment_sessions` = 1000 y unas 6–8 mil sesiones por ventana, varios valores de
-  segmento quedarán `skipped`. ¿Se baja el default para los journeys sintéticos (por config) o se deja y se lee
-  `segment_coverage`?
+- **D1 · Etiquetas cortas.** "Leave on arrival" y "Quick bounce back": la misma regla que `friction_tier` (todo el intervalo de
+  Wilson por encima de la referencia de contenido). "Below expected" = `engagement_reading = below`. Entran en JA-20 y JA-22.
+- **D2 · Deriva de `articulos`.** Error del generador, no del motor: el destino plantado queda fuera del tope. Se corrige en
+  JA-16a, y el generador valida que ningún efecto plantado caiga fuera del tope.
+- **D3 · Día siguiente al faltante.** También es del generador: un día faltante es pérdida de datos, así que sus visitas se
+  descartan en vez de correrse al día siguiente. Va en JA-16a.
+- **D4 · `null_channel_pct` en crítico.** No se ajusta el umbral: se corrige el chequeo. Lo que afecta los resultados es la
+  sesión sin valor (`sessions_without_<segmento>_pct`), no el hit sin valor. JA-16b con ADR y cambio en spec 03 §2.
+- **D5 · Grupos por segmento.** `min_segment_sessions: 300` solo en las configs sintéticas; el default de 1000 se queda para
+  datos reales. Va en JA-17.
 
 ## Al cerrar la tanda
 
