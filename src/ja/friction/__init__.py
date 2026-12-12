@@ -16,6 +16,7 @@ from ja.config import Journey
 from ja.friction.activity import step_activity
 from ja.friction.cost import exploring_arrivals, friction_reading, page_cost
 from ja.friction.depth import engagement_depth
+from ja.friction.engagement import engagement_by_position, engagement_index
 from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
 from ja.friction.loops import loops, pingpong_share, session_friction
@@ -29,6 +30,7 @@ class FrictionResult:
     friction_pairs: pl.DataFrame
     loops: pl.DataFrame
     session_friction: pl.DataFrame
+    engagement_by_position: pl.DataFrame
     engagement_depth: pl.DataFrame
     segment_coverage: pl.DataFrame
 
@@ -38,6 +40,7 @@ class FrictionResult:
             "friction_pairs": self.friction_pairs,
             "loops": self.loops,
             "session_friction": self.session_friction,
+            "engagement_by_position": self.engagement_by_position,
             "engagement_depth": self.engagement_depth,
             "segment_coverage": self.segment_coverage,
         }
@@ -61,10 +64,28 @@ class Context:
         friction = page_friction(arr, self.structural)
         goal = self.primary_goal
         cost = page_cost(exploring_arrivals(arr, group.sessions, self.structural, goal), goal is not None)
-        steps = activity.join(friction, on="state", how="left").join(cost, on="state", how="left").sort("state")
+        engagement = engagement_index(self.by_position(group), self.skip_in_index)
+        steps = (
+            activity.join(friction, on="state", how="left")
+            .join(cost, on="state", how="left")
+            .join(engagement, on="state", how="left")
+            .sort("state")
+        )
         min_sessions = self.journey.config.thresholds.min_page_sessions
         readings = [friction_reading(row, min_sessions) for row in steps.to_dicts()]
         return steps.with_columns(pl.Series("friction_reading", readings, dtype=pl.String))
+
+    def by_position(self, group: Group) -> pl.DataFrame:
+        engagement = self.journey.config.engagement
+        return engagement_by_position(
+            self.group_runs(group), group.sessions, engagement.max_position, engagement.min_position_visits
+        )
+
+    @property
+    def skip_in_index(self) -> list[str]:
+        """Nodos de inicio fuera del índice de engagement, salvo `include_start_nodes`."""
+        config = self.journey.config
+        return [] if config.engagement.include_start_nodes else list(config.sessions.start_at)
 
     @property
     def primary_goal(self) -> str | None:
@@ -102,4 +123,5 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         "loops", groups, coverage, lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural)
     )
     session_table = by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all())
-    return FrictionResult(steps, pairs, loop_table, session_table, depth, coverage.frame())
+    positions = per_group("engagement_by_position", groups, coverage, lambda g: ctx.by_position(g).drop("_observed"))
+    return FrictionResult(steps, pairs, loop_table, session_table, positions, depth, coverage.frame())

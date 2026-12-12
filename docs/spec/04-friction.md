@@ -161,6 +161,19 @@ continuation_vs_base_pts, expected_continuations, avg_remaining_steps, low_confi
 - `engagement_reading`: `above` / `below` si todo el intervalo está por encima / debajo de 1; si no `typical`.
 - `expected_remaining_steps` (del Markov) y `avg_remaining_steps` (observado).
 
+Precisiones de implementación (JA-22):
+
+- **Posición = `run_idx`** (pasos colapsados). La tasa base de cada posición junta **todas** las páginas en esa posición
+  (también los nodos de inicio). `continuation_vs_base_pts` va en puntos (×100). `engagement_by_position` lleva
+  `journey_id, segment, segment_value` al frente.
+- **Índice:** suma todas las celdas de la página en 1…`max_position`, también las `low_confidence` (el IC de Poisson ya
+  refleja el tamaño). IC: `ja.stats.poisson_ci` (Garwood) sobre las continuaciones observadas, dividido por las esperadas.
+- **En `step_metrics`:** `observed_continuations`, `expected_continuations`, `engagement_index`, `engagement_ci_low`,
+  `engagement_ci_high`, `engagement_reading`, `below_expected` (etiqueta corta **Below expected**, D1) y
+  `avg_remaining_steps` (promedio ponderado por visitas de las celdas). Sin `include_start_nodes`, los nodos de
+  `sessions.start_at` quedan con estas columnas nulas.
+- `expected_remaining_steps` (Markov) entra en la tanda 04.
+
 ## 5. ¿A dónde va la gente después? (`edges`)
 
 `edges`: `src, dst, transitions, sessions, prob` (de los movimientos que salen de `src`, % que van a `dst`).
