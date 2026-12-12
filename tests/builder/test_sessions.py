@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -173,7 +174,7 @@ def test_checks_fail_when_tables_disagree(tmp_path: Path) -> None:
 def test_synthetic_journeys_pass_internal_checks(journey: str) -> None:
     config = load_config(ROOT / "configs" / f"{journey}.json")
     result = build(config, datetime(2026, 7, 31, 23, 59, 59))
-    truth_sessions = {"eventos": 13103, "articulos": 9315, "guia": 12776}
-    if journey in truth_sessions:
-        assert result.sessions.height == truth_sessions[journey]
+    truth = json.loads((ROOT / "harness" / "synthetic" / f"{journey}_truth.json").read_text(encoding="utf-8"))
+    if journey != "portada":  # portada recorta por `start_at`: el Builder no tiene todas las visitas
+        assert result.sessions.height == truth["clean"]["sessions"]
     assert result.window_sessions(config.config.analysis.window_days).height < result.sessions.height

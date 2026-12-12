@@ -22,6 +22,11 @@ uv run ja synth --seed 7 --base-date 2025-01-06 --out out/synth   # otra semilla
   - `effects`: los efectos de spec 08 §2.1 que tiene el journey, con qué se espera que el motor encuentre y lo observado.
 - Los días de pico (2026-06-17) y faltante (2026-05-12) y la semana de deriva (2026-06-29) caen dentro de la ventana de
   90 días que termina el 2026-07-31.
+- **Día faltante = pérdida de datos** (generador v3): las visitas que lo tocan no se registran; no se corren al día
+  siguiente (antes inflaban el 2026-05-13).
+- **Páginas plantadas dentro del tope** (generador v3): `JourneySpec.node_cap` = `nodes.top_n_by_users` de la config (un
+  test los compara). El generador ordena las páginas por usuarios, como el tope del Builder, y falla si una página de la
+  que depende un efecto quedaría en `other_label`.
 
 ## Correr y comparar
 
@@ -74,7 +79,7 @@ Compara las tablas de Explore de una corrida con `<fuente>_truth.json` (`ja.harn
 Estados: `recovered`, `masked` (no se puede ver con la config: la deriva apunta a una página que el tope de nodos agrupa
 en `other_label`, como "Artículo 30" en `articulos`) y `missed`. Código de salida 1 si algo sale `missed`.
 
-Resultado actual: eventos, portada y guia 18/18; articulos 17/18 con la deriva `masked`. Total **71/72**.
+Resultado actual: 18/18 en los 4 journeys, **72/72**. La deriva de `articulos` salía `masked` hasta el generador v3.
 
 ## Golden master (`harness/golden/<journey>/golden.json`)
 

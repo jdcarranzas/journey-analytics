@@ -35,6 +35,14 @@ que el motor los recupera:
 - un día con pico de tráfico y un día sin datos;
 - una ruta muy transitada y poco eficiente (debe ser `worse`).
 
+Reglas del generador (v3, JA-16a):
+
+- Un efecto plantado tiene que poder verse con la config del journey: toda página de la que depende queda dentro del
+  tope de nodos (el generador falla si no).
+- La deriva es un link **nuevo** (el origen no enlazaba al destino) que mueve ~30 % de las salidas del origen esa semana.
+- El día faltante es pérdida de datos: sus visitas se descartan. Un efecto que nadie plantó (como el rebote del día
+  siguiente) es un error del generador.
+
 Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que está ahí.
 
 **Lo que verifica Explore** (`ja verify truth <dir>`, JA-16):
@@ -43,8 +51,8 @@ Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que 
 - el día faltante (`is_missing`) y el día con pico (`is_anomalous`, `sessions_z` > 3.5);
 - la semana de deriva (`is_drift_week` y `top_drift_node` = origen del link).
 
-Cada efecto sale `recovered`, `masked` (la config no permite verlo: la deriva de `articulos` apunta a una página fuera del
-tope de nodos) o `missed`. `just regression` falla si alguno sale `missed`. Los demás efectos los verifican Friction y
+Cada efecto sale `recovered`, `masked` (la config no permite verlo, p. ej. una deriva hacia una página fuera del tope de
+nodos) o `missed`. `just regression` falla si alguno sale `missed`. Los demás efectos los verifican Friction y
 Paths en sus tandas.
 
 ## 3. Herramientas

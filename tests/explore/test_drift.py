@@ -85,11 +85,6 @@ def test_planted_drift_week(explored: dict[str, Explored], name: str) -> None:
     flagged = drift.filter(pl.col("is_drift_week"))
     card = {r["check"]: r for r in explored[name].explore.eda_data_card.to_dicts()}
     assert card["navigation_drift_weeks"]["value"] == float(flagged.height)
-    if name == "articulos":
-        # El destino ("Artículo 30") queda fuera del tope de 30 nodos: el link nuevo cae en `other_label`, que
-        # "Índice" ya recibe, y no se distingue del ruido. Ver el PR de JA-14.
-        assert flagged.is_empty()
-        return
     assert flagged.select("week", "top_drift_node").rows() == [
         (date.fromisoformat(effect["week_start"]), effect["src"])
     ]

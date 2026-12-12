@@ -1,43 +1,43 @@
 {
   "journey_id": "portada",
-  "generator_version": 2,
+  "generator_version": 3,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,
   "scale": 1.0,
-  "rows": 35797,
+  "rows": 35499,
   "clean": {
-    "rows": 35628,
-    "sessions": 11114,
-    "users": 8105,
-    "sessions_without_start_node": 889,
-    "same_second_rows": 1062,
-    "same_second_same_state_rows": 863
+    "rows": 35331,
+    "sessions": 11033,
+    "users": 8064,
+    "sessions_without_start_node": 886,
+    "same_second_rows": 1054,
+    "same_second_same_state_rows": 857
   },
   "quality": {
-    "identical_duplicate_rows": 107,
+    "identical_duplicate_rows": 106,
     "null_user_rows": 18,
     "null_session_rows": 14,
     "null_timestamp_rows": 11,
     "unparseable_timestamp_rows": 7,
     "future_timestamp_rows": 12,
     "blank_state_rows": 71,
-    "placeholder_state_rows": 143,
-    "whitespace_state_rows": 107,
-    "case_variant_rows": 107,
+    "placeholder_state_rows": 141,
+    "whitespace_state_rows": 106,
+    "case_variant_rows": 106,
     "negative_dwell_rows": 18,
     "dwell_over_1_day_rows": 20,
     "event_id_in_multiple_sessions_rows": 7,
     "sessions_with_multiple_users": [
       {
-        "visit_id": "v49b443d0ac39",
+        "visit_id": "v1b6e0f05c01f",
         "users": [
-          "u2028bfd4f3ca",
-          "u943eb8abd962"
+          "ud0ece8e65ec9",
+          "ua45c69add5ee"
         ]
       }
     ],
-    "same_second_same_state_rows": 858,
+    "same_second_same_state_rows": 848,
     "extra_columns": [
       "browser_language",
       "screen_resolution"
@@ -51,9 +51,9 @@
       "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1047,
-        "bounce_backs": 462,
-        "bounce_back_rate": 0.441261
+        "arrivals": 1041,
+        "bounce_backs": 458,
+        "bounce_back_rate": 0.439962
       }
     },
     {
@@ -63,9 +63,9 @@
       "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1401,
-        "bounce_backs": 630,
-        "bounce_back_rate": 0.449679
+        "arrivals": 1393,
+        "bounce_backs": 626,
+        "bounce_back_rate": 0.44939
       }
     },
     {
@@ -87,9 +87,9 @@
       ],
       "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
       "observed": {
-        "sessions": 1028,
-        "return_30d_rate": 0.093385,
-        "overall_return_30d_rate": 0.254454
+        "sessions": 1017,
+        "return_30d_rate": 0.091445,
+        "overall_return_30d_rate": 0.252878
       }
     },
     {

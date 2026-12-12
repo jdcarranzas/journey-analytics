@@ -169,7 +169,4 @@ def test_planted_truth_findings(explored: dict[str, Explored], name: str) -> Non
     assert effects["missing_day"]["date"] in findings["volume.missing_days"]["headline"]
     assert effects["spike_day"]["date"] in findings["volume.anomalous_days"]["headline"]
     drift_id = f"navigation.drift.{effects['drift_week']['week_start']}"
-    if name == "articulos":  # deriva tapada por el tope de nodos (JA-14)
-        assert drift_id not in findings
-    else:
-        assert effects["drift_week"]["src"] in findings[drift_id]["headline"]
+    assert effects["drift_week"]["src"] in findings[drift_id]["headline"]
