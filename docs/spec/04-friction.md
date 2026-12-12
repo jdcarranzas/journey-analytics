@@ -72,6 +72,17 @@ pasar tres cosas, que suman 100 %:
   (la base con todas las visitas incluye los propios rebotes y los subestima). ~1 = normal; ≫1 = rebote real.
 - `is_structural`: la página es paso obligatorio; se lee con el embudo, no como fricción.
 
+Precisiones de implementación (JA-19):
+
+- Todo se mide sobre `runs` (pasos colapsados): una llegada es un paso con `run_idx > 1` y su origen es `prev_run_state`.
+  "Página ya vista" = `is_revisit` del paso siguiente; "vuelve al origen" = `is_pingpong` del paso siguiente.
+- `quick_bounce_rate`: el rebote al origen empieza menos de 10 s después de empezar la llegada (`run_start_ts`).
+- La referencia junta las **llegadas** a todas las páginas de contenido (cada llegada pesa igual), con el mismo grupo.
+- `friction_pairs`: `journey_id, segment, segment_value, from_state, state, arrivals, bounces, bounce_back_rate,
+  baseline_arrivals, p_back_baseline, bounce_lift`, un par por cada (origen, página) con llegadas. `p_back_baseline`
+  es nulo si no hay llegadas desde otro origen y `bounce_lift` es nulo si `p_back_baseline` es 0 o nulo. Sin filtro de
+  volumen: el lector filtra por `arrivals`.
+
 ### 3.1 ¿Volver cuesta algo?
 
 Para cada página de contenido, entre las llegadas que **siguen explorando contenido** (se excluyen salidas y pasos estructurales

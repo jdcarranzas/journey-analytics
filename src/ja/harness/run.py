@@ -29,6 +29,7 @@ DETAIL_TABLES = (
     "eda_navigation_drift",
     "eda_findings",
     "eda_summary",
+    "friction_pairs",
     "engagement_depth",
     "segment_coverage",
 )

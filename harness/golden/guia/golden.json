@@ -799,6 +799,69 @@
         "device": "11fa64f66aada69a8b63f64c386ce34bd92f95d2eaae82a92ee04ec33335fe4f"
       }
     },
+    "friction_pairs": {
+      "rows": 747,
+      "table_hash": "2a440edf3f89e8f493dd2cae0219639b4ba2cfe4f686cfcb695f480321a0583d",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "segment",
+          "String"
+        ],
+        [
+          "segment_value",
+          "String"
+        ],
+        [
+          "from_state",
+          "String"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "arrivals",
+          "Int64"
+        ],
+        [
+          "bounces",
+          "Int64"
+        ],
+        [
+          "bounce_back_rate",
+          "Float64"
+        ],
+        [
+          "baseline_arrivals",
+          "Int64"
+        ],
+        [
+          "p_back_baseline",
+          "Float64"
+        ],
+        [
+          "bounce_lift",
+          "Float64"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "03ba11b2b1641ddb22c182b94fc62d337965400a5062ed480858c645c61900c5",
+        "segment": "76610f93f95081d26cf293285b2d37e09a49d057ff052946cc84f16165b7f9f1",
+        "segment_value": "4ab339d6c60cc17565128b4f1e583de7c796ecb21e7956f283805285ccad149b",
+        "from_state": "bc5abecc821c4b4ef472c66ab537c63d634049dd1da26eb99ea909bc31605649",
+        "state": "965c6d57f53e0cf83f56320b70c7a0e79572ea7c538a0f14d12ef4a5eb171a1d",
+        "arrivals": "5cf939b41440c11aaa47b7a413e6dae2ea3a85375bf7e9b7d0a878db425e0f33",
+        "bounces": "c32cc5b052775e00cd559f4336e79007fb6e923088e8fc11a1f09617f4d33f3c",
+        "bounce_back_rate": "be9d1b4f24f58d769a488208478a22164d62ad3b6aa7968884ccd39b419ccadd",
+        "baseline_arrivals": "a6b6038b8e1f6b0a6f405e86fe1919026c87d2748c7765a6bdff102308b6ac3f",
+        "p_back_baseline": "57040d89dd5db1e92b643d2df317f964cb7da4470c8c19e564b21ebf1f17afb9",
+        "bounce_lift": "2c72624d6abb366bac499bb74fd78326ae68356d2b55b3932e2e79b25803bf0d"
+      }
+    },
     "runs": {
       "rows": 31308,
       "table_hash": "09b06ff76e8f4930a1479aace53e16fbbe73a267d7bb349b7459406d39f06b6f",
@@ -868,8 +931,8 @@
       }
     },
     "segment_coverage": {
-      "rows": 28,
-      "table_hash": "564241b35b4fb9389396d139acd5c225ad608d8335b58755f0cb219af7a0cd30",
+      "rows": 42,
+      "table_hash": "6f27c3cac2345c2ce195d87daa56a3e2a3b1f63076eae7df4d1c468fe05514ff",
       "columns": [
         [
           "journey_id",
@@ -905,14 +968,14 @@
         ]
       ],
       "column_hashes": {
-        "journey_id": "116f14982615188f5dcad9c7e51b14f3a9b1f01aa37a4afa0961a8ae205d9b76",
-        "stage": "3894d57f05ce28edd9d9077de4582ad8ce2391d62d0abc497b6c2b46c5b87e31",
-        "analysis": "961eeacd06bbd63cf17fd8c9d5a89c43cda99bdf210bc520357a55e7e9f644d8",
-        "segment": "64c1d8b93a30e3d3c565cde9765fdf21f25e5c0b514f185a09d81a08b4b614ec",
-        "segment_value": "8b88179604d01f5f49c67d343044dccf0671ce5c92333d8d3a5d798199bbe085",
-        "sessions": "b1e6c424caaa4c595f1f680c0a6d0159251795a15f3bc7b1d56546d6416a0907",
-        "status": "3364dbd511b9e3c39600b4e01a89d2d01fa3f6ae506b281e2a05cfc1bbdbc62c",
-        "reason": "513a63413c71c32d9708dab3783d353c14a32c2f204f0843e187c55e5b6ee5ab"
+        "journey_id": "213837332bfa03992fe4b7a0c5c76d200f8fd4de0247c182676156f503e6ea72",
+        "stage": "024665ba5cc36ba0bf9851b9aaf24860771e9271c0e72182ebe57cc0643c1f69",
+        "analysis": "8a80e47b41b420032945a0eade83cbfa57f9965cafe143e4377408c0b2bcbd79",
+        "segment": "7b0a26cdf2c18ac3e0ada044422880f5c75e58fbd554c296ee80c2f17d300a15",
+        "segment_value": "597dae63c34e3c1e3ea89ab551ba9859aab32be0f3e6e81c5d623eddef634d4d",
+        "sessions": "fe10ec30a85d565f240251f8cfe6e264f500c6a7219f952d39fe23be2cf78942",
+        "status": "558b472c285ac256d66e86d3bc689fc8787793c90766e84ffc35e2f903644f6e",
+        "reason": "cc36cec34720e4998b68e571fbbc47f75b900bc8bdfcc19166a76989670f6688"
       }
     },
     "sessions": {
@@ -1090,7 +1153,7 @@
     },
     "step_metrics": {
       "rows": 169,
-      "table_hash": "c337d97f9f364e0748f3a94166195889d2178511dd3f2e1e14a58c4ae8f1baf5",
+      "table_hash": "2f94186ad56715857a597e87e853f4ee2b1f395b79aae353d19d6769f8040f7b",
       "columns": [
         [
           "journey_id",
@@ -1151,6 +1214,58 @@
         [
           "p50_secs",
           "Float64"
+        ],
+        [
+          "arrivals",
+          "Int64"
+        ],
+        [
+          "friction_score",
+          "Float64"
+        ],
+        [
+          "friction_ci_low",
+          "Float64"
+        ],
+        [
+          "friction_ci_high",
+          "Float64"
+        ],
+        [
+          "bounce_back_rate",
+          "Float64"
+        ],
+        [
+          "other_backtrack_rate",
+          "Float64"
+        ],
+        [
+          "exit_after_arrival_rate",
+          "Float64"
+        ],
+        [
+          "forward_rate",
+          "Float64"
+        ],
+        [
+          "quick_bounce_rate",
+          "Float64"
+        ],
+        [
+          "base_friction",
+          "Float64"
+        ],
+        [
+          "base_quick_bounce",
+          "Float64"
+        ],
+        [
+          "base_exit_after_arrival",
+          "Float64"
+        ],
+        [
+          "friction_tier",
+          "String"
         ]
       ],
       "column_hashes": {
@@ -1168,7 +1283,20 @@
         "to_other_terminal_rate": "f1ba51911e150b67c88e80e33456be64d9b72e74b83d93194d50733dff3a5c55",
         "revisit_rate": "47d060b8c7fc5a1572d8db53e3fa5c88713dd6874873cfc43318610e555fb214",
         "pingpong_rate": "0a19c789c7684063efadfa4e6c6c1e8a315bc2dc82093e77c97414d3422c04a0",
-        "p50_secs": "6c197f3c0f7777c53db4f4d325f2e101e4c5571a078285bfd1d8d4b557dd83f2"
+        "p50_secs": "6c197f3c0f7777c53db4f4d325f2e101e4c5571a078285bfd1d8d4b557dd83f2",
+        "arrivals": "63ed657ed93c0df4226bbb09c8c84212e2ee8d5c421f6ea5b975c1e8d72029ef",
+        "friction_score": "cf8d325fc265d7380071452bec2ac3557687d6fe5595143fd08fc2282f66e09f",
+        "friction_ci_low": "709ba8ce5882277b41bbb56de3334a8aed6b98345400dd94f69644b93135b077",
+        "friction_ci_high": "9e0bad63d4f7fd5a7fc0a59c3c632455bdfeabcacf45182e4f104167a2e27046",
+        "bounce_back_rate": "6381ac0329a4e15b92949e39fff0aece915a4a2597b161197cd66aedb91d4cf8",
+        "other_backtrack_rate": "f2632087d6aef78d927cc09dbcf3ec50725e6f61fcbea6e4633fb66e7f2b9992",
+        "exit_after_arrival_rate": "44c9f5f5adf67f0ce06928c037d51872167fcdb586998a34cd72da2bebd50ffd",
+        "forward_rate": "25b2d2be98f8293e95e02bd62add571d91426e7001a9b24d26e406bde4596f14",
+        "quick_bounce_rate": "5acda5259f2d826dca7c8271d1a21c817e3a0fc194d2c053b4277a3a02b3394b",
+        "base_friction": "f71b5b7fb17510286abec5bcd100043e417885bc249379f20ec4b980638804f2",
+        "base_quick_bounce": "0ccdb122110f55f3c7a364b1292e0a64cd386f4f358c5297e597cb7a2883375d",
+        "base_exit_after_arrival": "9a4d5d375814c6afa1b43757ad9ff3cfe101e5a69eadd788e5662303721a3a91",
+        "friction_tier": "69be665e7a28502d053828b823095ddcddbeceb582397a924e78a458bfb663ec"
       }
     }
   }

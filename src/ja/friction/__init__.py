@@ -15,6 +15,7 @@ from ja.builder import BuildResult
 from ja.config import Journey
 from ja.friction.activity import step_activity
 from ja.friction.depth import engagement_depth
+from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
 
 __all__ = ["FrictionResult", "run_friction"]
@@ -23,12 +24,14 @@ __all__ = ["FrictionResult", "run_friction"]
 @dataclass
 class FrictionResult:
     step_metrics: pl.DataFrame
+    friction_pairs: pl.DataFrame
     engagement_depth: pl.DataFrame
     segment_coverage: pl.DataFrame
 
     def tables(self) -> dict[str, pl.DataFrame]:
         return {
             "step_metrics": self.step_metrics,
+            "friction_pairs": self.friction_pairs,
             "engagement_depth": self.engagement_depth,
             "segment_coverage": self.segment_coverage,
         }
@@ -43,6 +46,13 @@ class Context:
 
     def group_runs(self, group: Group) -> pl.DataFrame:
         return self.runs.join(group.keys, on=SESSION_KEY, how="semi")
+
+    def page_steps(self, group: Group) -> pl.DataFrame:
+        """`step_metrics` de un grupo: actividad (JA-18) + fricción (JA-19), una fila por página."""
+        runs = self.group_runs(group)
+        activity = step_activity(runs, group.sessions.height, self.structural, self.other_terminals)
+        friction = page_friction(arrivals(runs), self.structural)
+        return activity.join(friction, on="state", how="left").sort("state")
 
     @property
     def structural(self) -> list[str]:
@@ -60,10 +70,6 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     groups, coverage = journey_groups(sessions, journey)
     max_position = config.engagement.max_position
     depth = per_group("engagement_depth", groups, coverage, lambda g: engagement_depth(g.sessions, max_position))
-    steps = per_group(
-        "step_metrics",
-        groups,
-        coverage,
-        lambda g: step_activity(ctx.group_runs(g), g.sessions.height, ctx.structural, ctx.other_terminals),
-    )
-    return FrictionResult(steps, depth, coverage.frame())
+    steps = per_group("step_metrics", groups, coverage, ctx.page_steps)
+    pairs = per_group("friction_pairs", groups, coverage, lambda g: friction_pairs(arrivals(ctx.group_runs(g))))
+    return FrictionResult(steps, pairs, depth, coverage.frame())

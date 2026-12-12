@@ -115,16 +115,16 @@ contra la profundidad típica.
 idas y vueltas normales de las que no lo son.
 
 **Criterios de aceptación**
-- [ ] Por página y grupo, sobre las **llegadas** (visitas que vienen de otra página): `arrivals`, `friction_score`
+- [x] Por página y grupo, sobre las **llegadas** (visitas que vienen de otra página): `arrivals`, `friction_score`
       (= `bounce_back_rate` + `other_backtrack_rate`), `exit_after_arrival_rate`, `forward_rate`; las tres salidas suman
       100 % (test).
-- [ ] `friction_ci_low` / `friction_ci_high` con `ja.stats.wilson` (95 %); `quick_bounce_rate` (vuelve al origen en < 10 s).
-- [ ] Referencia de la página de contenido típica (`base_friction`, `base_quick_bounce`, `base_exit_after_arrival`): todas
+- [x] `friction_ci_low` / `friction_ci_high` con `ja.stats.wilson` (95 %); `quick_bounce_rate` (vuelve al origen en < 10 s).
+- [x] Referencia de la página de contenido típica (`base_friction`, `base_quick_bounce`, `base_exit_after_arrival`): todas
       las páginas de contenido juntas, sin estructurales. `friction_tier` = `above` / `below` / `typical`.
-- [ ] `friction_pairs` (A → B): `bounce_back_rate`, `p_back_baseline` (llegadas a B desde un origen distinto de A),
+- [x] `friction_pairs` (A → B): `bounce_back_rate`, `p_back_baseline` (llegadas a B desde un origen distinto de A),
       `bounce_lift`. Test: un par sin rebote real da lift ≈ 1.
-- [ ] Test de los tres resultados y del lift con sesiones a mano; la llegada se define sobre `runs` (pasos colapsados).
-- [ ] Verdad plantada: las dos páginas plantadas de cada journey salen `friction_tier = above` en `ALL`.
+- [x] Test de los tres resultados y del lift con sesiones a mano; la llegada se define sobre `runs` (pasos colapsados).
+- [x] Verdad plantada: las dos páginas plantadas de cada journey salen `friction_tier = above` en `ALL`.
 
 **Spec:** 04 §3. **Depende de:** JA-18.
 
