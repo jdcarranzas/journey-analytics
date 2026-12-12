@@ -52,8 +52,9 @@ def test_status_just_below_and_above_each_threshold(check: str) -> None:
 def test_status_without_threshold_or_value_is_info() -> None:
     assert status_for(12.0, None) == "info"
     assert status_for(None, (1.0, 2.0)) == "info"
-    assert threshold_for("null_channel_pct", ("channel",)) == THRESHOLDS["null_<segmento>_pct"]
-    assert threshold_for("null_channel_pct", ()) is None
+    assert threshold_for("sessions_without_channel_pct", ("channel",)) == THRESHOLDS["sessions_without_<segmento>_pct"]
+    assert threshold_for("sessions_without_channel_pct", ()) is None
+    assert threshold_for("null_channel_pct", ("channel",)) is None  # por hit: info desde JA-16b
     assert threshold_for("rows") is None
 
 

@@ -39,7 +39,9 @@ Columnas: `section, check, value, unit, status, warn_at, fail_at, note`. Estados
 | Chequeo | Qué mide | warn / fail |
 |---|---|---|
 | `null_user_pct`, `null_session_pct`, `null_timestamp_pct` | % de hits sin usuario, sesión o tiempo | 0.1 % / 1 % |
-| `null_<segmento>_pct`, `null_or_blank_state_pct` | % sin segmento o sin nombre de página | 1 % / 5 % |
+| `null_or_blank_state_pct` | % sin nombre de página | 1 % / 5 % |
+| `null_<segmento>_pct` | % de hits sin valor del segmento (la sesión toma el primer valor no nulo) | info |
+| `sessions_without_<segmento>_pct` | % de sesiones sin ningún valor del segmento (quedan `unknown`) | 1 % / 5 % |
 | `unparseable_timestamp_pct` | Fechas ilegibles | 0.01 % / 0.5 % |
 | `future_timestamp_pct` | Fechas posteriores a `run.now` | 0.0001 % / 0.01 % |
 | `negative_dwell_pct` | Tiempo en página negativo | 0.01 % / 0.5 % |
@@ -85,6 +87,8 @@ Precisiones de implementación (JA-11):
     más allá de la primera sesión), mismo nodo en el mismo segundo, sesiones con varios usuarios (sobre los
     `session_id` distintos) y sesiones de más de 24 h (sobre las visitas). Describen la fuente, no la ventana.
   - **Tamaño, tiempo y tope de nodos**, sobre la ventana (`eda_base`, `eda_daily`).
+  - **Sesiones sin segmento** (`sessions_without_<segmento>_pct`, JA-16b, ADR 0001): sobre las sesiones del journey
+    en la ventana (`eda_session_profile`); cuenta las que quedan `unknown`. Sección `quality`.
 - **Mismo nodo en el mismo segundo:** se compara el nodo normalizado **antes del tope**. Dos páginas distintas que caen
   en `other_label` en el mismo segundo no son un tag disparado dos veces.
 - **`states_with_case_variants`:** cantidad de páginas con más de una grafía. `note` lleva las filas con una grafía

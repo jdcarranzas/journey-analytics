@@ -57,12 +57,12 @@ data card no abra con una alerta crítica que no lo es.
 problema si la sesión tiene canal en otro hit. Medido por hit, `null_channel_pct` sale ~35 % en `critical` en los 4 journeys.
 
 **Criterios de aceptación**
-- [ ] ADR `docs/adr/NNNN-chequeo-de-segmentos-por-sesion.md` (contexto, decisión, alternativas: umbral por journey o dejarlo).
-- [ ] `null_<segmento>_pct` (por hit) pasa a `info`; nuevo chequeo `sessions_without_<segmento>_pct` = % de sesiones sin ningún
+- [x] ADR `docs/adr/0001-chequeo-de-segmentos-por-sesion.md` (contexto, decisión, alternativas: umbral por journey o dejarlo).
+- [x] `null_<segmento>_pct` (por hit) pasa a `info`; nuevo chequeo `sessions_without_<segmento>_pct` = % de sesiones sin ningún
       valor del segmento (quedan `unknown`), con warn / fail 1 % / 5 %.
-- [ ] Spec 03 §2 actualizada en el mismo PR; `ja.explore.thresholds` y su test de concordancia con la spec, también.
-- [ ] Los hallazgos de JA-15 usan el chequeo nuevo; en los 4 journeys sintéticos ya no hay hallazgo crítico de canal.
-- [ ] Golden actualizado solo en `eda_data_card`, `eda_findings` y `eda_summary`; Builder y el resto de Explore siguen
+- [x] Spec 03 §2 actualizada en el mismo PR; `ja.explore.thresholds` y su test de concordancia con la spec, también.
+- [x] Los hallazgos de JA-15 usan el chequeo nuevo; en los 4 journeys sintéticos ya no hay hallazgo crítico de canal.
+- [x] Golden actualizado solo en `eda_data_card`, `eda_findings` y `eda_summary`; Builder y el resto de Explore siguen
       `ALL IDENTICAL`.
 
 **Spec:** 03 §2, §7; 01 §5.6. **Depende de:** JA-16a.
