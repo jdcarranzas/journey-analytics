@@ -95,12 +95,16 @@ def test_segment_swing_and_multiple_values_by_hand() -> None:
             "user_id": ["a", "a", "b", "c", "d", "e"],
             "session_start": [datetime(2026, 5, 4), datetime(2026, 5, 5), datetime(2026, 5, 6),
                               datetime(2026, 5, 11), datetime(2026, 5, 12), datetime(2026, 5, 25)],
-            "channel": ["web", "mail", "web", "web", None, "mail"],
+            "channel": ["web", "mail", "web", "web", "unknown", "mail"],
         }
     )  # fmt: skip
-    swing, multi = segment_rows(sessions, ["channel"], weeks)
-    # semana 1: web 2/3, mail 1/3; semana 2: web 1/2, null 1/2, mail 0 → mayor cambio: null 0 → 50 pts
+    swing, without, multi = segment_rows(sessions, ["channel"], weeks)
+    # semana 1: web 2/3, mail 1/3; semana 2: web 1/2, unknown 1/2, mail 0 → mayor cambio: unknown 0 → 50 pts
     assert swing.value == 50.0
+    # una de 6 sesiones sin canal en ningún hit (`unknown`, spec 01 §5.6): chequeo por sesión, con umbral (JA-16b)
+    assert (without.check, without.section, without.value) == ("sessions_without_channel_pct", "quality", 16.6667)
+    assert without.note.startswith("1 of 6 window sessions")
+    # "unknown" cuenta como valor: d tiene uno solo; a tiene web y mail
     assert (multi.value, multi.note) == (20.0, "1 of 5 window users")
 
 

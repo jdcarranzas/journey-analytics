@@ -17,6 +17,7 @@ from datetime import date, timedelta
 
 import polars as pl
 
+from ja.builder.visits import UNKNOWN
 from ja.explore.card import CardRow, of, pct
 from ja.stats import paths_for_share
 
@@ -93,6 +94,11 @@ def segment_rows(sessions: pl.DataFrame, segments: list[str], weeks: list[date])
         rows.append(
             CardRow("segments", f"max_weekly_{segment}_share_swing_pts", _max_swing(weekly, segment, weeks), "pts",
                     f"{len(weeks)} complete weeks of journey sessions; finding if > 10 pts")
+        )  # fmt: skip
+        unknown = int((sessions[segment] == UNKNOWN).sum())
+        rows.append(
+            CardRow("quality", f"sessions_without_{segment}_pct", pct(unknown, sessions.height), "pct",
+                    of(unknown, sessions.height, f"window sessions with no {segment} on any hit ('{UNKNOWN}')"))
         )  # fmt: skip
         per_user = sessions.group_by("user_id").agg(pl.col(segment).drop_nulls().n_unique().alias("n"))
         multi, users = int((per_user["n"] > 1).sum()), per_user.height

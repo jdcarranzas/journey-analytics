@@ -162,6 +162,21 @@ def test_no_causal_language(explored: dict[str, Explored], name: str) -> None:
 
 
 @pytest.mark.parametrize("name", JOURNEYS)
+def test_segment_check_is_per_session(explored: dict[str, Explored], name: str) -> None:
+    """JA-16b: el nulo por hit es `info`; el hallazgo, si lo hay, es por sesión y no crítico en los sintéticos."""
+    card = {r["check"]: r for r in explored[name].explore.eda_data_card.to_dicts()}
+    ids = set(explored[name].explore.eda_findings["finding_id"])
+    for segment in explored[name].journey.config.segments.columns:
+        assert card[f"null_{segment}_pct"]["status"] == "info"
+        assert f"quality.null_{segment}_pct" not in ids
+        assert card[f"sessions_without_{segment}_pct"]["status"] in {"ok", "warn"}
+    findings = explored[name].explore.eda_findings
+    assert findings.filter(
+        findings["finding_id"].str.contains("channel") & (findings["severity"] == "critical")
+    ).is_empty()
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
 def test_planted_truth_findings(explored: dict[str, Explored], name: str) -> None:
     truth = json.loads(Path(f"harness/synthetic/{name}_truth.json").read_text(encoding="utf-8"))
     effects = {e["id"]: e for e in truth["effects"]}

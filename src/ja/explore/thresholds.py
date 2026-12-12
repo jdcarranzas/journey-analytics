@@ -11,7 +11,7 @@ THRESHOLDS: dict[str, tuple[float, float]] = {
     "null_user_pct": (0.1, 1.0),
     "null_session_pct": (0.1, 1.0),
     "null_timestamp_pct": (0.1, 1.0),
-    "null_<segmento>_pct": (1.0, 5.0),
+    "sessions_without_<segmento>_pct": (1.0, 5.0),
     "null_or_blank_state_pct": (1.0, 5.0),
     "unparseable_timestamp_pct": (0.01, 0.5),
     "future_timestamp_pct": (0.0001, 0.01),
@@ -31,11 +31,15 @@ THRESHOLDS: dict[str, tuple[float, float]] = {
 
 
 def threshold_for(check: str, segments: tuple[str, ...] = ()) -> tuple[float, float] | None:
-    """Umbrales de un chequeo; los `null_<segmento>_pct` usan la plantilla."""
+    """Umbrales de un chequeo; los `sessions_without_<segmento>_pct` usan la plantilla.
+
+    `null_<segmento>_pct` (por hit) es `info` desde JA-16b (ADR 0001): lo que afecta los resultados es la sesión sin
+    ningún valor, no el hit sin valor.
+    """
     if check in THRESHOLDS:
         return THRESHOLDS[check]
-    if any(check == f"null_{s}_pct" for s in segments):
-        return THRESHOLDS["null_<segmento>_pct"]
+    if any(check == f"sessions_without_{s}_pct" for s in segments):
+        return THRESHOLDS["sessions_without_<segmento>_pct"]
     return None
 
 
