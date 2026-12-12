@@ -36,7 +36,8 @@ uv run ja run configs/eventos.json --out out/e30 --window 30 --set '{"run":{"sam
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja compare out/a out/b --atol 1e-9                                 # tolerancia para columnas float
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
-uv run ja verify truth out/eventos                                        # RESULT: 18/18 recovered · 0 masked · 0 missed
+uv run ja verify friction out/eventos                                     # RESULT: 0 DIFFERENCES
+uv run ja verify truth out/eventos                                        # RESULT: 20/20 recovered · 0 masked · 0 weak · 0 missed
 just regression                                                           # verificador + golden + determinismo, 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
@@ -65,9 +66,21 @@ recalcula desde los hits de `events` (spec 08 §4.1) y exige **0 diferencias**:
 Necesita `output.persist = full` (tabla `events`). Código de salida 1 si hay diferencias. Los tests mutan una corrida real
 (una celda o una fila) y exigen que el verificador lo detecte.
 
-## Verdad plantada de Explore (`ja verify truth <dir>`)
+## Verificador independiente de Friction (`ja verify friction <dir>`)
 
-Compara las tablas de Explore de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
+Segunda implementación de la fricción por página (`ja.harness.verifiers.friction`), en Python puro y sin código de
+`ja.friction`. Rehace la ventana desde `run.json` (`data_end`, `window_days`) y las rutas de cada sesión desde `runs`.
+Recalcula, en `ALL`:
+
+- llegadas y los tres resultados (vuelve a algo visto / sale / avanza);
+- rebote al origen, otro backtrack y rebote rápido (< 10 s);
+- la referencia de contenido (sin nodos estructurales, que recalcula desde la config) y `friction_tier` con su propio Wilson.
+
+Exige **0 diferencias** contra `step_metrics`. Los tests mutan una celda de `step_metrics` y exigen que lo detecte.
+
+## Verdad plantada (`ja verify truth <dir>`)
+
+Compara las tablas de Explore y Friction de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
 
 | Efecto | Recuperado si |
 |---|---|
@@ -75,11 +88,22 @@ Compara las tablas de Explore de una corrida con `<fuente>_truth.json` (`ja.harn
 | `missing_day` (2026-05-12) | `eda_daily.is_missing` |
 | `spike_day` (2026-06-17) | `eda_daily.is_anomalous` con `sessions_z` > 3.5 |
 | `drift_week` (2026-06-29) | `eda_navigation_drift.is_drift_week` con `top_drift_node` = la página de origen |
+| `friction_with_cost` | `step_metrics.friction_reading = friction` en `ALL` para la página plantada con costo |
+| `backtrack_without_cost` | `step_metrics.friction_reading = navigation` en `ALL` para la página plantada sin costo |
 
-Estados: `recovered`, `masked` (no se puede ver con la config: la deriva apunta a una página que el tope de nodos agrupa
-en `other_label`, como "Artículo 30" en `articulos`) y `missed`. Código de salida 1 si algo sale `missed`.
+Estados:
 
-Resultado actual: 18/18 en los 4 journeys, **72/72**. La deriva de `articulos` salía `masked` hasta el generador v3.
+- `recovered`;
+- `masked`: no se puede ver con la config, por ejemplo una deriva hacia una página que el tope de nodos agrupa en
+  `other_label`;
+- `weak`: la página con costo sale `friction_small`, con un costo significativo pero menor al mínimo de la spec;
+- `missed`.
+
+Código de salida 1 solo si algo sale `missed`.
+
+Resultado actual: **79/80** recuperados y **1 `weak`**. La página con costo de portada (Comparador) sale
+`friction_small`, con −0.37 pasos (IC −0.62 a −0.13) contra un mínimo de 0.5. Está pendiente de la revisión de la tanda 03
+(PR de JA-20). Hasta el generador v3, la deriva de `articulos` salía `masked`.
 
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
@@ -97,13 +121,14 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | Paso | Qué exige |
 |---|---|
 | verify builder | `RESULT: 0 DIFFERENCES` (incluida la verdad plantada) |
-| verify truth | ningún efecto de Explore `missed` |
+| verify friction | `RESULT: 0 DIFFERENCES` |
+| verify truth | ningún efecto de Explore ni de Friction `missed` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
 | determinism | dos corridas seguidas → `ALL IDENTICAL` |
 
 `just regression` escribe además `metrics.extra.json` (estándar §9, no versionado), y lo escribe aunque algo falle:
 
-- `planted_truth_recovered`, `planted_truth_total` y `planted_truth_masked`, sumados en los 4 journeys;
+- `planted_truth_recovered`, `planted_truth_total`, `planted_truth_masked` y `planted_truth_weak`, sumados en los 4 journeys;
 - `stage_secs_<etapa>`, la suma de `run.json` → `timings_secs`.
 
 El job `regression` del estándar lo sube como artefacto `metrics-extra`, y `metrics` lo agrega a `portfolio-metrics.json`

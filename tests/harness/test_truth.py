@@ -37,8 +37,9 @@ def _tamper(run: Path, table: str, change: pl.Expr) -> None:
 
 def test_real_run_recovers_everything(eventos: Path) -> None:
     ok, report, effects = verify_truth(eventos)
-    assert ok and report[-1] == "RESULT: 18/18 recovered · 0 masked · 0 missed"
-    assert {e.effect for e in effects} >= {"missing_day", "spike_day", "drift_week", "quality.null_user_rows"}
+    assert ok and report[-1] == "RESULT: 20/20 recovered · 0 masked · 0 weak · 0 missed"
+    assert {e.effect for e in effects} >= {"missing_day", "spike_day", "drift_week", "quality.null_user_rows",
+                                           "friction_with_cost", "backtrack_without_cost"}  # fmt: skip
 
 
 @pytest.mark.parametrize(

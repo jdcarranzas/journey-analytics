@@ -19,6 +19,7 @@ from pathlib import Path
 from ja.harness.compare import compare, write_golden
 from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
+from ja.harness.verifiers.friction import verify_friction
 from ja.harness.verifiers.truth import verify_truth
 
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
@@ -31,6 +32,7 @@ def write_metrics_extra(statuses: Counter[str], timings: Counter[str]) -> None:
         "planted_truth_recovered": statuses["recovered"],
         "planted_truth_total": sum(statuses.values()),
         "planted_truth_masked": statuses["masked"],
+        "planted_truth_weak": statuses["weak"],
         **{f"stage_secs_{k}": round(v, 4) for k, v in sorted(timings.items())},
     }
     METRICS_EXTRA.write_text(json.dumps({"extra": extra}, indent=2) + "\n", encoding="utf-8")
@@ -68,6 +70,11 @@ def main() -> int:
             print("\n".join(report))
             if not ok:
                 failures.append(f"{journey}/verify-builder")
+            ok, report = verify_friction(first)
+            print(f"== {journey} · verify friction")
+            print("\n".join(report))
+            if not ok:
+                failures.append(f"{journey}/verify-friction")
             ok, report, effects = verify_truth(first)
             print(f"== {journey} · verify truth")
             print("\n".join(report))

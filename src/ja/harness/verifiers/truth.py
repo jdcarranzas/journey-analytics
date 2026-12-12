@@ -5,11 +5,14 @@ Lee las tablas de la corrida (`eda_data_card`, `eda_daily`, `eda_navigation_drif
 
 - `recovered`: la salida lo muestra.
 - `masked`: no se puede ver con la config (la deriva apunta a una página que el tope de nodos agrupa en `other_label`).
+- `weak`: se ve en la dirección plantada pero sin llegar a la lectura esperada (la página con costo sale
+  `friction_small`: costo significativo menor que el mínimo de la spec). No falla, como `masked`.
 - `missed`: debería verse y no se ve. Es lo único que hace fallar `just regression`.
 
 Efectos: un conteo de calidad por clave de `_truth.json` → `quality` (la `note` de su chequeo empieza con el mismo
 número), el día faltante (`is_missing`), el día con pico (`is_anomalous` con `sessions_z` > 3.5) y la semana de deriva
-(`is_drift_week` con `top_drift_node` = la página de origen).
+(`is_drift_week` con `top_drift_node` = la página de origen). Friction (`step_metrics` en `ALL`): la página con costo
+sale `friction_reading = friction` y la página sin costo sale `navigation`.
 """
 
 from __future__ import annotations
@@ -93,6 +96,19 @@ def drift_effect(effect: Row, drift: dict[str, Row], ranking: list[Row]) -> Effe
     return Effect("drift_week", "missed", detail)
 
 
+def friction_effects(effects: dict[str, Row], steps: dict[str, Row]) -> list[Effect]:
+    out: list[Effect] = []
+    for effect, want in (("friction_with_cost", "friction"), ("backtrack_without_cost", "navigation")):
+        if effect not in effects:
+            continue
+        page = effects[effect]["page"]
+        got = steps.get(page, {}).get("friction_reading")
+        weak = effect == "friction_with_cost" and got == "friction_small"
+        status = "recovered" if got == want else "weak" if weak else "missed"
+        out.append(Effect(effect, status, f"{page}: friction_reading {got} (expected {want})"))
+    return out
+
+
 def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> list[Effect]:
     run_dir = Path(run_dir)
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -107,14 +123,15 @@ def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> 
     out = quality_effects(truth, card) + calendar_effects(effects, daily)
     if "drift_week" in effects:
         out.append(drift_effect(effects["drift_week"], drift, _rows(tables, "node_ranking")))
-    return out
+    steps = {r["state"]: r for r in _rows(tables, "step_metrics") if r["segment"] == "ALL"}
+    return out + friction_effects(effects, steps)
 
 
 def verify_truth(run_dir: str | Path, truth_file: str | Path | None = None) -> tuple[bool, list[str], list[Effect]]:
     """Reporte por efecto; `ok` es falso si alguno sale `missed`."""
     effects = truth_effects(run_dir, truth_file)
-    counts = {s: sum(e.status == s for e in effects) for s in ("recovered", "masked", "missed")}
+    counts = {s: sum(e.status == s for e in effects) for s in ("recovered", "masked", "weak", "missed")}
     lines = [f"{e.status:<9} {e.effect:<45} {e.detail}" for e in effects]
     lines.append(f"RESULT: {counts['recovered']}/{len(effects)} recovered · {counts['masked']} masked · "
-                 f"{counts['missed']} missed")  # fmt: skip
+                 f"{counts['weak']} weak · {counts['missed']} missed")  # fmt: skip
     return counts["missed"] == 0, lines, effects
