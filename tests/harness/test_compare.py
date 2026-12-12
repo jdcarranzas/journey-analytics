@@ -50,6 +50,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "eda_state_weekly.parquet",
         "eda_summary.parquet",
         "eda_user_profile.parquet",
+        "edges.parquet",
         "engagement_by_position.parquet",
         "engagement_depth.parquet",
         "events.parquet",

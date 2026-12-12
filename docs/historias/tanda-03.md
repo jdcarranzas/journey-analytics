@@ -203,13 +203,13 @@ loops que apuntan a problemas de acceso.
 página y cuántos terminan el proceso.
 
 **Criterios de aceptación**
-- [ ] `edges` (`src, dst, transitions, sessions, prob`) por grupo, sobre `runs`; `prob` suma 1 por `src` (test).
-- [ ] En `step_metrics`: `next_step_entropy` (bits, `ja.stats.entropy_bits`), `next_step_choices` = 2^entropía,
+- [x] `edges` (`src, dst, transitions, sessions, prob`) por grupo, sobre `runs`; `prob` suma 1 por `src` (test).
+- [x] En `step_metrics`: `next_step_entropy` (bits, `ja.stats.entropy_bits`), `next_step_choices` = 2^entropía,
       `top_next_state` y `top_next_share` (desempate por nombre).
-- [ ] `funnel_summary` (core, solo journeys con `funnels`) con las columnas de spec 04 §6; tasas como fracción.
-- [ ] `sessions_completed_without_entry` en `eventos` = 0, coherente con `goal_without_attempt_pct` = 0 de JA-12 (toda
+- [x] `funnel_summary` (core, solo journeys con `funnels`) con las columnas de spec 04 §6; tasas como fracción.
+- [x] `sessions_completed_without_entry` en `eventos` = 0, coherente con `goal_without_attempt_pct` = 0 de JA-12 (toda
       sesión con registro pasa por "Formulario paso 1"); un caso > 0 en el test a mano.
-- [ ] Test de embudo a mano con interrupción y sin interrupción.
+- [x] Test de embudo a mano con interrupción y sin interrupción.
 
 **Spec:** 04 §5, §6. **Depende de:** JA-22.
 **Fuera de alcance:** red, comunidades y huecos de enlace (tanda 04).
