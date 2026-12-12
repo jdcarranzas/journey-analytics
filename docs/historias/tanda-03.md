@@ -136,19 +136,22 @@ idas y vueltas normales de las que no lo son.
 "Posible fricción" de "Explorando".
 
 **Criterios de aceptación**
-- [ ] `ja.stats.newcombe_diff` (IC de diferencia de proporciones con Wilson) y `ja.stats.welch_diff` (IC de diferencia de
+- [x] `ja.stats.newcombe_diff` (IC de diferencia de proporciones con Wilson) y `ja.stats.welch_diff` (IC de diferencia de
       medias), con tests contra valores calculados a mano.
-- [ ] Por página de contenido: los dos grupos de llegadas que **siguen explorando contenido** (vuelven / avanzan a contenido
+- [x] Por página de contenido: los dos grupos de llegadas que **siguen explorando contenido** (vuelven / avanzan a contenido
       nuevo; salidas y pasos estructurales fuera de ambos); `goal_rate_backtracked`, `goal_rate_content`,
       `remaining_steps_backtracked`, `remaining_steps_content`, `friction_cost_pts` y `friction_cost_steps` con sus
       intervalos; significativo si el IC 95 % excluye 0.
-- [ ] `friction_reading` con la tabla de spec 04 §3.2 (`friction`, `friction_small`, `navigation`, `typical`, `low`,
+- [x] `friction_reading` con la tabla de spec 04 §3.2 (`friction`, `friction_small`, `navigation`, `typical`, `low`,
       `structural`, `insufficient` con `min_page_sessions`), con un test por valor.
-- [ ] En journeys sin meta, solo `friction_cost_steps` (las columnas de meta quedan nulas).
+- [x] En journeys sin meta, solo `friction_cost_steps` (las columnas de meta quedan nulas).
 - [ ] **Verdad plantada, en los 4 journeys:** la página con costo sale `friction` y la página sin costo sale `navigation`.
+      **Se cumple en 3 de 4:** las 4 sin costo salen `navigation` y la con costo sale `friction` en eventos, articulos y guia.
+      En portada, Comparador sale `friction_small`: costo significativo pero chico (−0.37 pasos, IC −0.62 a −0.13;
+      el mínimo es 0.5). Queda para la revisión (PR de JA-20): no se tocó ni el generador ni el umbral.
 
 **Spec:** 04 §3.1, §3.2. **Depende de:** JA-19.
-- [ ] Etiquetas cortas (D1): **Leave on arrival** si todo el intervalo de Wilson de `exit_after_arrival_rate` está sobre
+- [x] Etiquetas cortas (D1): **Leave on arrival** si todo el intervalo de Wilson de `exit_after_arrival_rate` está sobre
       `base_exit_after_arrival`; **Quick bounce back** si todo el intervalo de `quick_bounce_rate` está sobre `base_quick_bounce`;
       con un test cada una. ("Below expected" entra en JA-22.)
 

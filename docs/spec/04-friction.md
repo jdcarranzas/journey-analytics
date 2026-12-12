@@ -111,6 +111,23 @@ Welch para pasos; significativo si el IC 95 % excluye 0.
 Etiquetas cortas para "dónde se atasca la gente": **Posible fricción**, **Se van al llegar** (alta `exit_after_arrival_rate`),
 **Rebote rápido** y **Debajo de lo esperado** (engagement `below`).
 
+Precisiones de implementación (JA-20):
+
+- **Los dos grupos** son llegadas a la página cuyo paso siguiente existe y no es estructural: `backtracked` (va a una
+  página ya vista) y `content` (va a una página nueva). `backtracked_sessions` / `content_sessions` cuentan sus
+  sesiones; `insufficient` usa esos conteos contra `min_page_sessions`.
+- **Pasos restantes** = `n_steps − run_idx` de la llegada. **Meta tras la llegada** = `outcome__<meta primaria>__step >
+  run_idx`; las llegadas con la meta ya alcanzada no entran en ninguno de los dos grupos (solo con meta).
+- `friction_cost_pts` va en puntos (×100) con `friction_cost_pts_ci_low/high` (Newcombe, `ja.stats.newcombe_diff`);
+  `friction_cost_steps` con `friction_cost_steps_ci_low/high` (Welch, `ja.stats.welch_diff`). Sin meta primaria, las
+  columnas de meta quedan nulas.
+- **Costo** = diferencia significativa **negativa** (todo el IC bajo 0). Si volver va con **más** meta, no es costo.
+- **Orden de la lectura:** `structural` → `low` / `typical` según `friction_tier` → (solo `above`) `insufficient` →
+  `friction` (costo de al menos 2 pts o 0.5 pasos) → `friction_small` (costo menor) → `navigation` (sin costo).
+- **Etiquetas cortas** (D1 de la tanda 03), solo en páginas de contenido: `leave_on_arrival` (todo el intervalo de Wilson
+  de `exit_after_arrival_rate` sobre `base_exit_after_arrival`) y `quick_bounce_back` (ídem con `quick_bounce_rate` y
+  `base_quick_bounce`). Textos para el lector: **Possible friction**, **Leave on arrival**, **Quick bounce back**.
+
 ### 3.3 Fricción por sesión y loops
 
 - `session_friction_score` = backtracks ÷ llegadas en toda la sesión (vacío en sesiones de un paso). `pre_goal_friction_score`:

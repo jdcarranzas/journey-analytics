@@ -1,6 +1,7 @@
 """Funciones estadísticas puras usadas por todo el motor."""
 
 from ja.stats.auc import auc_from_counts, auc_from_scores
+from ja.stats.diffs import newcombe_diff, welch_diff
 from ja.stats.entropy import entropy_bits, normalized_entropy, paths_for_share
 from ja.stats.js import js_divergence
 from ja.stats.rng import rng_for
@@ -13,9 +14,11 @@ __all__ = [
     "auc_from_scores",
     "entropy_bits",
     "js_divergence",
+    "newcombe_diff",
     "normalized_entropy",
     "paths_for_share",
     "rng_for",
     "robust_z",
+    "welch_diff",
     "wilson",
 ]

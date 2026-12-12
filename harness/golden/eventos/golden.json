@@ -1168,7 +1168,7 @@
     },
     "step_metrics": {
       "rows": 260,
-      "table_hash": "dcf3a3cb01ed4564b48ca70743085446b778f1943175acebffff26c45a763ccd",
+      "table_hash": "2eeca0a124c817f18d99d6ae8b03755472d1c6195fc8e8fac2e431ee8033ad02",
       "columns": [
         [
           "journey_id",
@@ -1281,6 +1281,66 @@
         [
           "friction_tier",
           "String"
+        ],
+        [
+          "leave_on_arrival",
+          "Boolean"
+        ],
+        [
+          "quick_bounce_back",
+          "Boolean"
+        ],
+        [
+          "backtracked_sessions",
+          "Int64"
+        ],
+        [
+          "content_sessions",
+          "Int64"
+        ],
+        [
+          "goal_rate_backtracked",
+          "Float64"
+        ],
+        [
+          "goal_rate_content",
+          "Float64"
+        ],
+        [
+          "friction_cost_pts",
+          "Float64"
+        ],
+        [
+          "friction_cost_pts_ci_low",
+          "Float64"
+        ],
+        [
+          "friction_cost_pts_ci_high",
+          "Float64"
+        ],
+        [
+          "remaining_steps_backtracked",
+          "Float64"
+        ],
+        [
+          "remaining_steps_content",
+          "Float64"
+        ],
+        [
+          "friction_cost_steps",
+          "Float64"
+        ],
+        [
+          "friction_cost_steps_ci_low",
+          "Float64"
+        ],
+        [
+          "friction_cost_steps_ci_high",
+          "Float64"
+        ],
+        [
+          "friction_reading",
+          "String"
         ]
       ],
       "column_hashes": {
@@ -1311,7 +1371,22 @@
         "base_friction": "ee11be429d04878171e99dff43f835210a69f7fca27ca73cff144d6814fb3f80",
         "base_quick_bounce": "0aa6a13def240e6cc3bbc498747de4d3ff9e6ca8af4146c659f4e191ffdb0083",
         "base_exit_after_arrival": "0c75bc1c8135363d5e54e66b52d91be5a16aafcf9546bda03ffad2ddab871ddd",
-        "friction_tier": "6ab541a957456d16f9b3e2e248bf181c3e33cff092adf47ed011c61d3fc1549b"
+        "friction_tier": "6ab541a957456d16f9b3e2e248bf181c3e33cff092adf47ed011c61d3fc1549b",
+        "leave_on_arrival": "a3dcd11eef6a9fc37a82e2f3cfab0cfce88be2de4c80f30e71dd60aadbb2f998",
+        "quick_bounce_back": "cbe175b681267f4028322b0fb5d479362d2ede2f9767f3fd51a39bedef201e77",
+        "backtracked_sessions": "46cbcb56a4728f93713b607da03b7a09144dd9b6c9c05e91f1910a2a8b844b76",
+        "content_sessions": "e3c7bae8416661be701aecbbc899dc8f38ad78bcc074a33d70c5df2965ffb810",
+        "goal_rate_backtracked": "ce477fa2fc9a740d1bc7f999e40225497138947f4b2bf009f571a6b90ba00e68",
+        "goal_rate_content": "d3de0206243d195e5b8ce359e4bad9795722e7472fa55dfd9ba5223b003dcc2c",
+        "friction_cost_pts": "79689df8e7d7aba6684755c504f773ebee6092164ee19803f1131935fedd59aa",
+        "friction_cost_pts_ci_low": "40839c7a1c822369cba06e77069bfd9b402674892340c5725ba45c7031dab147",
+        "friction_cost_pts_ci_high": "c960e63ffb248081e2084d39d6dae00034a1207750fcc8ad31e68745b3d56b8f",
+        "remaining_steps_backtracked": "ce60d94688d91d66b5c91a6563a77c680aa896555f15e3f3353822a9f5156ba7",
+        "remaining_steps_content": "8bb16729060b299471d5c35d9d9e3d69786b1e5f20438861c7035329c0c82d3f",
+        "friction_cost_steps": "f9a9ed8c7719598367859f04112ac532cc223cf6e7ebf6571ae00843e393ed28",
+        "friction_cost_steps_ci_low": "85033503e38c2bee40b814e25573c614b200c49877523a52b40a689a7448dda3",
+        "friction_cost_steps_ci_high": "162ed620fa9533d8776f0d093f9a0945a26c78f3b381c866ad486cce071f030a",
+        "friction_reading": "3be022db0e50e5ade22be84d0c9f273553ca9e540d6cce365d0087c52aa77c3f"
       }
     }
   }

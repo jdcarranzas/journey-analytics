@@ -14,6 +14,7 @@ import polars as pl
 from ja.builder import BuildResult
 from ja.config import Journey
 from ja.friction.activity import step_activity
+from ja.friction.cost import exploring_arrivals, friction_reading, page_cost
 from ja.friction.depth import engagement_depth
 from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
@@ -48,11 +49,22 @@ class Context:
         return self.runs.join(group.keys, on=SESSION_KEY, how="semi")
 
     def page_steps(self, group: Group) -> pl.DataFrame:
-        """`step_metrics` de un grupo: actividad (JA-18) + fricción (JA-19), una fila por página."""
+        """`step_metrics` de un grupo: actividad (JA-18), fricción (JA-19) y costo y lectura (JA-20)."""
         runs = self.group_runs(group)
+        arr = arrivals(runs)
         activity = step_activity(runs, group.sessions.height, self.structural, self.other_terminals)
-        friction = page_friction(arrivals(runs), self.structural)
-        return activity.join(friction, on="state", how="left").sort("state")
+        friction = page_friction(arr, self.structural)
+        goal = self.primary_goal
+        cost = page_cost(exploring_arrivals(arr, group.sessions, self.structural, goal), goal is not None)
+        steps = activity.join(friction, on="state", how="left").join(cost, on="state", how="left").sort("state")
+        min_sessions = self.journey.config.thresholds.min_page_sessions
+        readings = [friction_reading(row, min_sessions) for row in steps.to_dicts()]
+        return steps.with_columns(pl.Series("friction_reading", readings, dtype=pl.String))
+
+    @property
+    def primary_goal(self) -> str | None:
+        goal = self.journey.config.primary_goal()
+        return goal.name if goal is not None else None
 
     @property
     def structural(self) -> list[str]:
