@@ -136,6 +136,19 @@ Precisiones de implementación (JA-20):
 - **Loops** (`loops`): patrones A → B → A más comunes: `returns_to` (A), `via` (B), `loops`, `sessions`, `share_of_sessions`.
   Si la página del medio es estructural, apunta a fricción de acceso.
 
+Precisiones de implementación (JA-21):
+
+- **`session_friction`** (detalle, una fila por sesión de la ventana; sin grupos, porque la sesión ya tiene sus
+  segmentos): `journey_id, user_id, session_id, arrivals, backtracks, session_friction_score, pre_goal_arrivals,
+  pre_goal_backtracks, pre_goal_friction_score, has_pingpong`. Llegadas y backtracks como en §3. "Antes de la meta" =
+  llegadas con `run_idx` < `outcome__<meta primaria>__step`; si la sesión no llega a la meta, toda la sesión. Sin meta
+  primaria, las columnas `pre_goal_*` son nulas. La tanda 04 (`session_scores`) reusa estas columnas.
+- **% de sesiones multipágina con ida y vuelta** (A → B → A, `is_pingpong`), por grupo: columnas `multipage_sessions` y
+  `pingpong_session_share` de `engagement_depth` (KPI del grupo, como `left_after_first_page`).
+- **`loops`** (detalle, por grupo): `returns_to, via, via_is_structural, loops, sessions, share_of_sessions`. Cada paso
+  con `is_pingpong` es un loop (`returns_to` = el paso, `via` = el anterior). Orden: `loops`, `sessions` (desc),
+  `returns_to`, `via`.
+
 ## 4. ¿Qué páginas hacen que la gente siga? (engagement)
 
 El abandono es mucho mayor en los primeros pasos, así que cada página se compara con la página promedio **en el mismo paso**
