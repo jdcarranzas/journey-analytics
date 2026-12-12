@@ -50,15 +50,17 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "eda_state_weekly.parquet",
         "eda_summary.parquet",
         "eda_user_profile.parquet",
+        "engagement_depth.parquet",
         "events.parquet",
         "runs.parquet",
+        "segment_coverage.parquet",
         "sessions.parquet",
     ]
     saved = json.loads((tmp_path / "out" / "run.json").read_text(encoding="utf-8"))
     assert saved["schema"] == "ja-run/1"
     assert saved["config"]["journey_id"] == "t"
     assert saved["tables"] == info["tables"]
-    assert set(saved["timings_secs"]) == {"config", "builder", "explore", "write"}
+    assert set(saved["timings_secs"]) == {"config", "builder", "explore", "friction", "write"}
     assert saved["run_ts"]
 
 

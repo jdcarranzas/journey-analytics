@@ -75,17 +75,17 @@ problema si la sesión tiene canal en otro hit. Medido por hit, `null_channel_pc
 contra la profundidad típica.
 
 **Criterios de aceptación**
-- [ ] Las 4 configs sintéticas fijan `thresholds.min_segment_sessions: 300` (D5); el default del código sigue en 1000.
+- [x] Las 4 configs sintéticas fijan `thresholds.min_segment_sessions: 300` (D5); el default del código sigue en 1000.
       `segment_coverage` muestra qué grupos entran con cada valor.
-- [ ] Paquete `ja.friction` y etapa `friction` en `ja run`.
-- [ ] Grupos: `ALL` + un grupo por valor de cada segmento de `segments_all` (incluye `visit_type`). Helper único que
+- [x] Paquete `ja.friction` y etapa `friction` en `ja run`.
+- [x] Grupos: `ALL` + un grupo por valor de cada segmento de `segments_all` (incluye `visit_type`). Helper único que
       reparte las sesiones de la ventana en grupos y que reusan todas las historias de la tanda.
-- [ ] `segment_coverage` (`stage, analysis, segment, segment_value, sessions, status (included | skipped), reason`):
+- [x] `segment_coverage` (`stage, analysis, segment, segment_value, sessions, status (included | skipped), reason`):
       una fila por análisis × grupo; `skipped` si el grupo tiene menos de `min_segment_sessions` sesiones.
-- [ ] `engagement_depth` por grupo y k = 1…`max_position`: `reach_steps` (S(k), % de sesiones con ≥ k pasos) y
+- [x] `engagement_depth` por grupo y k = 1…`max_position`: `reach_steps` (S(k), % de sesiones con ≥ k pasos) y
       `reach_distinct_pages` (≥ k páginas distintas). S(1) = 100 %.
-- [ ] KPI "se van tras la primera página" = 100 % − S(2), en la tabla (columna o fila; el PR lo precisa en la spec).
-- [ ] Test con sesiones escritas a mano (S(k) y páginas distintas), y propiedad con hypothesis: S(k) no crece con k.
+- [x] KPI "se van tras la primera página" = 100 % − S(2), en la tabla (columna o fila; el PR lo precisa en la spec).
+- [x] Test con sesiones escritas a mano (S(k) y páginas distintas), y propiedad con hypothesis: S(k) no crece con k.
 
 **Spec:** 04 §1, 07 §1.1, §1.3. **Depende de:** JA-16b.
 **Fuera de alcance:** `step_metrics` (JA-18).

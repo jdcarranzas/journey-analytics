@@ -23,6 +23,7 @@
     "map": { "Tema: Salud": "Página de tema", "Tema: Dinero": "Página de tema", "Tema: Ocio": "Página de tema" },
     "max_steps": 6
   },
+  "thresholds": { "min_segment_sessions": 300 },
   "analysis": { "window_days": 90 },
   "run": { "sample_pct": null, "seed": 20261210, "now": "2026-07-31" },
   "output": { "persist": "full", "history": true, "dir": "out" }
