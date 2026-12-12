@@ -24,7 +24,7 @@ QUICK_SECS = 10
 FRICTION_COLUMNS = [
     "state", "arrivals", "friction_score", "friction_ci_low", "friction_ci_high", "bounce_back_rate",
     "other_backtrack_rate", "exit_after_arrival_rate", "forward_rate", "quick_bounce_rate", "base_friction",
-    "base_quick_bounce", "base_exit_after_arrival", "friction_tier",
+    "base_quick_bounce", "base_exit_after_arrival", "friction_tier", "leave_on_arrival", "quick_bounce_back",
 ]  # fmt: skip
 PAIR_COLUMNS = [
     "from_state", "state", "arrivals", "bounces", "bounce_back_rate", "baseline_arrivals", "p_back_baseline",
@@ -46,6 +46,8 @@ def arrivals(runs: pl.DataFrame) -> pl.DataFrame:
     secs = (pl.col("_next_ts") - pl.col("run_start_ts")).dt.total_milliseconds() / 1000
     bounce = (pl.col("_next") == pl.col("prev_run_state")).fill_null(False)
     return nxt.filter(pl.col("run_idx") > 1).select(
+        *SESSION_KEY,
+        "run_idx",
         pl.col("prev_run_state").alias("from_state"),
         "state",
         pl.col("_next").alias("next_state"),
@@ -54,6 +56,11 @@ def arrivals(runs: pl.DataFrame) -> pl.DataFrame:
         pl.col("_next").is_null().alias("exit"),
         (bounce & (secs < QUICK_SECS)).alias("quick"),
     )
+
+
+def _over(successes: int, n: int, base: float | None, structural: bool) -> bool:
+    """Etiqueta corta (D1): todo el intervalo de Wilson sobre la referencia de contenido; solo páginas de contenido."""
+    return not structural and base is not None and wilson(successes, n)[0] > base
 
 
 def _tier(lo: float, hi: float, base: float | None) -> str:
@@ -82,17 +89,26 @@ def page_friction(arr: pl.DataFrame, structural: list[str]) -> pl.DataFrame:
             pl.col("exit").mean().alias("exit_after_arrival_rate"),
             (~pl.col("backtrack") & ~pl.col("exit")).mean().alias("forward_rate"),
             pl.col("quick").mean().alias("quick_bounce_rate"),
+            pl.col("exit").sum().cast(pl.Int64).alias("_exits"),
+            pl.col("quick").sum().cast(pl.Int64).alias("_quick"),
         )
         .sort("state")
     )
+    base_exit, base_quick = base_rate("exit"), base_rate("quick")
+    labels = [
+        (_over(e, n, base_exit, s in structural), _over(q, n, base_quick, s in structural))
+        for s, n, e, q in pages.select("state", "arrivals", "_exits", "_quick").iter_rows()
+    ]
     intervals = [wilson(b, n) for b, n in zip(pages["_backtracks"], pages["arrivals"], strict=True)]
     return pages.with_columns(
         pl.Series("friction_ci_low", [lo for lo, _ in intervals], dtype=pl.Float64),
         pl.Series("friction_ci_high", [hi for _, hi in intervals], dtype=pl.Float64),
         pl.lit(base_friction, dtype=pl.Float64).alias("base_friction"),
-        pl.lit(base_rate("quick"), dtype=pl.Float64).alias("base_quick_bounce"),
-        pl.lit(base_rate("exit"), dtype=pl.Float64).alias("base_exit_after_arrival"),
+        pl.lit(base_quick, dtype=pl.Float64).alias("base_quick_bounce"),
+        pl.lit(base_exit, dtype=pl.Float64).alias("base_exit_after_arrival"),
         pl.Series("friction_tier", [_tier(lo, hi, base_friction) for lo, hi in intervals], dtype=pl.String),
+        pl.Series("leave_on_arrival", [a for a, _ in labels], dtype=pl.Boolean),
+        pl.Series("quick_bounce_back", [b for _, b in labels], dtype=pl.Boolean),
     ).select(FRICTION_COLUMNS)
 
 
