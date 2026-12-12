@@ -13,6 +13,7 @@
   ],
   "sessions": { "node_flags": { "used_search": ["Buscador"] } },
   "path_grouping": { "max_steps": 6 },
+  "thresholds": { "min_segment_sessions": 300 },
   "analysis": { "window_days": 90 },
   "run": { "sample_pct": null, "seed": 20261210, "now": "2026-07-31" },
   "output": { "persist": "full", "history": true, "dir": "out" }

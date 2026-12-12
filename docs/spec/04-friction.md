@@ -12,6 +12,20 @@ Todo se calcula sobre `runs` y `sessions` de la ventana, para `ALL` y por segmen
 | Supervivencia de páginas distintas | % con al menos k páginas distintas | `engagement_depth.reach_distinct_pages` |
 | Se van tras la primera página | 100 % − S(2) | KPI |
 
+Precisiones de implementación (JA-17):
+
+- **Universo:** las sesiones **del journey** en la ventana (`sessions`, como los perfiles de Explore) y sus `runs`.
+- **Tasas como fracción (0–1)** en todas las tablas de Friction (spec 04 dice "%" como concepto).
+- **Grupos** (`ja.friction.groups`, un solo helper para toda la etapa): `ALL` y un grupo por valor de cada segmento de
+  `segments_all` (en el orden de la config, valores en orden alfabético), con el valor de la sesión del Builder
+  (`unknown` y `Other` son grupos).
+- **`segment_coverage`:** una fila por análisis × grupo. Un grupo con menos de `min_segment_sessions` sesiones no corre
+  **ningún** análisis de Friction (`skipped`, con el motivo); `ALL` corre siempre. Las configs sintéticas fijan 300
+  (D5 de la tanda 03); el default sigue en 1000.
+- **`engagement_depth`:** `journey_id, segment, segment_value, k, sessions, sessions_reaching, reach_steps,
+  reach_distinct_pages, left_after_first_page`, con k = 1…`engagement.max_position`. `left_after_first_page` = 1 − S(2)
+  es el KPI; se repite en las filas del grupo para leerlo sin pivotear.
+
 ## 2. Actividad por página (`step_metrics`)
 
 `sessions` (sesiones que la visitan), `visits` (pasos en ella), `entries`, `entry_share`, `session_reach`, `exit_rate` (% de
