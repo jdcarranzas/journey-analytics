@@ -72,7 +72,7 @@ def test_synthetic_configs_lower_the_minimum_but_not_the_default() -> None:
 def test_journeys_depth_and_coverage(runs: dict[str, Run], name: str) -> None:
     run = runs[name]
     assert run.journey.config.thresholds.min_segment_sessions == 300
-    coverage = run.friction.segment_coverage
+    coverage = run.friction.segment_coverage.filter(pl.col("analysis") == "engagement_depth")
     window = run.build.window_sessions(run.journey.config.analysis.window_days)
     included = coverage.filter(pl.col("status") == "included")
     assert (coverage.filter(pl.col("status") == "skipped")["sessions"] < 300).all()

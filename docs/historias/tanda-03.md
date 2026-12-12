@@ -98,12 +98,12 @@ contra la profundidad típica.
 **para** ubicar las páginas grandes y las de salida antes de hablar de fricción.
 
 **Criterios de aceptación**
-- [ ] `step_metrics` (core, una fila por página × grupo) con las columnas de spec 04 §2: `sessions`, `visits`, `entries`,
+- [x] `step_metrics` (core, una fila por página × grupo) con las columnas de spec 04 §2: `sessions`, `visits`, `entries`,
       `entry_share`, `session_reach`, `exit_rate`, `to_other_terminal_rate`, `revisit_rate`, `pingpong_rate`, `p50_secs`.
-- [ ] `is_structural` por página (derivado `structural_nodes` de la config).
-- [ ] Denominadores escritos en la spec (p. ej. `exit_rate` sobre visitas; `session_reach` sobre sesiones del grupo).
-- [ ] `p50_secs` con `secs_to_next` del Builder; un paso sin siguiente (salida) no entra en la mediana.
-- [ ] Test con 3–4 sesiones a mano que cubra entrada, salida, terminal, revisita y ping-pong.
+- [x] `is_structural` por página (derivado `structural_nodes` de la config).
+- [x] Denominadores escritos en la spec (p. ej. `exit_rate` sobre visitas; `session_reach` sobre sesiones del grupo).
+- [x] `p50_secs` con `secs_to_next` del Builder; un paso sin siguiente (salida) no entra en la mediana.
+- [x] Test con 3–4 sesiones a mano que cubra entrada, salida, terminal, revisita y ping-pong.
 
 **Spec:** 04 §2, 01 §5. **Depende de:** JA-17.
 
