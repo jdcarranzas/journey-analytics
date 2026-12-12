@@ -161,6 +161,16 @@ def verify_builder_cmd(
     raise typer.Exit(code=0 if ok else 1)
 
 
+@verify_app.command("friction")
+def verify_friction_cmd(run_dir: str) -> None:
+    """Recalcula la fricción por página (`ALL`) en Python puro desde `runs` y compara: exige 0 diferencias."""
+    from ja.harness.verifiers.friction import verify_friction
+
+    ok, report = verify_friction(run_dir)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
+
+
 @verify_app.command("truth")
 def verify_truth_cmd(
     run_dir: str,

@@ -222,12 +222,14 @@ página y cuántos terminan el proceso.
 en cada PR, **para** confiar en la tabla que más se va a leer.
 
 **Criterios de aceptación**
-- [ ] `ja verify friction <dir>`: Python puro, sin el código de `ja.friction`, recalcula desde `runs` las llegadas, los tres
+- [x] `ja verify friction <dir>`: Python puro, sin el código de `ja.friction`, recalcula desde `runs` las llegadas, los tres
       resultados, `friction_score` y sus componentes por página en `ALL`; exige **0 diferencias** (spec 08 §4.2).
-- [ ] Tests que mutan una celda de `step_metrics` y exigen que el verificador lo detecte.
-- [ ] `ja verify truth` agrega `friction_with_cost` y `backtrack_without_cost` (`recovered` / `missed`); `just regression`
+- [x] Tests que mutan una celda de `step_metrics` y exigen que el verificador lo detecte.
+- [x] `ja verify truth` agrega `friction_with_cost` y `backtrack_without_cost` (`recovered` / `missed`); `just regression`
       los corre en los 4 journeys y `planted_truth_total` sube en 8.
-- [ ] `harness/README.md` y spec 08 §2.1 y §4 dicen qué verifica Friction.
+      **Hecho, con un estado nuevo `weak`** (no falla, como `masked`): `planted_truth_total` = 80 (+8), 79 `recovered`
+      y 1 `weak` (la página con costo de portada sale `friction_small`, ver JA-20).
+- [x] `harness/README.md` y spec 08 §2.1 y §4 dicen qué verifica Friction.
 
 **Spec:** 08 §2.1, §4. **Depende de:** JA-23.
 

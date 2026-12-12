@@ -49,11 +49,14 @@ Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que 
 
 - los conteos de calidad de `quality` (cada uno es el número de su chequeo en la data card);
 - el día faltante (`is_missing`) y el día con pico (`is_anomalous`, `sessions_z` > 3.5);
-- la semana de deriva (`is_drift_week` y `top_drift_node` = origen del link).
+- la semana de deriva (`is_drift_week` y `top_drift_node` = origen del link);
+- Friction (JA-24, sobre `step_metrics` en `ALL`): la página con costo (`friction_with_cost`) sale
+  `friction_reading = friction` y la página sin costo (`backtrack_without_cost`) sale `navigation`.
 
 Cada efecto sale `recovered`, `masked` (la config no permite verlo, p. ej. una deriva hacia una página fuera del tope de
-nodos) o `missed`. `just regression` falla si alguno sale `missed`. Los demás efectos los verifican Friction y
-Paths en sus tandas.
+nodos), `weak` (se ve en la dirección plantada sin llegar a la lectura esperada: la página con costo sale
+`friction_small`) o `missed`. `just regression` falla si alguno sale `missed`; `masked` y `weak` se reportan y se
+cuentan en `metrics.extra.json`. Los demás efectos los verifica Paths en su tanda.
 
 ## 3. Herramientas
 
@@ -63,7 +66,7 @@ Paths en sus tandas.
 | `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
 | `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
-| `ja verify builder <dir>` / `ja verify truth <dir>` | Verificador independiente del Builder (§4) / verdad plantada de Explore (§2.1) |
+| `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder y de la fricción (§4) / verdad plantada (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página resumida solo desde su JSON y verifica que muestra el mismo texto y datos que el HTML |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
 | `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
@@ -75,7 +78,10 @@ Para las piezas críticas hay una **segunda implementación**, lo más simple po
 recalcula sobre las mismas entradas y exige **0 diferencias**:
 
 1. `runs` y `sessions` desde los hits (orden, colapso, revisitas, ping-pong, retornos y censura, `visit_type`).
-2. Tasa de fricción y sus componentes por página.
+2. Tasa de fricción y sus componentes por página (`ja verify friction`, JA-24): desde las rutas de `runs` en la ventana
+   (sin `is_revisit` ni `is_pingpong`), por página en `ALL`: `arrivals`, `friction_score`, `bounce_back_rate`,
+   `other_backtrack_rate`, `exit_after_arrival_rate`, `forward_rate`, `quick_bounce_rate`, `base_friction` y
+   `friction_tier`. Tolerancia 1e-9.
 3. Absorción del Markov por eliminación directa (sin la matriz fundamental) en un grafo chico.
 4. Wilson, entropía y AUC contra valores calculados a mano en tests unitarios.
 5. Marco de etapas: `consumer_state` y `journey_type` sesión por sesión.
