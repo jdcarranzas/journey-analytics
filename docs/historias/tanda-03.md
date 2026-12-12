@@ -33,13 +33,15 @@ Reglas que valen para toda la tanda:
 plantó, **para** que el harness mida al motor y no los errores del generador.
 
 **Criterios de aceptación**
-- [ ] En `articulos`, el destino de la deriva pasa de "Artículo 30" a una página que sobrevive al tope de 30 nodos (p. ej.
-      "Artículo 05"); en general, el generador valida que **todo** destino plantado esté dentro del tope o sea un nodo protegido,
+- [x] En `articulos`, el destino de la deriva pasa de "Artículo 30" a una página que sobrevive al tope de 30 nodos (p. ej.
+      "Artículo 05") → quedó **"Autor"**, un link nuevo de verdad (ver el PR); en general, el generador valida que **todo** destino plantado esté dentro del tope o sea un nodo protegido,
       y falla si no.
-- [ ] El día faltante es **pérdida de datos**: las visitas de ese día se descartan, no se corren al día siguiente.
-- [ ] `ja verify truth` en `articulos`: 18/18 `recovered`, 0 `masked`.
+- [x] El día faltante es **pérdida de datos**: las visitas de ese día se descartan, no se corren al día siguiente.
+- [x] `ja verify truth` en `articulos`: 18/18 `recovered`, 0 `masked`.
 - [ ] `eda_daily`: en los 4 journeys, el único día inusual es el pico plantado (2026-06-17); el 2026-05-13 ya no sale inusual.
-- [ ] Sube `generator_version` en `_truth.json`; el PR regenera los parquet y el golden, y lista qué tablas cambiaron en cada
+      **El 2026-05-13 ya no sale en ninguno; en 3 journeys el único inusual es el pico.** `guia` tiene además el 2026-07-17
+      (hits z 3.89, sesiones z 1.99): azar del generador que ya estaba antes; no se cambió la semilla (PR de JA-16a).
+- [x] Sube `generator_version` en `_truth.json`; el PR regenera los parquet y el golden, y lista qué tablas cambiaron en cada
       journey y por qué.
 
 **Spec:** 08 §2, §2.1. **Depende de:** JA-16.

@@ -1,18 +1,18 @@
 {
   "journey_id": "articulos",
-  "generator_version": 2,
+  "generator_version": 3,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,
   "scale": 1.0,
-  "rows": 40804,
+  "rows": 40968,
   "clean": {
-    "rows": 40614,
-    "sessions": 9315,
-    "users": 6686,
+    "rows": 40778,
+    "sessions": 9302,
+    "users": 6656,
     "sessions_without_start_node": 0,
-    "same_second_rows": 1356,
-    "same_second_same_state_rows": 1063
+    "same_second_rows": 1367,
+    "same_second_same_state_rows": 1068
   },
   "quality": {
     "identical_duplicate_rows": 122,
@@ -21,8 +21,8 @@
     "null_timestamp_rows": 12,
     "unparseable_timestamp_rows": 8,
     "future_timestamp_rows": 12,
-    "blank_state_rows": 81,
-    "placeholder_state_rows": 162,
+    "blank_state_rows": 82,
+    "placeholder_state_rows": 163,
     "whitespace_state_rows": 122,
     "case_variant_rows": 122,
     "negative_dwell_rows": 20,
@@ -30,14 +30,14 @@
     "event_id_in_multiple_sessions_rows": 8,
     "sessions_with_multiple_users": [
       {
-        "visit_id": "ve2349d815a05",
+        "visit_id": "vc33f3276090a",
         "users": [
-          "ub991ecbf3dea",
-          "ub4d7398543c1"
+          "ue3ce623cee9e",
+          "u40efd1537d6d"
         ]
       }
     ],
-    "same_second_same_state_rows": 1054,
+    "same_second_same_state_rows": 1056,
     "extra_columns": [
       "browser_language",
       "screen_resolution"
@@ -51,9 +51,9 @@
       "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1662,
-        "bounce_backs": 719,
-        "bounce_back_rate": 0.432611
+        "arrivals": 1619,
+        "bounce_backs": 739,
+        "bounce_back_rate": 0.456455
       }
     },
     {
@@ -63,20 +63,20 @@
       "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1699,
-        "bounce_backs": 753,
-        "bounce_back_rate": 0.443202
+        "arrivals": 1664,
+        "bounce_backs": 757,
+        "bounce_back_rate": 0.454928
       }
     },
     {
       "id": "drift_week",
       "week_start": "2026-06-29",
       "src": "Índice",
-      "dst": "Artículo 30",
+      "dst": "Autor",
       "expect": "is_drift_week = true esa semana (link nuevo src → dst)",
       "observed": {
-        "transitions_that_week": 42,
-        "median_other_weeks": 2
+        "transitions_that_week": 87,
+        "median_other_weeks": 0
       }
     },
     {
@@ -87,9 +87,9 @@
       ],
       "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
       "observed": {
-        "sessions": 657,
-        "return_30d_rate": 0.08067,
-        "overall_return_30d_rate": 0.26613
+        "sessions": 670,
+        "return_30d_rate": 0.08209,
+        "overall_return_30d_rate": 0.266717
       }
     },
     {
@@ -97,7 +97,7 @@
       "date": "2026-06-17",
       "expect": "día inusual (is_anomalous) por pico de tráfico",
       "observed": {
-        "sessions": 154,
+        "sessions": 158,
         "median_daily_sessions": 61
       }
     },

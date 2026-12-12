@@ -1,43 +1,43 @@
 {
   "journey_id": "eventos",
-  "generator_version": 2,
+  "generator_version": 3,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,
   "scale": 1.0,
-  "rows": 41323,
+  "rows": 41031,
   "clean": {
-    "rows": 41131,
-    "sessions": 13103,
-    "users": 9117,
+    "rows": 40840,
+    "sessions": 13010,
+    "users": 9075,
     "sessions_without_start_node": 0,
-    "same_second_rows": 1353,
-    "same_second_same_state_rows": 1080
+    "same_second_rows": 1343,
+    "same_second_same_state_rows": 1072
   },
   "quality": {
     "identical_duplicate_rows": 123,
-    "null_user_rows": 21,
+    "null_user_rows": 20,
     "null_session_rows": 16,
     "null_timestamp_rows": 12,
     "unparseable_timestamp_rows": 8,
     "future_timestamp_rows": 12,
     "blank_state_rows": 82,
-    "placeholder_state_rows": 165,
+    "placeholder_state_rows": 163,
     "whitespace_state_rows": 123,
     "case_variant_rows": 123,
-    "negative_dwell_rows": 21,
+    "negative_dwell_rows": 20,
     "dwell_over_1_day_rows": 20,
     "event_id_in_multiple_sessions_rows": 8,
     "sessions_with_multiple_users": [
       {
-        "visit_id": "v865922eea612",
+        "visit_id": "v5d7541b91a15",
         "users": [
-          "u54664db5f69c",
-          "ud80e432aadb3"
+          "u50fae01c62dd",
+          "u5b17e9608a64"
         ]
       }
     ],
-    "same_second_same_state_rows": 1069,
+    "same_second_same_state_rows": 1060,
     "extra_columns": [
       "browser_language",
       "screen_resolution"
@@ -49,10 +49,10 @@
       "page": "Guía de requisitos",
       "expect": "mayor crédito de contenido (content_share) para la meta primaria",
       "observed": {
-        "sessions_with_page": 1194,
-        "goal_rate_with_page": 0.090452,
-        "goal_rate_without_page": 0.041313,
-        "ratio": 2.189
+        "sessions_with_page": 1185,
+        "goal_rate_with_page": 0.091139,
+        "goal_rate_without_page": 0.041353,
+        "ratio": 2.204
       }
     },
     {
@@ -62,9 +62,9 @@
       "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1743,
-        "bounce_backs": 808,
-        "bounce_back_rate": 0.463569
+        "arrivals": 1729,
+        "bounce_backs": 800,
+        "bounce_back_rate": 0.462695
       }
     },
     {
@@ -74,9 +74,9 @@
       "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 2036,
-        "bounce_backs": 929,
-        "bounce_back_rate": 0.456287
+        "arrivals": 2018,
+        "bounce_backs": 923,
+        "bounce_back_rate": 0.457384
       }
     },
     {
@@ -98,9 +98,9 @@
       ],
       "expect": "efficiency_tier = worse para la meta primaria (ruta de descubrimiento que empieza así)",
       "observed": {
-        "sessions": 2187,
-        "goal_rate": 0.004115,
-        "overall_goal_rate": 0.045791
+        "sessions": 2164,
+        "goal_rate": 0.004159,
+        "overall_goal_rate": 0.045888
       }
     },
     {

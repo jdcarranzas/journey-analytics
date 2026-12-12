@@ -1,18 +1,18 @@
 {
   "journey_id": "guia",
-  "generator_version": 2,
+  "generator_version": 3,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,
   "scale": 1.0,
-  "rows": 34323,
+  "rows": 34052,
   "clean": {
-    "rows": 34161,
-    "sessions": 12776,
-    "users": 9320,
+    "rows": 33890,
+    "sessions": 12692,
+    "users": 9280,
     "sessions_without_start_node": 0,
-    "same_second_rows": 1111,
-    "same_second_same_state_rows": 910
+    "same_second_rows": 1104,
+    "same_second_same_state_rows": 905
   },
   "quality": {
     "identical_duplicate_rows": 102,
@@ -22,7 +22,7 @@
     "unparseable_timestamp_rows": 7,
     "future_timestamp_rows": 12,
     "blank_state_rows": 68,
-    "placeholder_state_rows": 137,
+    "placeholder_state_rows": 136,
     "whitespace_state_rows": 102,
     "case_variant_rows": 102,
     "negative_dwell_rows": 17,
@@ -30,14 +30,14 @@
     "event_id_in_multiple_sessions_rows": 7,
     "sessions_with_multiple_users": [
       {
-        "visit_id": "vbb9b74ea1aa1",
+        "visit_id": "v5116d0f33183",
         "users": [
-          "u80e42d2a359c",
-          "ub87a88e08252"
+          "u7b9dc800dda7",
+          "u7d8b5f54ebb8"
         ]
       }
     ],
-    "same_second_same_state_rows": 900,
+    "same_second_same_state_rows": 898,
     "extra_columns": [
       "browser_language",
       "screen_resolution"
@@ -51,9 +51,9 @@
       "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1363,
-        "bounce_backs": 609,
-        "bounce_back_rate": 0.446809
+        "arrivals": 1352,
+        "bounce_backs": 605,
+        "bounce_back_rate": 0.447485
       }
     },
     {
@@ -63,9 +63,9 @@
       "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1230,
-        "bounce_backs": 541,
-        "bounce_back_rate": 0.439837
+        "arrivals": 1219,
+        "bounce_backs": 537,
+        "bounce_back_rate": 0.440525
       }
     },
     {
@@ -86,9 +86,9 @@
       ],
       "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
       "observed": {
-        "sessions": 1859,
-        "return_30d_rate": 0.076385,
-        "overall_return_30d_rate": 0.255244
+        "sessions": 1847,
+        "return_30d_rate": 0.075799,
+        "overall_return_30d_rate": 0.253703
       }
     },
     {
@@ -96,7 +96,7 @@
       "date": "2026-06-17",
       "expect": "día inusual (is_anomalous) por pico de tráfico",
       "observed": {
-        "sessions": 212,
+        "sessions": 211,
         "median_daily_sessions": 84
       }
     },

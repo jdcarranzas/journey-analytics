@@ -172,10 +172,10 @@ def _start_second(rng: np.random.Generator, day: int, sampler: Sampler) -> int:
     return day * DAY + hour * 3600 + int(rng.integers(0, 3600))
 
 
-def _avoid_missing_day(session: Session, cal: Calendar) -> None:
+def _touches_missing_day(session: Session, cal: Calendar) -> bool:
+    """El día faltante es pérdida de datos: una visita que lo toca no se registra (no se corre a otro día)."""
     lo, hi = cal.missing_day * DAY, (cal.missing_day + 1) * DAY
-    while session.start < hi and session.end >= lo:
-        session.start += DAY
+    return session.start < hi and session.end >= lo
 
 
 def _return_probability(spec: JourneySpec, session: Session) -> float:
@@ -197,10 +197,10 @@ def simulate_user(spec: JourneySpec, sampler: Sampler, cal: Calendar, user: int,
         session.channel = sampler.pick(CHANNELS, ("channel",))
         session.device = device if rng.random() >= 0.03 else sampler.pick(DEVICES, ("device",))
         lay_out_hits(spec, session, rng)
-        _avoid_missing_day(session, cal)
         if session.end >= cal.n_days * DAY:
             break
-        sessions.append(session)
+        if not _touches_missing_day(session, cal):
+            sessions.append(session)
         if rng.random() >= _return_probability(spec, session):
             break
         mean_gap_days = 5.0 if rng.random() < 0.75 else 30.0

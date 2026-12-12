@@ -65,6 +65,17 @@ class JourneySpec:
     worse: WorseRoute | None = None
     slow_pages: tuple[str, ...] = ()
     protected_from_noise: tuple[str, ...] = ()
+    node_cap: int | None = None  # el `nodes.top_n_by_users` de su config: las páginas plantadas deben sobrevivirlo
+
+    def planted_pages(self) -> list[str]:
+        """Páginas de las que depende algún efecto plantado."""
+        pages = [self.booster, self.start_page]
+        pages += [e.page for e in (self.friction, self.explore) if e is not None]
+        if self.drift is not None:
+            pages += [self.drift.src, self.drift.dst]
+        if self.worse is not None:
+            pages += list(self.worse.route)
+        return sorted({p for p in pages if p is not None})
 
 
 def _t(**weights: float) -> dict[str, float]:
@@ -193,9 +204,11 @@ def _articulos() -> JourneySpec:
         transitions=transitions,
         friction=BounceEffect("Lista de lectura", p_back=0.45, costly=True),
         explore=BounceEffect("Galería", p_back=0.45, costly=False),
-        drift=DriftEffect("Índice", "Artículo 30", weight=60, week_offset=120),
+        # Link nuevo de verdad (Índice no enlazaba a Autor) que mueve ~30 % de sus salidas, como en los otros journeys.
+        drift=DriftEffect("Índice", "Autor", weight=150, week_offset=120),
         worse=WorseRoute(("Buscador", "Resultados"), return_factor=0.3),
         protected_from_noise=("Buscador",),
+        node_cap=30,
     )
 
 

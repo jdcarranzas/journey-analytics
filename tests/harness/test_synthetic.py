@@ -119,15 +119,55 @@ def test_page_names_are_generic() -> None:
     assert all(len(name) < 30 for name in names)
 
 
-# Hash de los parquet commiteados. Generador v2 (JA-11) agregó un conteo a `_truth.json` sin tocar los parquet: si un
-# cambio del generador los altera, este test lo hace explícito (y el PR debe explicarlo).
+# Hash de los parquet commiteados: si un cambio del generador los altera, este test lo hace explícito (y el PR debe
+# explicarlo). Generador v3 (JA-16a): día faltante sin visitas corridas y deriva de articulos dentro del tope.
 PARQUET_SHA256 = {
-    "articulos": "c7e3655ef25cbde5c53c51350bfdb715f6955f2b8aa6560fde4aa80fca45bb37",
-    "eventos": "ecdb590882b2f0f56b4ac74fd84d12ce92fc9442cd85bd7059dd127da99bbdbd",
-    "guia": "a84d2ce81c4f240c8530c2065815688a0c58bee2bc9d284495a62f4bc8fb9397",
-    "portada": "43a2f42fced24758445c0b4dfb1ffc1c83e988238606b60a261f49c866f385fe",
+    "articulos": "466fa815b5d73b726616ac5a80bb6e9171d2e71b330e5bb74d4c2f052e7644c0",
+    "eventos": "bd9d6696341c8ce6e890c4f041cb8f4d86412b85a50a4fd90b75e969bc34ccdc",
+    "guia": "1184b33f114c6a650f3427e9de6fbad9d380e40b484a5dc4c536b3d437c998dd",
+    "portada": "b5d338c9007c3fc7f3a0a0cabc124370ed53e6810ff8f0fa3db8248c1b97514e",
 }
 
 
 def test_parquet_hashes_are_stable() -> None:
     assert {j: sha(SYNTHETIC / f"{j}.parquet") for j in PARQUET_SHA256} == PARQUET_SHA256
+
+
+def test_node_cap_matches_each_config() -> None:
+    for spec in all_specs():
+        config = load_config(ROOT / "configs" / f"{spec.name}.json").config
+        assert spec.node_cap == config.nodes.top_n_by_users, spec.name
+
+
+def test_planted_page_outside_the_cap_fails() -> None:
+    from dataclasses import replace
+
+    spec = next(s for s in all_specs() if s.name == "articulos")
+    assert spec.drift is not None
+    # "Artículo 40" es el menos popular: con un link débil queda fuera del tope de 30 nodos.
+    bad = replace(spec, drift=replace(spec.drift, dst="Artículo 40", weight=1))
+    with pytest.raises(ValueError, match="Artículo 40"):
+        generate_journey(bad, SynthOptions())
+
+
+def test_missing_day_loses_its_visits(explored_days: dict[str, pl.DataFrame]) -> None:
+    for name, daily in explored_days.items():
+        anomalous = set(daily.filter(pl.col("is_anomalous"))["date"].to_list())
+        assert date(2026, 5, 12) in set(daily.filter(pl.col("is_missing"))["date"].to_list())
+        assert date(2026, 5, 13) not in anomalous, name  # antes las visitas del día faltante se corrían a este día
+        # guia: el 2026-07-17 tiene sesiones algo más largas (hits z 3.89, sesiones z 1.99). Es azar del generador, no
+        # un efecto: queda a la vista (ver el PR de JA-16a).
+        extra = {date(2026, 7, 17)} if name == "guia" else set()
+        assert anomalous == {date(2026, 6, 17), *extra}, name
+
+
+@pytest.fixture(scope="module")
+def explored_days() -> dict[str, pl.DataFrame]:
+    from ja.builder import build, resolve_now
+    from ja.explore import run_explore
+
+    out: dict[str, pl.DataFrame] = {}
+    for name in JOURNEYS:
+        journey = load_config(ROOT / "configs" / f"{name}.json", [{"run": {"now": "2026-07-31"}}])
+        out[name] = run_explore(build(journey, resolve_now(journey.config.run.now)), journey).eda_daily
+    return out

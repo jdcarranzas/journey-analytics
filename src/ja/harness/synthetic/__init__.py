@@ -21,7 +21,9 @@ from ja.harness.synthetic.specs import JourneySpec, all_specs
 from ja.harness.synthetic.truth import planted_effects
 from ja.stats import rng_for
 
-GENERATOR_VERSION = 2  # 2: quality.same_second_same_state_rows observable (JA-11, D4); parquet iguales
+# 2: quality.same_second_same_state_rows observable (JA-11, D4); parquet iguales.
+# 3: el día faltante descarta sus visitas; deriva de articulos dentro del tope; páginas plantadas validadas (JA-16a).
+GENERATOR_VERSION = 3
 DEFAULT_SEED = 20261210
 DEFAULT_BASE_DATE = date(2026, 3, 1)
 DEFAULT_DAYS = 153  # 2026-03-01 … 2026-07-31
@@ -87,6 +89,21 @@ def _observable_ties(rows: Rows, clean_rows: int) -> int:
     return ties
 
 
+def check_planted_pages(spec: JourneySpec, sessions: list[Session]) -> None:
+    """Falla si una página plantada quedaría fuera del tope de nodos (ranking por usuarios, como el Builder)."""
+    if spec.node_cap is None:
+        return
+    users: dict[str, set[int]] = {}
+    for s in sessions:
+        for page in s.steps:
+            users.setdefault(page, set()).add(s.user)
+    ranked = sorted(users, key=lambda p: (-len(users[p]), p))
+    rank = {p: i + 1 for i, p in enumerate(ranked)}
+    outside = [p for p in spec.planted_pages() if rank.get(p, len(ranked) + 1) > spec.node_cap]
+    if outside:
+        raise ValueError(f"{spec.name}: páginas plantadas fuera del tope de {spec.node_cap} nodos: {outside}")
+
+
 def _frame(rows: Rows, order: list[int]) -> pl.DataFrame:
     data = {c: [rows.data[c][i] for i in order] for c in COLUMNS}
     return pl.DataFrame(data, schema=SCHEMA)
@@ -101,6 +118,7 @@ def generate_journey(spec: JourneySpec, opts: SynthOptions) -> tuple[pl.DataFram
     cal = Calendar(opts.base_date, opts.n_days, MISSING_DAY, SPIKE_DAY)
     scaled = replace(spec, n_users=max(50, round(spec.n_users * opts.scale)))
     sessions = simulate_journey(scaled, sampler, cal)
+    check_planted_pages(scaled, sessions)
     rows = sessions_to_rows(sessions, sampler, cal)
     clean_rows = len(rows)
     quality = plant_quality_problems(rows, sessions, scaled, rng)
