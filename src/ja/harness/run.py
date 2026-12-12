@@ -32,6 +32,7 @@ DETAIL_TABLES = (
     "friction_pairs",
     "loops",
     "session_friction",
+    "engagement_by_position",
     "engagement_depth",
     "segment_coverage",
 )

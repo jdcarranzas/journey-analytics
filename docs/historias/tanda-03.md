@@ -183,15 +183,15 @@ loops que apuntan a problemas de acceso.
 **para** no confundir "está al principio" con "hace que la gente se vaya".
 
 **Criterios de aceptación**
-- [ ] `engagement_by_position` con las columnas de spec 04 §4, posiciones 1…`max_position`; `low_confidence` si la celda
+- [x] `engagement_by_position` con las columnas de spec 04 §4, posiciones 1…`max_position`; `low_confidence` si la celda
       tiene menos de `min_position_visits` visitas.
-- [ ] `engagement_index` = Σ continuaciones observadas ÷ Σ esperadas, con intervalo de Poisson exacto
+- [x] `engagement_index` = Σ continuaciones observadas ÷ Σ esperadas, con intervalo de Poisson exacto
       (`ja.stats.poisson_ci`, test a mano) y `engagement_reading` = `above` / `below` / `typical`, en `step_metrics`.
-- [ ] `avg_remaining_steps` observado. `expected_remaining_steps` (Markov) queda para la tanda 04.
-- [ ] Test: una página que siempre continúa en una posición con base baja sale `above`; la estandarización indirecta
+- [x] `avg_remaining_steps` observado. `expected_remaining_steps` (Markov) queda para la tanda 04.
+- [x] Test: una página que siempre continúa en una posición con base baja sale `above`; la estandarización indirecta
       reproduce a mano un caso de 2 páginas × 2 posiciones.
 
-- [ ] Etiqueta corta **Below expected** = `engagement_reading = below` (D1).
+- [x] Etiqueta corta **Below expected** = `engagement_reading = below` (D1).
 
 **Spec:** 04 §4. **Depende de:** JA-21.
 
