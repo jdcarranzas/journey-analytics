@@ -25,6 +25,7 @@ CORE_TABLES = (
     "step_metrics",
     "funnel_summary",
     "events_scored",
+    "session_scores",
 )
 DETAIL_TABLES = (
     "events",

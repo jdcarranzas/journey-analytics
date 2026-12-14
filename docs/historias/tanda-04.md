@@ -149,15 +149,15 @@ intención, el riesgo de salida o el de fricción.
 **Como** analista, **quiero** un resumen por sesión, **para** separar sesiones de alta intención que no llegaron.
 
 **Criterios de aceptación**
-- [ ] `session_scores` (detalle, una fila por sesión de la ventana) con las columnas de spec 04 §9:
+- [x] `session_scores` (detalle, una fila por sesión de la ventana) con las columnas de spec 04 §9:
   - `n_steps`, `distinct_pages`, `achieved`, `max_intent_pre_goal`, `high_intent_session`;
   - `max_intent_discovery` y `max_intent_pre_funnel`, cada una con su página;
   - `avg_drop_off_risk_pre_goal`, `arrivals`, `session_friction_score`, `arrivals_pre_goal`, `max_engagement_score`.
-- [ ] Reusa `session_friction` (JA-21) por la llave `user_id, session_id`: no recalcula llegadas ni fricción (test de
+- [x] Reusa `session_friction` (JA-21) por la llave `user_id, session_id`: no recalcula llegadas ni fricción (test de
       igualdad).
-- [ ] "Pre-meta", "descubrimiento" y "antes del embudo" se definen en la spec en este PR, con los mismos cortes que
+- [x] "Pre-meta", "descubrimiento" y "antes del embudo" se definen en la spec en este PR, con los mismos cortes que
       `session_friction` (pasos antes de la meta) y `before_funnel` (pasos antes de la primera entrada al embudo).
-- [ ] Test a mano: una sesión que llega y otra que no.
+- [x] Test a mano: una sesión que llega y otra que no.
 
 **Spec:** 04 §9. **Depende de:** JA-29.
 
