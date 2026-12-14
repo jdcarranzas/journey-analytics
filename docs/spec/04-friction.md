@@ -332,5 +332,22 @@ Precisiones de implementación de `events_scored` (JA-29, `ja.friction.scores`):
 
 AUC del score para separar sesiones que llegan a la meta, **fuera de muestra**: el modelo se ajusta con sesiones anteriores a un
 corte (`cutoff`) y se evalúa en las posteriores. AUC exacto desde conteos (Mann-Whitney con rango promedio para empates).
-Columnas: `scope, model (page | path), train_sessions, test_sessions, cutoff, auc_in_sample, auc_out_of_sample`.
+Columnas: `scope, model (page | path), train_sessions, test_sessions, cutoff, auc_in_sample, auc_out_of_sample, note`.
 (decidido: últimos 20 % de días de la ventana).
+
+Precisiones de implementación (JA-31, `ja.friction.validation`):
+
+- **`cutoff`** = inicio del último 20 % de días de la ventana, hacia arriba (90 días → 18). Todo lo que usa el score (los dos
+  Markov) se ajusta **solo** con las sesiones que empiezan antes; las columnas "dentro de muestra" evalúan esas mismas sesiones.
+- **`scope` (D2 de la tanda 04):** un score por sesión, siempre con pasos anteriores a la meta.
+
+  | `scope` | Score de la sesión |
+  |---|---|
+  | `first_step` | El del primer paso |
+  | `pre_funnel` (**principal**) | El máximo antes del primer paso estructural |
+  | `pre_goal` (referencia) | El máximo antes de la meta; incluye los pasos del embudo, que casi la garantizan |
+
+- `train_sessions` / `test_sessions` cuentan las sesiones con score en ese `scope`: una que entra por el formulario no tiene
+  pasos antes del embudo y no entra en `pre_funnel`.
+- `note` dice cuál es el principal y advierte sobre `pre_goal`. Un AUC es nulo si en ese lado nadie llega a la meta o llegan
+  todos. La tabla no se escribe sin meta primaria o si no hay sesiones antes del corte.

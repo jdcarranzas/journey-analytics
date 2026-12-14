@@ -26,6 +26,7 @@ CORE_TABLES = (
     "funnel_summary",
     "events_scored",
     "session_scores",
+    "intent_validation",
 )
 DETAIL_TABLES = (
     "events",
