@@ -21,8 +21,8 @@ Reglas que valen para toda la tanda (las de la tanda 03 siguen):
   sigue `ALL IDENTICAL`.
 - **Floats:** los que salen de álgebra lineal (numpy), `log`, `exp` o scipy se redondean a 10 decimales antes de
   guardar. La validación de la cadena compara **antes** de redondear.
-- **Determinismo:** las comunidades de la red con semilla fija (`rng_for(seed, "friction.network")`) y desempate por
-  nombre de página (spec 08 §5).
+- **Determinismo:** las comunidades de la red con un algoritmo sin azar (D5) y numeradas por nombre de página
+  (spec 08 §5).
 - **Redacción:** un score alto "va de la mano con" llegar a la meta; nunca "hace que llegue".
 - **Fuera de alcance:** el historial con merge por sesión de `events_scored` / `session_scores` (spec 07 §2, va con la
   tanda de salidas) y las páginas resumidas (tanda 06).
@@ -92,12 +92,12 @@ Detalle desde el buscador" de "llegó a Detalle desde el comparador".
 estructura del sitio más allá de los pares sueltos.
 
 **Criterios de aceptación**
-- [ ] Grafo dirigido, ponderado por transiciones, solo con aristas de ≥ `min_edge_transitions` (desde `edges`).
-- [ ] En `step_metrics`: `pagerank`, `betweenness`, `in_strength`, `out_strength`, `in_degree`, `out_degree` y
+- [x] Grafo dirigido, ponderado por transiciones, solo con aristas de ≥ `min_edge_transitions` (desde `edges`).
+- [x] En `step_metrics`: `pagerank`, `betweenness`, `in_strength`, `out_strength`, `in_degree`, `out_degree` y
       `community` (networkx; algoritmo y etiquetado según D5: `greedy_modularity_communities`).
-- [ ] Pares recíprocos (A → B y B → A sobre el umbral), en la forma de D6 (`is_reciprocal` en `edges`).
-- [ ] Determinismo: dos corridas dan las mismas comunidades, también si cambia el orden de las filas de `edges` (test).
-- [ ] Test a mano: un grafo de 4 nodos con PageRank y betweenness calculados aparte.
+- [x] Pares recíprocos (A → B y B → A sobre el umbral), en la forma de D6 (`is_reciprocal` en `edges`).
+- [x] Determinismo: dos corridas dan las mismas comunidades, también si cambia el orden de las filas de `edges` (test).
+- [x] Test a mano: un grafo de 4 nodos con PageRank y betweenness calculados aparte.
 
 **Spec:** 04 §8, 08 §5, 09 N01. **Depende de:** JA-26.
 
