@@ -30,6 +30,7 @@ DETAIL_TABLES = (
     "eda_findings",
     "eda_summary",
     "edges",
+    "link_gaps",
     "friction_pairs",
     "loops",
     "session_friction",

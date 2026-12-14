@@ -108,6 +108,9 @@ class ThresholdsConfig(_Strict):
     min_segment_sessions: int = 1000
     min_bootstrap_sessions: int = 5000
     bootstrap_reps: int = 200
+    link_min_lift: float = 2.0
+    link_missing_max_share: float = 0.10
+    link_linked_min_share: float = 0.30
 
 
 class EngagementConfig(_Strict):
