@@ -78,8 +78,8 @@ def _adjusted(spec: JourneySpec, page: str, drift_on: bool, frustrated: bool, lo
     if drift_on and spec.drift is not None and page == spec.drift.src:
         weights[spec.drift.dst] = weights.get(spec.drift.dst, 0.0) + spec.drift.weight
     funnel_factor = 1.0
-    if frustrated:
-        weights[EXIT] = weights.get(EXIT, 0.0) * 3
+    if frustrated and spec.friction is not None:
+        weights[EXIT] = weights.get(EXIT, 0.0) * spec.friction.exit_factor
         funnel_factor *= 0.3
     if low and spec.worse is not None:
         funnel_factor *= spec.worse.funnel_factor

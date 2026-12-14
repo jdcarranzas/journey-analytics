@@ -14,12 +14,13 @@ EXIT = "·exit"
 class BounceEffect:
     """Página con ida y vuelta inflada: al llegar desde otra página, vuelve al origen con `p_back`.
 
-    Si `costly`, quien vuelve queda "frustrado": más salida y menos embudo el resto de la sesión.
+    Si `costly`, quien vuelve queda "frustrado": más salida (`exit_factor`) y menos embudo el resto de la sesión.
     """
 
     page: str
     p_back: float
     costly: bool
+    exit_factor: float = 3.0
 
 
 @dataclass(frozen=True)
@@ -139,7 +140,7 @@ def _eventos() -> JourneySpec:
 def _portada() -> JourneySpec:
     content: dict[str, float] = {
         "Noticias": 18, "Ofertas": 22, "Agenda": 10, "Buscador": 10, "Ayuda": 5, "Perfil": 5,
-        "Comparador": 8, "Galería": 8, "Novedades": 4, EXIT: 22,
+        "Comparador": 14, "Galería": 8, "Novedades": 4, EXIT: 22,
     }
     transitions: dict[str, dict[str, float]] = {
         "Búsqueda interna": {"Portada": 90, EXIT: 10},
@@ -154,7 +155,7 @@ def _portada() -> JourneySpec:
         "Ayuda": {"Contacto": 25, "Portada": 15, EXIT: 40},
         "Contacto": {EXIT: 1},
         "Perfil": {"Portada": 30, EXIT: 40},
-        "Comparador": {"Detalle de oferta": 25, "Noticias": 10, EXIT: 30},
+        "Comparador": {"Detalle de oferta": 10, "Noticias": 25, EXIT: 30},
         "Galería": {"Noticias": 25, "Agenda": 10, EXIT: 30},
         "Novedades": {"Noticias": 20, "Portada": 15, EXIT: 35},
     }
@@ -167,7 +168,9 @@ def _portada() -> JourneySpec:
         p_pre_start=0.3,
         p_skip_start=0.08,
         start_page="Portada",
-        friction=BounceEffect("Comparador", p_back=0.45, costly=True),
+        # Sesiones cortas: con el factor 3 de los demás, el costo (−0.37 pasos) no llegaba al mínimo de 0.5. Además,
+        # más llegadas a Comparador (IC más angosto) y avanzar lleva sobre todo a Noticias, que sigue (JA-24a).
+        friction=BounceEffect("Comparador", p_back=0.45, costly=True, exit_factor=12.0),
         explore=BounceEffect("Galería", p_back=0.45, costly=False),
         drift=DriftEffect("Noticias", "Perfil", weight=40, week_offset=120),
         worse=WorseRoute(("Portada", "Ofertas"), return_factor=0.3),

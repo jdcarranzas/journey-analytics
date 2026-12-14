@@ -35,13 +35,15 @@ que el motor los recupera:
 - un día con pico de tráfico y un día sin datos;
 - una ruta muy transitada y poco eficiente (debe ser `worse`).
 
-Reglas del generador (v3, JA-16a):
+Reglas del generador (v3, JA-16a; v4, JA-24a):
 
 - Un efecto plantado tiene que poder verse con la config del journey: toda página de la que depende queda dentro del
   tope de nodos (el generador falla si no).
 - La deriva es un link **nuevo** (el origen no enlazaba al destino) que mueve ~30 % de las salidas del origen esa semana.
 - El día faltante es pérdida de datos: sus visitas se descartan. Un efecto que nadie plantó (como el rebote del día
   siguiente) es un error del generador.
+- El costo plantado supera con margen el mínimo de la lectura (04 §3.2). El v4 lo corrige en `portada`: el IC 95 %
+  completo de `friction_cost_steps` queda bajo −0.5.
 
 Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que está ahí.
 

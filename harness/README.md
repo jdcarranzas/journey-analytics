@@ -27,6 +27,8 @@ uv run ja synth --seed 7 --base-date 2025-01-06 --out out/synth   # otra semilla
 - **Páginas plantadas dentro del tope** (generador v3): `JourneySpec.node_cap` = `nodes.top_n_by_users` de la config (un
   test los compara). El generador ordena las páginas por usuarios, como el tope del Builder, y falla si una página de la
   que depende un efecto quedaría en `other_label`.
+- **Costo detectable en portada** (generador v4): tras volver desde Comparador, la sesión sale 12× más (3× en los otros
+  journeys, que tienen sesiones más largas); Comparador recibe más llegadas y su avance va sobre todo a Noticias.
 
 ## Correr y comparar
 
@@ -101,9 +103,9 @@ Estados:
 
 Código de salida 1 solo si algo sale `missed`.
 
-Resultado actual: **79/80** recuperados y **1 `weak`**. La página con costo de portada (Comparador) sale
-`friction_small`, con −0.37 pasos (IC −0.62 a −0.13) contra un mínimo de 0.5. Está pendiente de la revisión de la tanda 03
-(PR de JA-20). Hasta el generador v3, la deriva de `articulos` salía `masked`.
+Resultado actual: **80/80** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
+(−0.37 pasos contra un mínimo de 0.5); el v4 (JA-24a) planta un costo claro: −0.86 pasos, IC −1.07 a −0.66. Antes del
+generador v3, la deriva de `articulos` salía `masked`.
 
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
