@@ -120,12 +120,12 @@ def test_page_names_are_generic() -> None:
 
 
 # Hash de los parquet commiteados: si un cambio del generador los altera, este test lo hace explícito (y el PR debe
-# explicarlo). Generador v3 (JA-16a): día faltante sin visitas corridas y deriva de articulos dentro del tope.
+# explicarlo). Generador v4 (JA-24a): solo cambia portada, con un costo de volver que supera el mínimo de 0.5 pasos.
 PARQUET_SHA256 = {
     "articulos": "466fa815b5d73b726616ac5a80bb6e9171d2e71b330e5bb74d4c2f052e7644c0",
     "eventos": "bd9d6696341c8ce6e890c4f041cb8f4d86412b85a50a4fd90b75e969bc34ccdc",
     "guia": "1184b33f114c6a650f3427e9de6fbad9d380e40b484a5dc4c536b3d437c998dd",
-    "portada": "b5d338c9007c3fc7f3a0a0cabc124370ed53e6810ff8f0fa3db8248c1b97514e",
+    "portada": "25844c6da9f78a752924cc462b39758d7e4a8a9c0379f110d4366be38ebb8671",
 }
 
 

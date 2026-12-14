@@ -98,7 +98,9 @@ def test_planted_friction_reading(runs: dict[str, Run], name: str) -> None:
     steps = runs[name].friction.step_metrics.filter(pl.col("segment") == ALL)
     reading = dict(steps.select("state", "friction_reading").rows())
     assert reading[spec.explore.page] == "navigation"
-    # portada: el costo plantado es significativo pero chico (−0.37 pasos, IC −0.62 a −0.13 < 0.5): ver PR de JA-20
-    assert reading[spec.friction.page] == ("friction_small" if name == "portada" else "friction")
+    assert reading[spec.friction.page] == "friction"
+    if name == "portada":  # JA-24a: el costo supera con margen el mínimo de 0.5 pasos
+        cost = steps.filter(pl.col("state") == spec.friction.page)["friction_cost_steps_ci_high"].item()
+        assert cost < -0.5
     if runs[name].journey.config.primary_goal() is None:
         assert steps["friction_cost_pts"].is_null().all() and steps["goal_rate_content"].is_null().all()

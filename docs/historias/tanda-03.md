@@ -38,9 +38,10 @@ plantó, **para** que el harness mida al motor y no los errores del generador.
       y falla si no.
 - [x] El día faltante es **pérdida de datos**: las visitas de ese día se descartan, no se corren al día siguiente.
 - [x] `ja verify truth` en `articulos`: 18/18 `recovered`, 0 `masked`.
-- [ ] `eda_daily`: en los 4 journeys, el único día inusual es el pico plantado (2026-06-17); el 2026-05-13 ya no sale inusual.
+- [x] `eda_daily`: en los 4 journeys, el único día inusual es el pico plantado (2026-06-17); el 2026-05-13 ya no sale inusual.
       **El 2026-05-13 ya no sale en ninguno; en 3 journeys el único inusual es el pico.** `guia` tiene además el 2026-07-17
       (hits z 3.89, sesiones z 1.99): azar del generador que ya estaba antes; no se cambió la semilla (PR de JA-16a).
+      **Aceptado en la revisión de la tanda 04 (T2):** es azar real del generador y se deja a la vista.
 - [x] Sube `generator_version` en `_truth.json`; el PR regenera los parquet y el golden, y lista qué tablas cambiaron en cada
       journey y por qué.
 
@@ -145,10 +146,11 @@ idas y vueltas normales de las que no lo son.
 - [x] `friction_reading` con la tabla de spec 04 §3.2 (`friction`, `friction_small`, `navigation`, `typical`, `low`,
       `structural`, `insufficient` con `min_page_sessions`), con un test por valor.
 - [x] En journeys sin meta, solo `friction_cost_steps` (las columnas de meta quedan nulas).
-- [ ] **Verdad plantada, en los 4 journeys:** la página con costo sale `friction` y la página sin costo sale `navigation`.
+- [x] **Verdad plantada, en los 4 journeys:** la página con costo sale `friction` y la página sin costo sale `navigation`.
       **Se cumple en 3 de 4:** las 4 sin costo salen `navigation` y la con costo sale `friction` en eventos, articulos y guia.
       En portada, Comparador sale `friction_small`: costo significativo pero chico (−0.37 pasos, IC −0.62 a −0.13;
       el mínimo es 0.5). Queda para la revisión (PR de JA-20): no se tocó ni el generador ni el umbral.
+      **Resuelto en JA-24a (T1):** con el generador v4, Comparador sale `friction` en portada (−0.86 pasos, IC −1.07 a −0.66).
 
 **Spec:** 04 §3.1, §3.2. **Depende de:** JA-19.
 - [x] Etiquetas cortas (D1): **Leave on arrival** si todo el intervalo de Wilson de `exit_after_arrival_rate` está sobre

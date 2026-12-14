@@ -54,7 +54,7 @@ def _bounce(effect: BounceEffect | None, sessions: list[Session]) -> dict[str, A
     bounces = sum(s.bounces.get(effect.page, 0) for s in sessions)
     if effect.costly:
         kind, expect = "friction_with_cost", "friction_reading = friction ('Posible fricción')"
-        mechanism = "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×"
+        mechanism = f"tras volver al origen, la sesión sale {effect.exit_factor:g}× más y el embudo baja a 0.3×"
     else:
         kind, expect = "backtrack_without_cost", "friction_reading = navigation ('Explorando')"
         mechanism = "vuelve al origen sin cambiar el resto de la sesión"

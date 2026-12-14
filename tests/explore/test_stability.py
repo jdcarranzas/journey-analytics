@@ -118,7 +118,8 @@ def test_drift_destination_is_not_a_new_page(explored: dict[str, Explored], name
     dst = drift["dst"] if drift["dst"] in stability else item.journey.config.nodes.resolved_other_label()
     flags = stability[dst]["flags"].split(",")
     assert "late_start" not in flags and "early_end" not in flags
-    weekly = item.explore.eda_state_weekly
+    # Semanas completas, como la estabilidad: la primera de la ventana es parcial (un solo día).
+    weekly = item.explore.eda_state_weekly.filter(pl.col("complete_week"))
     assert weekly.filter(pl.col("state") == dst)["week"].min() == weekly["week"].min()
     card = {r["check"]: r for r in item.explore.eda_data_card.to_dicts()}
     assert card["states_appearing_late_or_ending_early"]["value"] == 0.0

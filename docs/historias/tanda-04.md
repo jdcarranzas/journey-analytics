@@ -35,13 +35,13 @@ Reglas que valen para toda la tanda (las de la tanda 03 siguen):
 plantada de Friction quede 80/80 sin tocar el motor ni sus umbrales.
 
 **Criterios de aceptación**
-- [ ] El generador sube el costo plantado de "Comparador" en `portada` para que, tras volver atrás, se pierdan claramente más
+- [x] El generador sube el costo plantado de "Comparador" en `portada` para que, tras volver atrás, se pierdan claramente más
       de 0.5 pasos (con margen: que el IC completo quede por debajo de −0.5).
-- [ ] `generator_version` = 4; cambian solo el parquet, `_truth.json` y el golden de `portada`. Los otros 3 journeys siguen
+- [x] `generator_version` = 4; cambian solo el parquet, `_truth.json` y el golden de `portada`. Los otros 3 journeys siguen
       `ALL IDENTICAL`.
-- [ ] `ja verify truth`: 80/80 `recovered`, 0 `weak`.
-- [ ] Ni el motor ni el mínimo de 0.5 pasos cambian.
-- [ ] Se marca la casilla pendiente de JA-20 en `tanda-03.md`, y la de JA-16a con la nota de T2.
+- [x] `ja verify truth`: 80/80 `recovered`, 0 `weak`.
+- [x] Ni el motor ni el mínimo de 0.5 pasos cambian.
+- [x] Se marca la casilla pendiente de JA-20 en `tanda-03.md`, y la de JA-16a con la nota de T2.
 
 **Spec:** 08 §2.1. **Depende de:** tanda 03.
 
