@@ -650,7 +650,7 @@
     },
     "edges": {
       "rows": 4757,
-      "table_hash": "a9d9ad96d3c2199d66ce55c9036cc2ae13bfcd4a7f9a2d5d9316a726d75d44be",
+      "table_hash": "dbd6052a129f41a13c451b1fc5dda6dfc5686b4bc54ce2c6d23dce6e96517927",
       "columns": [
         [
           "journey_id",
@@ -683,6 +683,10 @@
         [
           "prob",
           "Float64"
+        ],
+        [
+          "is_reciprocal",
+          "Boolean"
         ]
       ],
       "column_hashes": {
@@ -693,7 +697,8 @@
         "dst": "9017faeab81b0d8b18dcbcc7e9f6be41635d76af00cee8b1c9df48e2b0d0f504",
         "transitions": "8183213d17818ad42f46f3433ad4780d862ada36335c3002182b21dc859669f3",
         "sessions": "e6cbc084ed648bbed8d338f6d0d6f309fed988ff7755aad3a01561fd71800f8d",
-        "prob": "8c153a90ea11a462cdd2b0833814790136ce66bca318ff81e36e2dfae8dbdf78"
+        "prob": "8c153a90ea11a462cdd2b0833814790136ce66bca318ff81e36e2dfae8dbdf78",
+        "is_reciprocal": "49728c1730d7a7c13dcbbadc4a903fe5914a0b4d04904eae849958ad0c048441"
       }
     },
     "engagement_by_position": {
@@ -1534,7 +1539,7 @@
     },
     "step_metrics": {
       "rows": 416,
-      "table_hash": "5e006a0dd4b08a28b81182445c00e7d1c1dbf90e980668edd8559a3a3ee56085",
+      "table_hash": "3e6dab7427a09696e3d3fe59de7fa74e16eece002b68052dfa83d80c6597e964",
       "columns": [
         [
           "journey_id",
@@ -1773,6 +1778,34 @@
           "Float64"
         ],
         [
+          "pagerank",
+          "Float64"
+        ],
+        [
+          "betweenness",
+          "Float64"
+        ],
+        [
+          "in_strength",
+          "Int64"
+        ],
+        [
+          "out_strength",
+          "Int64"
+        ],
+        [
+          "in_degree",
+          "Int64"
+        ],
+        [
+          "out_degree",
+          "Int64"
+        ],
+        [
+          "community",
+          "Int64"
+        ],
+        [
           "friction_reading",
           "String"
         ]
@@ -1837,6 +1870,13 @@
         "p_exit": "e8bf50c709fad7f856dbdc9f2bde9570dfa5b24bcdcc09360141ab1e54ec1255",
         "expected_steps": "b5769f71faaa5769bd8f065a37e9c4e11438753159cb1ba928cf76b9add7d15d",
         "expected_remaining_steps": "3060b4b001671b0650619faa7c5fb64ba8ea236fb1ba22b3084f0f76faee174e",
+        "pagerank": "b00af9f322d8801f67bf560bf54e8f104ed63429c1146b751ff450111de4f9b0",
+        "betweenness": "e73532b3dd9e4559fcc3be0f78af36b9f87b1e326d857f461c794ebc2526730d",
+        "in_strength": "d571f4123c0843219157de5e2f5f002f0cec131e0bfdf897c99b4bc2382df3e6",
+        "out_strength": "3973f94a4f984f70e8b1f8f37a99e137dfc4519f96563815de2b1b767abf842a",
+        "in_degree": "919fe91849a31f76d9e58414e587286ad3478aa3ad546411dca259b04d94bd19",
+        "out_degree": "eb9331e50982bc58d842bccd67c77faf7070de32c102c22df358a957e98ec5c1",
+        "community": "9ce80164d1d4b5433479a265b87a1eec10862c20b877796fdf1632bffbe96671",
         "friction_reading": "510246bb3ed64f5a3a0dbef4bcfaebacb12bb0a3a22feaae3fed95df4e1d79aa"
       }
     }

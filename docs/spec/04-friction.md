@@ -238,8 +238,18 @@ Precisiones de implementación (JA-25, `ja.friction.markov`):
 ## 8. Red (`step_metrics` + detalle)
 
 Grafo dirigido ponderado por transiciones (aristas con ≥ `min_edge_transitions`): `pagerank`, `betweenness`, `in_strength`,
-`out_strength`, `in_degree`, `out_degree`, `community` (detección de comunidades con semilla fija y **desempate por nombre de
-página** para que sea determinista), pares recíprocos.
+`out_strength`, `in_degree`, `out_degree`, `community` (detección de comunidades determinista, **numeradas por nombre de
+página**), pares recíprocos.
+
+Precisiones de implementación (JA-27, `ja.friction.network`):
+
+- `pagerank` va ponderado por transiciones (amortiguación 0.85). `betweenness` es normalizada y cuenta saltos, sin peso.
+  `in_strength` / `out_strength` suman transiciones e `in_degree` / `out_degree` cuentan páginas, solo con las aristas
+  del grafo.
+- **`community`:** `greedy_modularity_communities` (D5 de la tanda 04), ponderada y sin azar. Se numeran desde 1 por su
+  página de menor nombre: el número no significa nada más que "mismo grupo".
+- Una página sin aristas sobre el umbral queda con las columnas de red nulas.
+- **Pares recíprocos:** `is_reciprocal` en `edges` (D6): A → B y B → A tienen las dos al menos `min_edge_transitions`.
 
 **Huecos de enlace** (`link_gaps`): pares de páginas que se visitan en la misma sesión pero rara vez una justo después de la otra:
 `a, b, sessions_a, sessions_b, sessions_both, co_visit_lift (P(ambas) / P(a)·P(b)), sessions_direct, direct_share, detour_sessions,

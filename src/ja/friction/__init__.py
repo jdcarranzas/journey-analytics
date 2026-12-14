@@ -34,6 +34,7 @@ from ja.friction.markov import (
     page_absorption,
 )
 from ja.friction.markov_path import PathModel, fit_path_model
+from ja.friction.network import network, with_reciprocal
 
 __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
@@ -79,9 +80,9 @@ class Context:
         return self.runs.join(group.keys, on=SESSION_KEY, how="semi")
 
     def page_steps(self, group: Group) -> pl.DataFrame:
-        """`step_metrics` de un grupo: actividad, fricción, costo y lectura, engagement, paso siguiente y absorción."""
+        """`step_metrics` de un grupo: todas sus columnas, una por análisis."""
         runs = self.group_runs(group)
-        arr = arrivals(runs)
+        arr, moves = arrivals(runs), edges(runs)
         activity = step_activity(runs, group.sessions.height, self.structural, self.other_terminals)
         friction = page_friction(arr, self.structural)
         goal = self.primary_goal
@@ -91,8 +92,9 @@ class Context:
             activity.join(friction, on="state", how="left")
             .join(cost, on="state", how="left")
             .join(engagement, on="state", how="left")
-            .join(next_steps(edges(runs)), on="state", how="left")
+            .join(next_steps(moves), on="state", how="left")
             .join(page_absorption(self.chain(group)), on="state", how="left")
+            .join(network(moves, self.min_transitions), on="state", how="left")
             .sort("state")
         )
         min_sessions = self.journey.config.thresholds.min_page_sessions
@@ -129,6 +131,10 @@ class Context:
         goal = self.journey.config.primary_goal()
         by_node = {n: label for label, nodes in self.journey.derived.terminals.items() for n in nodes}
         return Terminals(by_node, goal.label if goal is not None else None)
+
+    @property
+    def min_transitions(self) -> int:
+        return self.journey.config.thresholds.min_edge_transitions
 
     @property
     def skip_in_index(self) -> list[str]:
@@ -171,7 +177,7 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         "friction_pairs": lambda g: friction_pairs(arrivals(ctx.group_runs(g))),
         "loops": lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural),
         "engagement_by_position": ctx.positions,
-        "edges": lambda g: edges(ctx.group_runs(g)),
+        "edges": lambda g: with_reciprocal(edges(ctx.group_runs(g)), ctx.min_transitions),
         "markov_absorption": lambda g: markov_absorption(ctx.chain(g)),
         "markov_path_states": lambda g: ctx.path_model(g).pairs,
     }

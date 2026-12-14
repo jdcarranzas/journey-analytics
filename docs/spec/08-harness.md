@@ -93,7 +93,7 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 - Todo `sort` tiene desempate explícito hasta una llave única.
 - Todo azar usa un generador derivado de `run.seed` y el nombre del análisis; nunca el global.
 - Ningún resultado depende del reloj: `run.now` y `run_ts` se inyectan en las corridas del harness.
-- Las comunidades de la red se desempatan por nombre de página.
+- Las comunidades de la red usan un algoritmo sin azar y se numeran por nombre de página.
 - Dos corridas seguidas del mismo commit dan `ALL IDENTICAL` (test en CI).
 
 ## 6. En CI
