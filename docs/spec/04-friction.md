@@ -172,7 +172,9 @@ Precisiones de implementación (JA-22):
   `engagement_ci_high`, `engagement_reading`, `below_expected` (etiqueta corta **Below expected**, D1) y
   `avg_remaining_steps` (promedio ponderado por visitas de las celdas). Sin `include_start_nodes`, los nodos de
   `sessions.start_at` quedan con estas columnas nulas.
-- `expected_remaining_steps` (Markov) entra en la tanda 04.
+- `expected_remaining_steps` (JA-25) = `expected_steps − 1` de la página (§7), en `step_metrics` y repetido en cada posición
+  de `engagement_by_position`. No depende de la posición. No cuenta la visita al terminal ni lo que pasa después, así que
+  en journeys con meta puede ser menor que `avg_remaining_steps`, que cuenta todos los pasos de la sesión.
 
 ## 5. ¿A dónde va la gente después? (`edges`)
 
@@ -211,6 +213,21 @@ sin haber pasado antes por `entry`.
   (*, página) (**backoff**). Tabla `markov_path_states`: `prev_state, state, level (pair | backoff), pair_visits, p_goal,
   expected_steps`.
 - Se omite en grupos con menos de `min_segment_sessions` (registrado en `segment_coverage`).
+
+Precisiones de implementación (JA-25, `ja.friction.markov`):
+
+- **Corte (D1 de la tanda 04):** cada sesión se corta en su **primer** estado absorbente; lo que sigue no entra en la cadena.
+  La "tasa observada de meta" de la validación es el % de sesiones cuyo primer terminal es la meta. Puede ser menor que
+  `achieved_primary_goal`, que también cuenta a quien pasa por otro terminal y después llega.
+- **`expected_steps`** = suma de la fila de la matriz fundamental: visitas a páginas transitorias hasta terminar, incluida la
+  actual. La visita al terminal no cuenta y `Start` tampoco, así que desde `Start` es el promedio de pasos antes del
+  absorbente.
+- **`markov_absorption`:** una fila por estado transitorio × terminal, por grupo. `terminal` es la etiqueta de la config (la
+  de la meta, la de `other_terminals` o `Exit site`).
+- **En `step_metrics`:** las páginas absorbentes tienen probabilidad 1 en su terminal y `expected_steps` nulo (ahí termina la
+  cadena). Una página que solo aparece después del corte queda con las columnas nulas.
+- Si la validación falla, la corrida falla con el grupo y los dos valores (`ja run` sale con código 3).
+- La eliminación es elemento a elemento (`ja.stats.absorption`), sin BLAS, para dar lo mismo en Windows y Linux.
 
 ## 8. Red (`step_metrics` + detalle)
 

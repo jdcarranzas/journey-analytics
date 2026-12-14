@@ -104,6 +104,7 @@ def run(
 ) -> None:
     """Corre el pipeline completo y guarda tablas, run.json y tiempos por etapa."""
     from ja.builder import BuilderCheckError
+    from ja.friction import MarkovCheckError
     from ja.harness.run import run_pipeline
 
     overrides = parse_overrides(set_)
@@ -114,7 +115,7 @@ def run(
     load_or_exit(config, overrides)
     try:
         info = run_pipeline(config, out, overrides, datetime.fromisoformat(run_ts) if run_ts else None)
-    except BuilderCheckError as exc:
+    except (BuilderCheckError, MarkovCheckError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=3) from exc
     tables = ", ".join(f"{name}={rows}" for name, rows in info["tables"].items())

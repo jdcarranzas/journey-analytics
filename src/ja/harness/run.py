@@ -35,6 +35,7 @@ DETAIL_TABLES = (
     "session_friction",
     "engagement_by_position",
     "engagement_depth",
+    "markov_absorption",
     "segment_coverage",
 )
 RUN_SCHEMA = "ja-run/1"
