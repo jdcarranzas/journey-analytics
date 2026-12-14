@@ -1,4 +1,4 @@
-"""Grupos de Friction (`ALL` + un grupo por valor de cada segmento) y `segment_coverage` (spec 04, 07 §1.1, 01 §5.6).
+"""Grupos (`ALL` + un grupo por valor de cada segmento) y `segment_coverage` (spec 04, 05, 07 §1.1, 01 §5.6).
 
 Todas las tablas agregadas de Friction se calculan por grupo y llevan `segment`, `segment_value` (`ALL`/`ALL` o el
 segmento y su valor). Los segmentos son `segments_all` (los de la config + `visit_type`), con el valor de la sesión
@@ -20,7 +20,6 @@ from ja.config import Journey
 ALL = "ALL"
 SESSION_KEY = ["user_id", "session_id"]
 COVERAGE_COLUMNS = ["journey_id", "stage", "analysis", "segment", "segment_value", "sessions", "status", "reason"]
-STAGE = "friction"
 
 
 @dataclass(frozen=True)
@@ -48,8 +47,9 @@ def session_groups(sessions: pl.DataFrame, segments: tuple[str, ...]) -> list[Gr
     """`ALL` y luego, por segmento (en el orden de la config) y valor (alfabético), sus sesiones."""
     groups = [Group(ALL, ALL, sessions)]
     for segment in segments:
-        for value in sorted(sessions[segment].unique().drop_nulls().to_list()):
-            groups.append(Group(segment, value, sessions.filter(pl.col(segment) == value)))
+        label = pl.col(segment).cast(pl.String)  # los flags y `achieved_primary_goal` son 0/1
+        for value in sorted(sessions.select(label).to_series().unique().drop_nulls().to_list()):
+            groups.append(Group(segment, value, sessions.filter(label == value)))
     return groups
 
 
@@ -59,6 +59,7 @@ class Coverage:
 
     journey_id: str
     min_sessions: int
+    stage: str = "friction"
     rows: list[dict[str, object]] = field(default_factory=list[dict[str, object]])
 
     def included(self, analysis: str, groups: list[Group]) -> Iterator[Group]:
@@ -68,7 +69,7 @@ class Coverage:
             ok = g.segment == ALL or n >= self.min_sessions
             reason = "" if ok else f"{n} sessions < min_segment_sessions {self.min_sessions}"
             self.rows.append(
-                {"journey_id": self.journey_id, "stage": STAGE, "analysis": analysis, "segment": g.segment,
+                {"journey_id": self.journey_id, "stage": self.stage, "analysis": analysis, "segment": g.segment,
                  "segment_value": g.value, "sessions": n, "status": "included" if ok else "skipped", "reason": reason}
             )  # fmt: skip
             if ok:

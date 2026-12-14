@@ -5,11 +5,13 @@ Cada análisis se repite **por meta** (la primaria y cada meta `return`) y por g
 ## 1. Rutas
 
 - **Ruta** = el camino de la sesión con los nodos agrupados por `path_grouping.map` (solo aquí; el resto del motor usa los nodos
-  originales), colapsando repeticiones consecutivas que la agrupación genere, y cortado a `max_steps` pasos. Si era más largo, la
+  originales), colapsando las repeticiones seguidas que generen la agrupación o la exclusión de pasos, y cortado a `max_steps` pasos. Si era más largo, la
   clave termina en "…" y `route_steps` = `max_steps + 1`.
 - **Journeys con meta:** la ruta es la **parte de descubrimiento**: se corta justo antes de la meta y excluye `key_exclude`
   (pasos del embudo, intento, terminales, Exit). Responde "de quienes descubrieron por aquí, ¿cuántos llegaron?". Sin esto el
-  ranking es circular: toda ruta que no convierte termina donde la persona se fue.
+  ranking es circular: toda ruta que no convierte termina donde la persona se fue. En una meta `return` la ruta es la sesión completa.
+- **Grupos de una meta:** `ALL`, los segmentos de la config, `visit_type` y los `extra_segments` de esa meta, sobre las sesiones
+  que cuentan para ella (en `return`, sin las censuradas). En `segment_coverage`, `analysis` = `<tabla>/<meta>`.
 - Las sesiones sin ningún paso de descubrimiento (entraron directo al proceso) van a la clave
   **"(funnel only — no discovery)"**: se reportan aparte y **no** entran al ranking ni a la tasa base.
 

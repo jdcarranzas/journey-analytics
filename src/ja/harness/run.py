@@ -16,6 +16,7 @@ from ja.builder import BuildResult, build, resolve_now
 from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
 from ja.friction import FrictionResult, run_friction
+from ja.paths import PathsResult, run_paths
 
 CORE_TABLES = (
     "sessions",
@@ -58,13 +59,14 @@ def _iso(value: datetime | None) -> str | None:
 
 
 def collect_tables(
-    result: BuildResult, explore: ExploreResult, friction: FrictionResult, journey: Journey
+    result: BuildResult, explore: ExploreResult, friction: FrictionResult, paths: PathsResult, journey: Journey
 ) -> dict[str, pl.DataFrame]:
     """Tablas a guardar según `output.persist` (core = contrato; full = también detalle)."""
     names = CORE_TABLES + (DETAIL_TABLES if journey.config.output.persist == "full" else ())
     available: dict[str, pl.DataFrame | None] = {
         "sessions": result.sessions, "runs": result.runs, "node_ranking": result.node_ranking,
-        "events": result.events, **explore.tables(), **friction.tables(),
+        "events": result.events, **explore.tables(), **friction.tables(), **paths.tables(),
+        "segment_coverage": pl.concat([friction.segment_coverage, paths.segment_coverage]),
     }  # fmt: skip
     return {name: frame for name in names if (frame := available[name]) is not None}
 
@@ -95,12 +97,16 @@ def run_pipeline(
     timings["friction"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
+    paths = run_paths(result, journey)
+    timings["paths"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
     out = Path(out_dir)
     tables_dir = out / "tables"
     tables_dir.mkdir(parents=True, exist_ok=True)
     for stale in tables_dir.glob("*.parquet"):
         stale.unlink()
-    tables = collect_tables(result, explore, friction, journey)
+    tables = collect_tables(result, explore, friction, paths, journey)
     for name, frame in tables.items():
         frame.write_parquet(tables_dir / f"{name}.parquet", compression="zstd")
     timings["write"] = time.perf_counter() - t0

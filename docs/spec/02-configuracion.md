@@ -54,7 +54,7 @@ Un journey = un archivo `configs/<journey_id>.json`. La config se valida al carg
 | | `nodes`, `attempt_nodes`, `funnel_nodes` | [] | Solo `reaches_node` |
 | | `days` | 30 | Solo `return` |
 | | `to`, `via` | null | Solo `return`: retorno dirigido a nodos / por un valor de segmento (`{"segment": "channel", "value": "Organic"}`) |
-| | `extra_segments` | [] | Segmentos adicionales solo para esta meta (p. ej. `achieved_primary_goal`, un flag de nodo) |
+| | `extra_segments` | [] | Segmentos adicionales solo para esta meta (`achieved_primary_goal`, `attempted`, un flag de nodo u otro segmento declarado; otro nombre es error) |
 | `funnels[]` | `name`, `entry`, `complete`, `interrupt` | — | `interrupt` opcional |
 | `other_terminals` | `<etiqueta>: [nodos]` | {} | Terminales distintos de la meta y de Exit site |
 | `sessions` | `start_at` | [] | Nodos de inicio ([01 §5.1](01-datos-entrada.md#51-inicio-de-la-sesión-sessionsstart_at)) |

@@ -16,6 +16,7 @@ START = "Start"
 MISSING = "_MISSING"
 RESERVED_NAMES = frozenset({"state", "node", START, EXIT_SITE, "segment", "segment_value", "ALL", MISSING})
 VISIT_TYPE = "visit_type"
+SESSION_FLAGS = ("achieved_primary_goal", "attempted")  # columnas de `sessions` que sirven de segmento extra
 
 JourneyKind = Literal["goal", "framework", "engagement"]
 
@@ -126,6 +127,12 @@ def _validate_goals(config: JourneyConfig) -> list[tuple[str, str]]:
                     problems.append((f"{field}.{name}", "solo aplica a metas reaches_node"))
             if goal.via is not None and goal.via.segment not in config.segments.columns:
                 problems.append((f"{field}.via.segment", f"segmento '{goal.via.segment}' no declarado"))
+        known = {*config.segments.columns, VISIT_TYPE, *config.sessions.node_flags, *SESSION_FLAGS}
+        problems += [
+            (f"{field}.extra_segments", f"'{s}' no es un segmento, un flag de nodo ni {' / '.join(SESSION_FLAGS)}")
+            for s in goal.extra_segments
+            if s not in known
+        ]
     return problems
 
 
