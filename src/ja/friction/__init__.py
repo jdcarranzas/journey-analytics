@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import polars as pl
 
 from ja.builder import BuildResult
-from ja.config import Journey
+from ja.config import MISSING, Journey
 from ja.friction.activity import step_activity
 from ja.friction.cost import exploring_arrivals, friction_reading, page_cost
 from ja.friction.depth import engagement_depth
@@ -22,6 +22,7 @@ from ja.friction.engagement import engagement_by_position, engagement_index
 from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.funnels import funnel_summary
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
+from ja.friction.link_gaps import link_gaps
 from ja.friction.loops import loops, pingpong_share, session_friction
 from ja.friction.markov import (
     Chain,
@@ -43,6 +44,7 @@ __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 class FrictionResult:
     step_metrics: pl.DataFrame
     edges: pl.DataFrame
+    link_gaps: pl.DataFrame
     friction_pairs: pl.DataFrame
     loops: pl.DataFrame
     session_friction: pl.DataFrame
@@ -58,6 +60,7 @@ class FrictionResult:
             "step_metrics": self.step_metrics,
             "funnel_summary": self.funnel_summary,
             "edges": self.edges,
+            "link_gaps": self.link_gaps,
             "friction_pairs": self.friction_pairs,
             "loops": self.loops,
             "session_friction": self.session_friction,
@@ -133,6 +136,11 @@ class Context:
         return Terminals(by_node, goal.label if goal is not None else None)
 
     @property
+    def not_linkable(self) -> list[str]:
+        """Sin huecos de enlace: pasos obligatorios y lo que no es una página (`_MISSING`, el resto del tope)."""
+        return [*self.structural, MISSING, self.journey.config.nodes.resolved_other_label()]
+
+    @property
     def min_transitions(self) -> int:
         return self.journey.config.thresholds.min_edge_transitions
 
@@ -178,6 +186,7 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         "loops": lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural),
         "engagement_by_position": ctx.positions,
         "edges": lambda g: with_reciprocal(edges(ctx.group_runs(g)), ctx.min_transitions),
+        "link_gaps": lambda g: link_gaps(ctx.group_runs(g), g.sessions.height, ctx.not_linkable, config.thresholds),
         "markov_absorption": lambda g: markov_absorption(ctx.chain(g)),
         "markov_path_states": lambda g: ctx.path_model(g).pairs,
     }

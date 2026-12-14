@@ -69,6 +69,9 @@ Un journey = un archivo `configs/<journey_id>.json`. La config se valida al carg
 | | `min_segment_sessions` | 1000 | Grupos más chicos no corren análisis pesados |
 | | `min_bootstrap_sessions` | 5000 | Bootstrap solo en grupos de este tamaño o más |
 | | `bootstrap_reps` | 200 | Réplicas de bootstrap |
+| | `link_min_lift` | 2.0 | `link_gaps`: lift mínimo de "posible enlace faltante" |
+| | `link_missing_max_share` | 0.10 | `link_gaps`: "posible enlace faltante" si `direct_share` es menor que esto |
+| | `link_linked_min_share` | 0.30 | `link_gaps`: "enlazadas" si `direct_share` es al menos esto |
 | `engagement` | `max_position` | 10 | Último paso comparado en el índice de engagement |
 | | `min_position_visits` | 30 | Mínimo de visitas por (página, paso) |
 | | `include_start_nodes` | false | Incluir nodos de inicio en el índice |

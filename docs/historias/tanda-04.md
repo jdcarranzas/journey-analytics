@@ -109,12 +109,12 @@ estructura del sitio más allá de los pares sueltos.
 otra, **para** proponer links que falten.
 
 **Criterios de aceptación**
-- [ ] `link_gaps` (detalle, por grupo): `a, b, sessions_a, sessions_b, sessions_both, co_visit_lift, sessions_direct,
+- [x] `link_gaps` (detalle, por grupo): `a, b, sessions_a, sessions_b, sessions_both, co_visit_lift, sessions_direct,
       direct_share, detour_sessions, link_reading`. `co_visit_lift` = P(ambas) / (P(a)·P(b)).
-- [ ] `link_reading` = `possible_missing_link` / `linked` / `weak_association`, con los umbrales de D4 (opción de config con esos defaults).
-- [ ] Pares no ordenados (`a` < `b` por nombre), solo de páginas de contenido.
-- [ ] Test a mano: un par que siempre se visita junto con un desvío (sale `possible_missing_link`) y otro enlazado.
-- [ ] Texto del hallazgo en inglés y como asociación ("visited together, rarely one right after the other").
+- [x] `link_reading` = `possible_missing_link` / `linked` / `weak_association`, con los umbrales de D4 (opción de config con esos defaults).
+- [x] Pares no ordenados (`a` < `b` por nombre), solo de páginas de contenido.
+- [x] Test a mano: un par que siempre se visita junto con un desvío (sale `possible_missing_link`) y otro enlazado.
+- [x] Texto del hallazgo en inglés y como asociación ("visited together, rarely one right after the other").
 
 **Spec:** 04 §8. **Depende de:** JA-27.
 

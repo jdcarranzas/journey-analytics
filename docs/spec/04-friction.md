@@ -253,7 +253,23 @@ Precisiones de implementación (JA-27, `ja.friction.network`):
 
 **Huecos de enlace** (`link_gaps`): pares de páginas que se visitan en la misma sesión pero rara vez una justo después de la otra:
 `a, b, sessions_a, sessions_b, sessions_both, co_visit_lift (P(ambas) / P(a)·P(b)), sessions_direct, direct_share, detour_sessions,
-link_reading (possible_missing_link | linked | weak_association)`. Umbrales de la lectura.
+link_reading (possible_missing_link | linked | weak_association)`.
+
+| `link_reading` | Regla (umbrales de `thresholds`, D4 de la tanda 04) | Texto para el lector |
+|---|---|---|
+| `possible_missing_link` | `co_visit_lift` ≥ `link_min_lift` (2), `direct_share` < `link_missing_max_share` (0.10) y `sessions_both` ≥ `min_page_sessions` | Visited together, rarely one right after the other |
+| `linked` | `direct_share` ≥ `link_linked_min_share` (0.30) | Often visited one right after the other |
+| `weak_association` | El resto | No clear pattern |
+
+Precisiones de implementación (JA-28, `ja.friction.link_gaps`):
+
+- Una fila por par sin orden (`a` < `b`) que coincide en alguna sesión del grupo. Las probabilidades son sobre las sesiones
+  del grupo.
+- Solo páginas de contenido: sin nodos estructurales, sin `_MISSING` y sin la etiqueta del resto del tope, que no son
+  páginas que se puedan enlazar.
+- `sessions_direct` cuenta las sesiones con al menos un movimiento entre las dos, en cualquier sentido, y `detour_sessions`
+  = `sessions_both − sessions_direct`.
+- Es una asociación: dice dónde mirar, no que el enlace falte ni que agregarlo cambie algo.
 
 ## 9. Scores por paso y por sesión
 
