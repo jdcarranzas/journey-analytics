@@ -9,7 +9,7 @@ con lo aprendido y se escribe la siguiente.
 | [02](tanda-02.md) | Explore: volumen, chequeos, estabilidad, deriva, hallazgos | cerrada (PRs #15, #20–#22) |
 | [03](tanda-03.md) | Friction I: profundidad, actividad, fricción, engagement, transiciones, embudos | cerrada (PRs #24–#33) |
 | [04](tanda-04.md) | Friction II: Markov, red, scores, validación del score | cerrada (PRs #34–#43) |
-| 05 | Paths: rutas, ranking, entropía, crédito, valor de navegación | por escribir |
+| [05](tanda-05.md) | Paths: rutas, ranking, entropía, crédito, valor de navegación | por revisar |
 | 06 | Reportes: modelo JSON, páginas resumidas, reportes completos | por escribir |
 | 07 | Marco de etapas e historial semanal | por escribir |
 
