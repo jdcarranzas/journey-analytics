@@ -75,12 +75,12 @@ plantada de Friction quede 80/80 sin tocar el motor ni sus umbrales.
 Detalle desde el buscador" de "llegó a Detalle desde el comparador".
 
 **Criterios de aceptación**
-- [ ] Estado = (página previa, página). Un par con menos de `min_path_visits` visitas usa (*, página): el **backoff**.
-- [ ] `markov_path_states` (detalle, por grupo): `prev_state, state, level (pair | backoff), pair_visits, p_goal,
+- [x] Estado = (página previa, página). Un par con menos de `min_path_visits` visitas usa (*, página): el **backoff**.
+- [x] `markov_path_states` (detalle, por grupo): `prev_state, state, level (pair | backoff), pair_visits, p_goal,
       expected_steps`.
-- [ ] Validación: con todos los pares en `backoff`, el resultado es igual al de primer orden (test). Con los pares
+- [x] Validación: con todos los pares en `backoff`, el resultado es igual al de primer orden (test). Con los pares
       completos, `p_goal(Start)` = la misma tasa observada.
-- [ ] Test a mano: un par sobre el umbral y otro que cae en backoff.
+- [x] Test a mano: un par sobre el umbral y otro que cae en backoff.
 
 **Spec:** 04 §7, 09 D17. **Depende de:** JA-25.
 
