@@ -11,7 +11,7 @@
 La cadena se valida sola en cada corrida (`p_goal(Start)` = tasa observada, tolerancia 1e-9). Un verificador
 independiente recalcula la absorción por eliminación directa en un grafo chico (spec 08 §4.3).
 
-Orden obligatorio: JA-25 → JA-26 → JA-27 → JA-28 → JA-29 → JA-30 → JA-31 → JA-32.
+Orden obligatorio: JA-24a → JA-25 → JA-26 → JA-27 → JA-28 → JA-29 → JA-30 → JA-31 → JA-32.
 
 Reglas que valen para toda la tanda (las de la tanda 03 siguen):
 
@@ -29,6 +29,24 @@ Reglas que valen para toda la tanda (las de la tanda 03 siguen):
 
 ---
 
+## JA-24a · Generador v4: fricción con costo detectable en `portada` (T1)
+
+**Como** desarrollador, **quiero** que la página plantada con costo en `portada` tenga un efecto claro, **para** que la verdad
+plantada de Friction quede 80/80 sin tocar el motor ni sus umbrales.
+
+**Criterios de aceptación**
+- [ ] El generador sube el costo plantado de "Comparador" en `portada` para que, tras volver atrás, se pierdan claramente más
+      de 0.5 pasos (con margen: que el IC completo quede por debajo de −0.5).
+- [ ] `generator_version` = 4; cambian solo el parquet, `_truth.json` y el golden de `portada`. Los otros 3 journeys siguen
+      `ALL IDENTICAL`.
+- [ ] `ja verify truth`: 80/80 `recovered`, 0 `weak`.
+- [ ] Ni el motor ni el mínimo de 0.5 pasos cambian.
+- [ ] Se marca la casilla pendiente de JA-20 en `tanda-03.md`, y la de JA-16a con la nota de T2.
+
+**Spec:** 08 §2.1. **Depende de:** tanda 03.
+
+---
+
 ## JA-25 · Cadena de Markov absorbente de primer orden (`markov_absorption`)
 
 **Como** analista, **quiero** la probabilidad de terminar en cada desenlace desde cada página y los pasos esperados,
@@ -36,7 +54,7 @@ Reglas que valen para toda la tanda (las de la tanda 03 siguen):
 
 **Criterios de aceptación**
 - [ ] Estados transitorios `Start` + cada página. Absorbentes: la meta primaria (si hay), cada terminal de
-      `other_terminals` y `Exit site`. Transiciones por máxima verosimilitud desde `runs`, con la regla de corte de P1.
+      `other_terminals` y `Exit site`. Transiciones por máxima verosimilitud desde `runs`, con la regla de corte de D1.
 - [ ] En `step_metrics`: `p_goal` (nulo sin meta primaria), `p_other_terminal`, `p_exit` y `expected_steps` (incluye el
       paso actual). Las tres probabilidades suman 1 por página (test).
 - [ ] `markov_absorption` (detalle, por grupo): `state, terminal, prob, expected_steps`.
@@ -47,7 +65,7 @@ Reglas que valen para toda la tanda (las de la tanda 03 siguen):
       `expected_steps − 1` de la página.
 - [ ] Test a mano: una cadena de 3 páginas con meta y salida, resuelta con la matriz fundamental.
 
-**Spec:** 04 §7. **Depende de:** tanda 03.
+**Spec:** 04 §7. **Depende de:** JA-24a.
 
 ---
 
@@ -76,8 +94,8 @@ estructura del sitio más allá de los pares sueltos.
 **Criterios de aceptación**
 - [ ] Grafo dirigido, ponderado por transiciones, solo con aristas de ≥ `min_edge_transitions` (desde `edges`).
 - [ ] En `step_metrics`: `pagerank`, `betweenness`, `in_strength`, `out_strength`, `in_degree`, `out_degree` y
-      `community` (networkx; algoritmo y etiquetado según P5).
-- [ ] Pares recíprocos (A → B y B → A sobre el umbral), en la forma de P6.
+      `community` (networkx; algoritmo y etiquetado según D5: `greedy_modularity_communities`).
+- [ ] Pares recíprocos (A → B y B → A sobre el umbral), en la forma de D6 (`is_reciprocal` en `edges`).
 - [ ] Determinismo: dos corridas dan las mismas comunidades, también si cambia el orden de las filas de `edges` (test).
 - [ ] Test a mano: un grafo de 4 nodos con PageRank y betweenness calculados aparte.
 
@@ -93,7 +111,7 @@ otra, **para** proponer links que falten.
 **Criterios de aceptación**
 - [ ] `link_gaps` (detalle, por grupo): `a, b, sessions_a, sessions_b, sessions_both, co_visit_lift, sessions_direct,
       direct_share, detour_sessions, link_reading`. `co_visit_lift` = P(ambas) / (P(a)·P(b)).
-- [ ] `link_reading` = `possible_missing_link` / `linked` / `weak_association`, con los umbrales de P4.
+- [ ] `link_reading` = `possible_missing_link` / `linked` / `weak_association`, con los umbrales de D4 (opción de config con esos defaults).
 - [ ] Pares no ordenados (`a` < `b` por nombre), solo de páginas de contenido.
 - [ ] Test a mano: un par que siempre se visita junto con un desvío (sale `possible_missing_link`) y otro enlazado.
 - [ ] Texto del hallazgo en inglés y como asociación ("visited together, rarely one right after the other").
@@ -108,13 +126,13 @@ otra, **para** proponer links que falten.
 intención, el riesgo de salida o el de fricción.
 
 **Criterios de aceptación**
-- [ ] `events_scored` (detalle, una fila por paso de la ventana; sin grupos: los modelos son los de `ALL`, ver P7).
+- [ ] `events_scored` (detalle, una fila por paso de la ventana; sin grupos: los modelos son los de `ALL`, ver D7).
 - [ ] Scores:
   - `intent_score` (= `intent_score_path`, del Markov con memoria), `intent_score_page` (primer orden) e
     `intent_path_level` (`pair` / `backoff`);
   - `high_intent_flag` (`intent_score` ≥ 2 × la tasa base de meta);
-  - `drop_off_risk` (P8);
-  - `friction_risk` y `friction_risk_band` (P3);
+  - `drop_off_risk` (D8);
+  - `friction_risk` y `friction_risk_band` (D3);
   - `engagement_score` (pasos adicionales esperados = `expected_steps − 1`);
   - `continuation_prob` (de `engagement_by_position`, página × posición).
 - [ ] Banderas: `is_revisit, is_bounce_back, is_backtrack_next, is_goal_step, is_structural, after_goal, before_funnel,
@@ -156,7 +174,8 @@ intención, el riesgo de salida o el de fricción.
 - [ ] AUC exacto desde conteos (`ja.stats.auc_from_counts`, Mann-Whitney con rango promedio para empates), dentro y
       fuera de muestra.
 - [ ] `intent_validation` (core, solo journeys con meta primaria): `scope, model (page | path), train_sessions,
-      test_sessions, cutoff, auc_in_sample, auc_out_of_sample`, con los `scope` de P2.
+      test_sessions, cutoff, auc_in_sample, auc_out_of_sample`, con los `scope` de D2: `first_step`, `pre_funnel` (principal)
+      y `pre_goal` (de referencia, con `note` que advierte que incluye pasos del embudo).
 - [ ] Test a mano: un score perfecto da AUC 1 y uno constante da 0.5.
 - [ ] En eventos, `auc_out_of_sample` del modelo `path` ≥ el del modelo `page` o el PR explica por qué no (D17 lo
       supone; se mide, no se asume).
@@ -175,68 +194,40 @@ Markov, **para** confiar en los scores.
       `ALL` desde `runs` y calcula la absorción por **eliminación directa de estados** (sin la matriz fundamental).
       Exige 0 diferencias (tolerancia 1e-9) contra `markov_absorption` en `ALL` (spec 08 §4.3).
 - [ ] Tests que mutan una celda de `markov_absorption` y exigen que el verificador lo detecte.
-- [ ] Verdad plantada según P9.
+- [ ] Verdad plantada según D9.
 - [ ] `just regression` corre `verify markov` en los 4 journeys; `harness/README.md` y spec 08 §2.1 y §4 lo dicen.
 
 **Spec:** 08 §2.1, §4. **Depende de:** JA-31.
 
 ---
 
-## Pendientes de la tanda 03 (para decidir antes o durante la tanda)
+## Decisiones de la revisión (2026-12-14)
 
-- **T1 · Portada, página con costo** (JA-20, JA-24). Comparador sale `friction_small`: el costo es significativo pero
-  chico (−0.37 pasos, IC −0.62 a −0.13, contra un mínimo de 0.5). Hoy el resultado es 79/80 `recovered` + 1 `weak`.
-  Opciones:
-  - **(a)** subir el efecto plantado en portada (generador v4; cambian los datos y el golden de portada);
-  - **(b)** aceptar `friction_small` como la verdad de portada, cambiando el `expect` de `_truth.json`;
-  - **(c)** revisar el mínimo de 0.5 pasos.
+- **T1 · Costo de `portada`.** Opción (a): se refuerza el efecto plantado en JA-24a. El motor y el mínimo de 0.5 pasos no cambian.
+- **T2 · Guia, 2026-07-17.** Se deja: es azar real del generador. Se marca la casilla de JA-16a con esa nota. No se cambia la
+  semilla para esconderlo.
+- **D1 · Corte de la sesión.** Se acepta: cada sesión se corta en su **primer** estado absorbente, y la tasa observada de la
+  validación cuenta las sesiones cuyo primer terminal es la meta. El PR reporta la diferencia con `achieved_primary_goal`.
+- **D2 · `scope` de `intent_validation`.** Cambia la propuesta: `max_intent_pre_goal` incluye los pasos del embudo (p. ej. el
+  paso 1 del formulario), que casi garantizan la meta, y eso inflaría el AUC sin decir nada del descubrimiento. Los `scope` son:
+  - `first_step`: score del primer paso;
+  - `pre_funnel` (**principal**): `max_intent_pre_funnel`, el máximo antes del primer paso estructural;
+  - `pre_goal`: de referencia, con una nota que lo advierte.
 
-  **Propuesta: (a)**, como historia JA-24a antes de JA-25. La verdad plantada dice "Posible fricción" en los 4
-  journeys, y el motor está bien.
-- **T2 · Guia, 2026-07-17 inusual** (JA-16a). Es azar del generador (hits z 3.89) y ya estaba antes. **Propuesta:**
-  dejarlo así y marcar la casilla con la nota. Cambiar la semilla movería todos los datos para esconder un caso real
-  de azar.
-
-## Preguntas para la revisión
-
-- **P1 · Corte de la sesión en la cadena.** La meta y los terminales son absorbentes, pero en los datos una sesión puede
-  seguir después de un terminal: en eventos, "Cuenta" → otra página, o la meta y luego "Portada general". **Propuesta:**
-  - cortar cada sesión en el **primer** estado absorbente;
-  - la "tasa observada de meta" de la validación = sesiones cuyo **primer** terminal es la meta.
-
-  Así `p_goal(Start)` coincide por construcción con lo observado. En los sintéticos, debería ser casi igual a
-  `achieved_primary_goal`, y el PR dirá la diferencia.
-- **P2 · `scope` de `intent_validation`.** La spec no lo enumera. **Propuesta:**
-  - `session`: el score de la sesión es `max_intent_pre_goal`;
-  - `first_step`: el score del primer paso.
-
-  Las dos, para los modelos `page` y `path`.
-- **P3 · `friction_risk`.** "Dado de dónde viene" = P(el siguiente movimiento es backtrack | página previa, página),
-  con el mismo backoff que el Markov con memoria (`min_path_visits`). **Propuesta** de "página típica" para la banda:
-  `base_friction` de JA-19.
-- **P4 · Umbrales de `link_reading`.** La spec dice "umbrales de la lectura" sin valores. **Propuesta:**
-  - `possible_missing_link` si `co_visit_lift` ≥ 2, `direct_share` < 0.10 y `sessions_both` ≥ `min_page_sessions`;
-  - `linked` si `direct_share` ≥ 0.30;
-  - si no, `weak_association`.
-
-  Los tres umbrales irían como opción de config con esos defaults.
-- **P5 · Comunidades.** **Propuesta:** Louvain de networkx (`louvain_communities`, ponderado, `seed` de
-  `rng_for(seed, "friction.network")`). Las comunidades se numeran por su página de menor nombre, para que la etiqueta
-  no dependa del orden interno. Alternativa: `greedy_modularity_communities`, determinista sin semilla.
-- **P6 · Pares recíprocos.** La spec no dice dónde van. **Propuesta:** columna booleana `is_reciprocal` en `edges`
-  (las dos direcciones sobre el umbral), en vez de otra tabla.
-- **P7 · Modelos de los scores.** `events_scored` y `session_scores` usan los modelos de `ALL`, no los de cada segmento:
-  un score por paso tiene que ser comparable entre sesiones.
-- **P8 · `drop_off_risk`.** "Probabilidad de salir del sitio desde este paso" puede ser:
-  - la probabilidad del **siguiente** movimiento (P(siguiente = `Exit site` | página previa, página)); o
-  - la absorción `p_exit` del Markov.
-
-  **Propuesta:** la del siguiente movimiento, con el mismo backoff. `p_exit` ya está en `step_metrics`.
-- **P9 · Verdad plantada de Markov.** El generador planta un "booster" de meta en eventos ("Guía de requisitos"
-  duplica la probabilidad de llegar), pero la spec lo verifica en Paths ("mayor crédito de contenido").
-  **Propuesta:** agregar `goal_booster` a `ja verify truth` también aquí, con `p_goal` de la página como el mayor
-  entre las páginas de contenido de eventos en `ALL`, y dejar el crédito para Paths. ¿O se deja todo para la tanda de
-  Paths?
+  Los tres para los modelos `page` y `path`.
+- **D3 · `friction_risk`.** Se acepta: P(siguiente movimiento es backtrack | página previa, página) con el backoff de
+  `min_path_visits`; la página típica de la banda es `base_friction` de JA-19.
+- **D4 · `link_reading`.** Se aceptan los umbrales propuestos (lift ≥ 2, `direct_share` < 0.10 y `sessions_both` ≥
+  `min_page_sessions` → `possible_missing_link`; `direct_share` ≥ 0.30 → `linked`; si no, `weak_association`), como opción
+  de config con esos defaults.
+- **D5 · Comunidades.** Cambia la propuesta: `greedy_modularity_communities` (determinista sin semilla) en vez de Louvain. Con
+  ~30 páginas la diferencia de calidad es mínima, y evita depender de la semilla y del orden interno de networkx entre
+  plataformas (recordar el caso de `log2` entre Windows y Linux en JA-14). Comunidades numeradas por su página de menor nombre.
+- **D6 · Pares recíprocos.** Se acepta `is_reciprocal` en `edges`.
+- **D7 · Modelos de los scores.** Se acepta: los scores por paso y por sesión usan los modelos de `ALL`.
+- **D8 · `drop_off_risk`.** Se acepta: probabilidad del siguiente movimiento a `Exit site`, con el mismo backoff.
+- **D9 · Verdad plantada de Markov.** Se acepta: `goal_booster` entra en `ja verify truth` en esta tanda (`p_goal` de "Guía de
+  requisitos" es el mayor entre las páginas de contenido de `eventos` en `ALL`); el crédito de contenido se verifica en Paths.
 
 ## Al cerrar la tanda
 
