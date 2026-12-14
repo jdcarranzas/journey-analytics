@@ -935,6 +935,144 @@
         "device": "c522ac9d42e40fde0e10881996f74e78d03e1132ae6a322d41251956cf158216"
       }
     },
+    "events_scored": {
+      "rows": 22467,
+      "table_hash": "70eddc6f4de0eb47f4d2d67852e53337421b8a7c21e148ffc06de67a42ac7808",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "user_id",
+          "String"
+        ],
+        [
+          "session_id",
+          "String"
+        ],
+        [
+          "run_start_ts",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "prev_state",
+          "String"
+        ],
+        [
+          "step_position",
+          "Int64"
+        ],
+        [
+          "intent_score",
+          "Float64"
+        ],
+        [
+          "intent_score_page",
+          "Float64"
+        ],
+        [
+          "intent_path_level",
+          "String"
+        ],
+        [
+          "high_intent_flag",
+          "Boolean"
+        ],
+        [
+          "drop_off_risk",
+          "Float64"
+        ],
+        [
+          "friction_risk",
+          "Float64"
+        ],
+        [
+          "friction_risk_band",
+          "String"
+        ],
+        [
+          "engagement_score",
+          "Float64"
+        ],
+        [
+          "continuation_prob",
+          "Float64"
+        ],
+        [
+          "is_revisit",
+          "Boolean"
+        ],
+        [
+          "is_bounce_back",
+          "Boolean"
+        ],
+        [
+          "is_backtrack_next",
+          "Boolean"
+        ],
+        [
+          "is_goal_step",
+          "Boolean"
+        ],
+        [
+          "is_structural",
+          "Boolean"
+        ],
+        [
+          "after_goal",
+          "Boolean"
+        ],
+        [
+          "before_funnel",
+          "Boolean"
+        ],
+        [
+          "channel",
+          "String"
+        ],
+        [
+          "device",
+          "String"
+        ],
+        [
+          "visit_type",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "e8e27fbf2d12ea1038a2b636608331fa4f794428c00eb5ef829c1c80f954733c",
+        "user_id": "94bc6b8381941961e816f04fb6608ab8833c2fe87c0e782c81965eac8c9395d0",
+        "session_id": "074d3bd30cf12bf695c224f344d3c431a018fdaaa2fc0c7d6bcd4c1af3123027",
+        "run_start_ts": "faebb5608178b13ef762be53c97b0f96d7c18f3b5fea412d50ac7b850c15c940",
+        "state": "f97e6b937aba9f733bc9bea2d98ece35345398b1d0582f9a7104e7db2413e079",
+        "prev_state": "31573ee244aa6a879f0b3f4f923af403afde37e6f6a53b982283bfc3a2613f17",
+        "step_position": "39642ccd0ccece5381ffc93f114aacfcd1362863f804a26525d88606fd63c054",
+        "intent_score": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "intent_score_page": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "intent_path_level": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "high_intent_flag": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "drop_off_risk": "0bd37d5b281680750cc887ab772c3a6b8a51a20fa7f3bd6621d52a65b72632bb",
+        "friction_risk": "514bc367f37833db2586dfd1be145c5241c7d32bfdea0d7ad1564ec1ef66ddf7",
+        "friction_risk_band": "c39c5b921080bd5cd7ec35a18e7f0f284b868a1c1967a36419aebcbe017bfc12",
+        "engagement_score": "f83fdf055a653bacfb60df31340ab97d661751be274a0d65af80feeccc4f14f2",
+        "continuation_prob": "d49da1a13f2d4cf3a64a5a4ff624aa48e21d151e82079e688c84d32bc81e812e",
+        "is_revisit": "a23a14b1ef314ca810aca02f90003da783324c242230d692de879c2574dd685b",
+        "is_bounce_back": "fabefa015df0adf3534cf9f680d7989c8f88fbe7ff651652f4e227c6a90c29d1",
+        "is_backtrack_next": "1d7e10352626cd865d86d4adb0f80573cd9341cc84432965cdb2226ed065d7d0",
+        "is_goal_step": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "is_structural": "7c96a4c8a471f1f2e198dd7e45fe2d00ceebd7b8acc12c544d0a8543f718919b",
+        "after_goal": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "before_funnel": "dfb2cd8bd91b48dd83a61215458377d397f5fd174a565a6bfec6e7db6092af5e",
+        "channel": "2a4d4946678355b0fe43c0c24b84987e5d1f66dc63a225ab47c5254be6c443bd",
+        "device": "be058a584bdf0b958ae32e01cafa781cab540338c1deb419e97c55afbad2a8d1",
+        "visit_type": "7873d1c26969e8622728687a141fe3cb834a1466a30dcd1fe1d5a3b32be24d70"
+      }
+    },
     "friction_pairs": {
       "rows": 4757,
       "table_hash": "e5c6b1c7fd8dcf908691d032bd028f496db90df507498cf73375d0455aa18301",

@@ -292,6 +292,25 @@ max_engagement_score`.
 
 En journeys sin meta las columnas de intención quedan vacías y `engagement_score` es el principal.
 
+Precisiones de implementación de `events_scored` (JA-29, `ja.friction.scores`):
+
+- **Forma:** tabla del contrato (07 §1.2), una fila por paso de la ventana: `journey_id, user_id, session_id, run_start_ts,
+  state, prev_state, step_position` (= `run_idx`), los scores, las banderas y una columna por segmento de la sesión. Sin
+  grupos: los modelos son los de `ALL` (D7 de la tanda 04), para que un score sea comparable entre sesiones.
+- **`intent_score`** es `intent_score_path`: no se guarda dos veces. En el paso de la meta vale 1 y en otro terminal, 0
+  (`intent_path_level` nulo). Un par que no se observó antes del corte usa el backoff de la página. En los pasos con
+  `after_goal` el valor es el de la página como si la sesión siguiera antes de la meta: se filtra con la bandera.
+- **`high_intent_flag`:** la tasa base es la observada en `ALL` (la de la validación de §7).
+- **`drop_off_risk` (D8) y `friction_risk` (D3)** se miden sobre **todas** las visitas, también después del corte, con el
+  backoff de `min_path_visits`. `friction_risk` usa las llegadas: en el primer paso es 0, porque no hay a dónde volver.
+- **`friction_risk_band`:** la página típica es `base_friction` de `ALL`.
+- **`engagement_score`** = `expected_steps − 1` del Markov con memoria; nulo en los terminales.
+- **`continuation_prob`:** nulo en posiciones mayores que `engagement.max_position`.
+- **Banderas:** `is_bounce_back` = este paso vuelve a la página de hace dos pasos (`is_pingpong`); `is_backtrack_next` = el
+  paso siguiente va a una página ya vista; `after_goal` = después del primer paso de la meta; `before_funnel` = antes del
+  primer paso estructural (toda la sesión si no hay ninguno). Sin meta primaria, `is_goal_step`, `after_goal` y
+  `before_funnel` son nulas.
+
 ### 9.1 Validación del score (`intent_validation`)
 
 AUC del score para separar sesiones que llegan a la meta, **fuera de muestra**: el modelo se ajusta con sesiones anteriores a un

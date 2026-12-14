@@ -18,6 +18,7 @@ TABLE_KEYS: dict[str, list[str]] = {
     "runs": ["user_id", "session_id", "run_idx"],
     "sessions": ["user_id", "session_id"],
     "node_ranking": ["node"],
+    "events_scored": ["user_id", "session_id", "step_position"],
 }
 
 

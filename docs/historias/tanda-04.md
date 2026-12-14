@@ -126,8 +126,8 @@ otra, **para** proponer links que falten.
 intención, el riesgo de salida o el de fricción.
 
 **Criterios de aceptación**
-- [ ] `events_scored` (detalle, una fila por paso de la ventana; sin grupos: los modelos son los de `ALL`, ver D7).
-- [ ] Scores:
+- [x] `events_scored` (detalle, una fila por paso de la ventana; sin grupos: los modelos son los de `ALL`, ver D7).
+- [x] Scores:
   - `intent_score` (= `intent_score_path`, del Markov con memoria), `intent_score_page` (primer orden) e
     `intent_path_level` (`pair` / `backoff`);
   - `high_intent_flag` (`intent_score` ≥ 2 × la tasa base de meta);
@@ -135,10 +135,10 @@ intención, el riesgo de salida o el de fricción.
   - `friction_risk` y `friction_risk_band` (D3);
   - `engagement_score` (pasos adicionales esperados = `expected_steps − 1`);
   - `continuation_prob` (de `engagement_by_position`, página × posición).
-- [ ] Banderas: `is_revisit, is_bounce_back, is_backtrack_next, is_goal_step, is_structural, after_goal, before_funnel,
+- [x] Banderas: `is_revisit, is_bounce_back, is_backtrack_next, is_goal_step, is_structural, after_goal, before_funnel,
       step_position`.
-- [ ] Sin meta primaria, las columnas de intención quedan nulas (test) y `engagement_score` es el principal.
-- [ ] Test con 2 sesiones a mano.
+- [x] Sin meta primaria, las columnas de intención quedan nulas (test) y `engagement_score` es el principal.
+- [x] Test con 2 sesiones a mano.
 
 **Spec:** 04 §9. **Depende de:** JA-28.
 
