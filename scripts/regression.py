@@ -1,7 +1,7 @@
 """Red de regresión: golden master, verificadores y determinismo sobre los 4 journeys sintéticos.
 
 Uso: uv run python scripts/regression.py [--golden] [--determinism] [--update] [--out out/regression]
-Sin flags corre golden (+ verificador del Builder + verdad plantada de Explore) y determinismo.
+Sin flags corre golden (+ verificadores independientes + verdad plantada) y determinismo.
 `--update` reescribe harness/golden/ (solo si el PR lo justifica).
 
 Con golden escribe `metrics.extra.json` (estándar §9): verdad plantada recuperada y tiempos por etapa (suma de los 4
@@ -20,6 +20,7 @@ from ja.harness.compare import compare, write_golden
 from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
 from ja.harness.verifiers.friction import verify_friction
+from ja.harness.verifiers.markov import verify_markov
 from ja.harness.verifiers.truth import verify_truth
 
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
@@ -65,16 +66,13 @@ def main() -> int:
         checks: list[tuple[str, Path, Path]] = []
         if args.golden or do_all:
             checks.append(("golden", Path("harness/golden") / journey, first))
-            ok, report = verify_builder(first)
-            print(f"== {journey} · verify builder")
-            print("\n".join(report))
-            if not ok:
-                failures.append(f"{journey}/verify-builder")
-            ok, report = verify_friction(first)
-            print(f"== {journey} · verify friction")
-            print("\n".join(report))
-            if not ok:
-                failures.append(f"{journey}/verify-friction")
+            verifiers = {"builder": verify_builder, "friction": verify_friction, "markov": verify_markov}
+            for name, verify in verifiers.items():
+                ok, report = verify(first)
+                print(f"== {journey} · verify {name}")
+                print("\n".join(report))
+                if not ok:
+                    failures.append(f"{journey}/verify-{name}")
             ok, report, effects = verify_truth(first)
             print(f"== {journey} · verify truth")
             print("\n".join(report))

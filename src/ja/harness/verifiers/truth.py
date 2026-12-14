@@ -1,4 +1,4 @@
-"""Verdad plantada que le toca a Explore (spec 08 §2.1): ¿la salida de una corrida recupera lo que plantó el generador?
+"""Verdad plantada de Explore y Friction (spec 08 §2.1): ¿la salida de una corrida recupera lo que plantó el generador?
 
 Lee las tablas de la corrida (`eda_data_card`, `eda_daily`, `eda_navigation_drift`, `node_ranking`) y el
 `_truth.json`, y marca cada efecto como:
@@ -12,7 +12,8 @@ Lee las tablas de la corrida (`eda_data_card`, `eda_daily`, `eda_navigation_drif
 Efectos: un conteo de calidad por clave de `_truth.json` → `quality` (la `note` de su chequeo empieza con el mismo
 número), el día faltante (`is_missing`), el día con pico (`is_anomalous` con `sessions_z` > 3.5) y la semana de deriva
 (`is_drift_week` con `top_drift_node` = la página de origen). Friction (`step_metrics` en `ALL`): la página con costo
-sale `friction_reading = friction` y la página sin costo sale `navigation`.
+sale `friction_reading = friction` y la página sin costo sale `navigation`. Markov: la página que sube la meta
+(`goal_booster`) tiene el mayor `p_goal` entre las de contenido; su crédito lo verifica Paths.
 """
 
 from __future__ import annotations
@@ -109,6 +110,16 @@ def friction_effects(effects: dict[str, Row], steps: dict[str, Row]) -> list[Eff
     return out
 
 
+def booster_effect(effect: Row, steps: dict[str, Row]) -> Effect:
+    """La página que sube la meta tiene el mayor `p_goal` entre las de contenido (D9 de la tanda 04)."""
+    page = effect["page"]
+    content = {s: r["p_goal"] for s, r in steps.items() if not r["is_structural"] and r["p_goal"] is not None}
+    top = max(sorted(content), key=content.__getitem__, default=None)
+    got = content.get(page)
+    detail = f"{page}: p_goal {got}, highest content page {top} ({content.get(top or '')})"
+    return Effect("goal_booster", "recovered" if top == page else "missed", detail)
+
+
 def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> list[Effect]:
     run_dir = Path(run_dir)
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -124,7 +135,10 @@ def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> 
     if "drift_week" in effects:
         out.append(drift_effect(effects["drift_week"], drift, _rows(tables, "node_ranking")))
     steps = {r["state"]: r for r in _rows(tables, "step_metrics") if r["segment"] == "ALL"}
-    return out + friction_effects(effects, steps)
+    out += friction_effects(effects, steps)
+    if "goal_booster" in effects:
+        out.append(booster_effect(effects["goal_booster"], steps))
+    return out
 
 
 def verify_truth(run_dir: str | Path, truth_file: str | Path | None = None) -> tuple[bool, list[str], list[Effect]]:

@@ -39,7 +39,8 @@ uv run ja compare harness/golden/eventos out/eventos                      # RESU
 uv run ja compare out/a out/b --atol 1e-9                                 # tolerancia para columnas float
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
 uv run ja verify friction out/eventos                                     # RESULT: 0 DIFFERENCES
-uv run ja verify truth out/eventos                                        # RESULT: 20/20 recovered · 0 masked · 0 weak · 0 missed
+uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
+uv run ja verify truth out/eventos                                        # RESULT: 21/21 recovered · 0 masked · 0 weak · 0 missed
 just regression                                                           # verificador + golden + determinismo, 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
@@ -80,6 +81,14 @@ Recalcula, en `ALL`:
 
 Exige **0 diferencias** contra `step_metrics`. Los tests mutan una celda de `step_metrics` y exigen que lo detecte.
 
+## Verificador independiente del Markov (`ja verify markov <dir>`)
+
+Segunda implementación de la absorción (`ja.harness.verifiers.markov`), en Python puro, sin numpy y sin código de
+`ja.friction`. Rehace las transiciones de `ALL` desde `runs`, con cada sesión cortada en su primer terminal, y calcula la
+absorción por **eliminación directa de estados**, sin la matriz fundamental. Exige **0 diferencias** (1e-9) contra
+`markov_absorption` en `ALL`: cada probabilidad por terminal y los pasos esperados. Los tests mutan una celda de cada columna
+y quitan un estado, y exigen que lo detecte.
+
 ## Verdad plantada (`ja verify truth <dir>`)
 
 Compara las tablas de Explore y Friction de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
@@ -92,6 +101,7 @@ Compara las tablas de Explore y Friction de una corrida con `<fuente>_truth.json
 | `drift_week` (2026-06-29) | `eda_navigation_drift.is_drift_week` con `top_drift_node` = la página de origen |
 | `friction_with_cost` | `step_metrics.friction_reading = friction` en `ALL` para la página plantada con costo |
 | `backtrack_without_cost` | `step_metrics.friction_reading = navigation` en `ALL` para la página plantada sin costo |
+| `goal_booster` (solo eventos) | `step_metrics.p_goal` de la página plantada es el mayor entre las páginas de contenido en `ALL` |
 
 Estados:
 
@@ -103,7 +113,7 @@ Estados:
 
 Código de salida 1 solo si algo sale `missed`.
 
-Resultado actual: **80/80** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
+Resultado actual: **81/81** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
 (−0.37 pasos contra un mínimo de 0.5); el v4 (JA-24a) planta un costo claro: −0.86 pasos, IC −1.07 a −0.66. Antes del
 generador v3, la deriva de `articulos` salía `masked`.
 
@@ -124,6 +134,7 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 |---|---|
 | verify builder | `RESULT: 0 DIFFERENCES` (incluida la verdad plantada) |
 | verify friction | `RESULT: 0 DIFFERENCES` |
+| verify markov | `RESULT: 0 DIFFERENCES` |
 | verify truth | ningún efecto de Explore ni de Friction `missed` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
 | determinism | dos corridas seguidas → `ALL IDENTICAL` |
