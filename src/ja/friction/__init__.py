@@ -22,8 +22,18 @@ from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.funnels import funnel_summary
 from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
 from ja.friction.loops import loops, pingpong_share, session_friction
+from ja.friction.markov import (
+    Chain,
+    MarkovCheckError,
+    Terminals,
+    chain_steps,
+    check_chain,
+    fit_chain,
+    markov_absorption,
+    page_absorption,
+)
 
-__all__ = ["FrictionResult", "run_friction"]
+__all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
 
 @dataclass
@@ -36,6 +46,7 @@ class FrictionResult:
     session_friction: pl.DataFrame
     engagement_by_position: pl.DataFrame
     engagement_depth: pl.DataFrame
+    markov_absorption: pl.DataFrame
     segment_coverage: pl.DataFrame
 
     def tables(self) -> dict[str, pl.DataFrame | None]:
@@ -48,6 +59,7 @@ class FrictionResult:
             "session_friction": self.session_friction,
             "engagement_by_position": self.engagement_by_position,
             "engagement_depth": self.engagement_depth,
+            "markov_absorption": self.markov_absorption,
             "segment_coverage": self.segment_coverage,
         }
 
@@ -63,7 +75,7 @@ class Context:
         return self.runs.join(group.keys, on=SESSION_KEY, how="semi")
 
     def page_steps(self, group: Group) -> pl.DataFrame:
-        """`step_metrics` de un grupo: actividad (JA-18), fricción (JA-19) y costo y lectura (JA-20)."""
+        """`step_metrics` de un grupo: actividad, fricción, costo y lectura, engagement, paso siguiente y absorción."""
         runs = self.group_runs(group)
         arr = arrivals(runs)
         activity = step_activity(runs, group.sessions.height, self.structural, self.other_terminals)
@@ -76,6 +88,7 @@ class Context:
             .join(cost, on="state", how="left")
             .join(engagement, on="state", how="left")
             .join(next_steps(edges(runs)), on="state", how="left")
+            .join(page_absorption(self.chain(group)), on="state", how="left")
             .sort("state")
         )
         min_sessions = self.journey.config.thresholds.min_page_sessions
@@ -87,6 +100,26 @@ class Context:
         return engagement_by_position(
             self.group_runs(group), group.sessions, engagement.max_position, engagement.min_position_visits
         )
+
+    def positions(self, group: Group) -> pl.DataFrame:
+        """`engagement_by_position`, con los pasos restantes esperados de la página (Markov)."""
+        expected = page_absorption(self.chain(group)).select("state", "expected_remaining_steps")
+        return (
+            self.by_position(group).drop("_observed").join(expected, on="state", how="left").sort("state", "position")
+        )
+
+    def chain(self, group: Group) -> Chain:
+        """Cadena de Markov del grupo, ya validada contra lo observado."""
+        steps = chain_steps(self.group_runs(group), self.terminals)
+        chain = fit_chain(steps, self.terminals)
+        check_chain(chain, steps, f"{self.journey.config.journey_id}, {group.segment} = {group.value}")
+        return chain
+
+    @property
+    def terminals(self) -> Terminals:
+        goal = self.journey.config.primary_goal()
+        by_node = {n: label for label, nodes in self.journey.derived.terminals.items() for n in nodes}
+        return Terminals(by_node, goal.label if goal is not None else None)
 
     @property
     def skip_in_index(self) -> list[str]:
@@ -130,13 +163,23 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         "loops", groups, coverage, lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural)
     )
     session_table = by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all())
-    positions = per_group("engagement_by_position", groups, coverage, lambda g: ctx.by_position(g).drop("_observed"))
+    positions = per_group("engagement_by_position", groups, coverage, ctx.positions)
     edge_table = per_group("edges", groups, coverage, lambda g: edges(ctx.group_runs(g)))
+    absorbed = per_group("markov_absorption", groups, coverage, lambda g: markov_absorption(ctx.chain(g)))
     funnels = None
     if config.funnels:
         funnels = per_group(
             "funnel_summary", groups, coverage, lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
         )
     return FrictionResult(
-        steps, funnels, edge_table, pairs, loop_table, session_table, positions, depth, coverage.frame()
+        steps,
+        funnels,
+        edge_table,
+        pairs,
+        loop_table,
+        session_table,
+        positions,
+        depth,
+        absorbed,
+        coverage.frame(),
     )

@@ -53,17 +53,17 @@ plantada de Friction quede 80/80 sin tocar el motor ni sus umbrales.
 **para** saber qué páginas van de la mano con la meta y cuáles con la salida.
 
 **Criterios de aceptación**
-- [ ] Estados transitorios `Start` + cada página. Absorbentes: la meta primaria (si hay), cada terminal de
+- [x] Estados transitorios `Start` + cada página. Absorbentes: la meta primaria (si hay), cada terminal de
       `other_terminals` y `Exit site`. Transiciones por máxima verosimilitud desde `runs`, con la regla de corte de D1.
-- [ ] En `step_metrics`: `p_goal` (nulo sin meta primaria), `p_other_terminal`, `p_exit` y `expected_steps` (incluye el
+- [x] En `step_metrics`: `p_goal` (nulo sin meta primaria), `p_other_terminal`, `p_exit` y `expected_steps` (incluye el
       paso actual). Las tres probabilidades suman 1 por página (test).
-- [ ] `markov_absorption` (detalle, por grupo): `state, terminal, prob, expected_steps`.
-- [ ] **Validación obligatoria en cada corrida:** `p_goal(Start)` = tasa observada de meta y pasos esperados desde
+- [x] `markov_absorption` (detalle, por grupo): `state, terminal, prob, expected_steps`.
+- [x] **Validación obligatoria en cada corrida:** `p_goal(Start)` = tasa observada de meta y pasos esperados desde
       `Start` = promedio observado, con tolerancia 1e-9 y antes de redondear. Si falla, la corrida falla con un mensaje
       que dice el grupo y los dos valores.
-- [ ] `expected_remaining_steps` (que quedó pendiente en JA-22) en `engagement_by_position` y `step_metrics`:
+- [x] `expected_remaining_steps` (que quedó pendiente en JA-22) en `engagement_by_position` y `step_metrics`:
       `expected_steps − 1` de la página.
-- [ ] Test a mano: una cadena de 3 páginas con meta y salida, resuelta con la matriz fundamental.
+- [x] Test a mano: una cadena de 3 páginas con meta y salida, resuelta con la matriz fundamental.
 
 **Spec:** 04 §7. **Depende de:** JA-24a.
 
