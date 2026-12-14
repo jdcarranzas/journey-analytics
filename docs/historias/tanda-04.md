@@ -190,12 +190,12 @@ intención, el riesgo de salida o el de fricción.
 Markov, **para** confiar en los scores.
 
 **Criterios de aceptación**
-- [ ] `ja verify markov <dir>`: Python puro, sin numpy ni código de `ja.friction`. Reconstruye las transiciones de
+- [x] `ja verify markov <dir>`: Python puro, sin numpy ni código de `ja.friction`. Reconstruye las transiciones de
       `ALL` desde `runs` y calcula la absorción por **eliminación directa de estados** (sin la matriz fundamental).
       Exige 0 diferencias (tolerancia 1e-9) contra `markov_absorption` en `ALL` (spec 08 §4.3).
-- [ ] Tests que mutan una celda de `markov_absorption` y exigen que el verificador lo detecte.
-- [ ] Verdad plantada según D9.
-- [ ] `just regression` corre `verify markov` en los 4 journeys; `harness/README.md` y spec 08 §2.1 y §4 lo dicen.
+- [x] Tests que mutan una celda de `markov_absorption` y exigen que el verificador lo detecte.
+- [x] Verdad plantada según D9.
+- [x] `just regression` corre `verify markov` en los 4 journeys; `harness/README.md` y spec 08 §2.1 y §4 lo dicen.
 
 **Spec:** 08 §2.1, §4. **Depende de:** JA-31.
 

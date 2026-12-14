@@ -172,6 +172,16 @@ def verify_friction_cmd(run_dir: str) -> None:
     raise typer.Exit(code=0 if ok else 1)
 
 
+@verify_app.command("markov")
+def verify_markov_cmd(run_dir: str) -> None:
+    """Recalcula la absorción de Markov (`ALL`) por eliminación directa de estados y compara: exige 0 diferencias."""
+    from ja.harness.verifiers.markov import verify_markov
+
+    ok, report = verify_markov(run_dir)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
+
+
 @verify_app.command("truth")
 def verify_truth_cmd(
     run_dir: str,

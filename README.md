@@ -32,6 +32,7 @@ uv run ja synth                                                           # rege
 uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31     # tables/*.parquet + run.json
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
+uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
 ```
 
 See [`harness/README.md`](harness/README.md) for the regression harness.
@@ -40,18 +41,17 @@ See [`harness/README.md`](harness/README.md) for the regression harness.
 
 ```bash
 just check        # stages 1–6 of the shared standard: hygiene, format, lint, types, tests, regression
-just regression   # only the regression: Builder verifier + golden master + determinism on the 4 synthetic journeys
+just regression   # only the regression: independent verifiers + golden master + determinism on the 4 synthetic journeys
 ```
 
 Unit tests use hand-computed values and hypothesis properties; the synthetic data carries planted quality problems and effects
 with known counts (`harness/synthetic/*_truth.json`); an independent pure-Python
-re-implementation of the Builder must agree with it row by row; the golden master pins every output table by hash. CI runs
+re-implementation of the Builder, the friction rates and the Markov absorption must agree with the engine; the golden master pins every output table by hash. CI runs
 the shared standard ([`ci-standard`](https://github.com/jdcarranzas/ci-standard), profile tool).
 
 ## Project status
 
-Early development. Done: config, synthetic data with planted truth, Builder (events, runs, sessions) and the regression harness
-with its independent verifier (batch 01, JA-01…JA-09). In progress: Explore (batch 02) — daily volume against the expected
-level (JA-10), the data card with source and quality checks (JA-11) and session and user profiles (JA-12). Next: page
-stability, navigation drift, findings, Friction, Paths and reports. Only synthetic data is used; no real data from any
-organization.
+Early development. Done: config, synthetic data with planted truth, Builder, Explore, Friction (depth, friction and its cost,
+engagement, funnels, absorbing Markov chains, page network, step and session scores with out-of-sample validation) and the
+regression harness with its independent verifiers (batches 01–04). Next: Paths, reports and the stage framework. Only
+synthetic data is used; no real data from any organization.
