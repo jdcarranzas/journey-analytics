@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from typing import cast
 
 import polars as pl
 
@@ -21,7 +23,7 @@ from ja.friction.edges import edges, next_steps
 from ja.friction.engagement import engagement_by_position, engagement_index
 from ja.friction.friction import arrivals, friction_pairs, page_friction
 from ja.friction.funnels import funnel_summary
-from ja.friction.groups import SESSION_KEY, Group, journey_groups, per_group
+from ja.friction.groups import ALL, SESSION_KEY, Group, journey_groups, per_group
 from ja.friction.link_gaps import link_gaps
 from ja.friction.loops import loops, pingpong_share, session_friction
 from ja.friction.markov import (
@@ -39,6 +41,7 @@ from ja.friction.markov_path import PathModel, fit_path_model
 from ja.friction.network import network, with_reciprocal
 from ja.friction.scores import ScoreModels, events_scored
 from ja.friction.session_scores import session_scores
+from ja.friction.validation import cutoff_of, intent_validation
 
 __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
@@ -59,6 +62,7 @@ class FrictionResult:
     session_scores: pl.DataFrame
     segment_coverage: pl.DataFrame
     funnel_summary: pl.DataFrame | None = None  # solo journeys con `funnels`
+    intent_validation: pl.DataFrame | None = None  # solo journeys con meta primaria
 
     def tables(self) -> dict[str, pl.DataFrame | None]:
         return {
@@ -75,6 +79,7 @@ class FrictionResult:
             "markov_path_states": self.markov_path_states,
             "events_scored": self.events_scored,
             "session_scores": self.session_scores,
+            "intent_validation": self.intent_validation,
             "segment_coverage": self.segment_coverage,
         }
 
@@ -149,11 +154,26 @@ class Context:
             min_visits=self.journey.config.thresholds.min_path_visits,
         )
 
-    def scored(self, everyone: Group) -> pl.DataFrame:
-        """`events_scored`, sin las columnas de segmento."""
+    def scored(self, everyone: Group, fitted_on: Group) -> pl.DataFrame:
+        """`events_scored` de `everyone` con los modelos ajustados en `fitted_on`, sin las columnas de segmento."""
         goal = self.journey.config.primary_goal()
         nodes = None if goal is None else goal.nodes
-        return events_scored(self.group_runs(everyone), self.score_models(everyone), nodes, self.structural)
+        return events_scored(self.group_runs(everyone), self.score_models(fitted_on), nodes, self.structural)
+
+    def validation(self, everyone: Group, data_end: datetime) -> pl.DataFrame | None:
+        """`intent_validation`; None sin meta primaria o sin sesiones antes del corte con qué ajustar."""
+        if self.primary_goal is None or everyone.sessions.is_empty():
+            return None
+        last, window = data_end.date(), self.journey.config.analysis.window_days
+        first = everyone.sessions["session_start"].dt.date().min() if window is None else last - timedelta(window - 1)
+        cutoff = cutoff_of(cast(date, first), last)
+        train = Group(
+            ALL, f"{ALL} before {cutoff:%Y-%m-%d}", everyone.sessions.filter(pl.col("session_start") < cutoff)
+        )
+        if train.sessions.is_empty():
+            return None
+        table = intent_validation(self.scored(everyone, fitted_on=train), everyone.sessions, cutoff)
+        return table.select(pl.lit(self.journey.config.journey_id).alias("journey_id"), pl.all())
 
     def per_session_row(self, table: pl.DataFrame, sessions: pl.DataFrame) -> pl.DataFrame:
         """Tablas sin grupos: `journey_id` al frente y una columna por segmento de la sesión (spec 07 §1.1)."""
@@ -224,7 +244,7 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     }
     if config.funnels:
         analyses["funnel_summary"] = lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
-    scored = ctx.scored(groups[0])
+    scored = ctx.scored(groups[0], fitted_on=groups[0])
     tables = {name: per_group(name, groups, coverage, compute) for name, compute in analyses.items()}
     return FrictionResult(
         **tables,
@@ -232,4 +252,5 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         events_scored=ctx.per_session_row(scored, sessions),
         session_scores=ctx.per_session_row(session_scores(scored, sessions, by_session), sessions),
         segment_coverage=coverage.frame(),
+        intent_validation=ctx.validation(groups[0], result.context.data_end),
     )

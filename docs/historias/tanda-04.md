@@ -169,15 +169,15 @@ intención, el riesgo de salida o el de fricción.
 **para** no confiar en un score que solo memoriza.
 
 **Criterios de aceptación**
-- [ ] `cutoff` = inicio del último 20 % de días de la ventana. Los modelos `page` y `path` se ajustan con las sesiones
+- [x] `cutoff` = inicio del último 20 % de días de la ventana. Los modelos `page` y `path` se ajustan con las sesiones
       que empiezan antes del corte y se evalúan en las posteriores.
-- [ ] AUC exacto desde conteos (`ja.stats.auc_from_counts`, Mann-Whitney con rango promedio para empates), dentro y
+- [x] AUC exacto desde conteos (`ja.stats.auc_from_counts`, Mann-Whitney con rango promedio para empates), dentro y
       fuera de muestra.
-- [ ] `intent_validation` (core, solo journeys con meta primaria): `scope, model (page | path), train_sessions,
+- [x] `intent_validation` (core, solo journeys con meta primaria): `scope, model (page | path), train_sessions,
       test_sessions, cutoff, auc_in_sample, auc_out_of_sample`, con los `scope` de D2: `first_step`, `pre_funnel` (principal)
       y `pre_goal` (de referencia, con `note` que advierte que incluye pasos del embudo).
-- [ ] Test a mano: un score perfecto da AUC 1 y uno constante da 0.5.
-- [ ] En eventos, `auc_out_of_sample` del modelo `path` ≥ el del modelo `page` o el PR explica por qué no (D17 lo
+- [x] Test a mano: un score perfecto da AUC 1 y uno constante da 0.5.
+- [x] En eventos, `auc_out_of_sample` del modelo `path` ≥ el del modelo `page` o el PR explica por qué no (D17 lo
       supone; se mide, no se asume).
 
 **Spec:** 04 §9.1. **Depende de:** JA-30.
