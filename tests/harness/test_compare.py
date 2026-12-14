@@ -54,6 +54,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "engagement_by_position.parquet",
         "engagement_depth.parquet",
         "events.parquet",
+        "events_scored.parquet",
         "friction_pairs.parquet",
         "link_gaps.parquet",
         "loops.parquet",

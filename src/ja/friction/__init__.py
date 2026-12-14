@@ -32,10 +32,12 @@ from ja.friction.markov import (
     check_chain,
     fit_chain,
     markov_absorption,
+    observed,
     page_absorption,
 )
 from ja.friction.markov_path import PathModel, fit_path_model
 from ja.friction.network import network, with_reciprocal
+from ja.friction.scores import ScoreModels, events_scored
 
 __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
@@ -52,6 +54,7 @@ class FrictionResult:
     engagement_depth: pl.DataFrame
     markov_absorption: pl.DataFrame
     markov_path_states: pl.DataFrame
+    events_scored: pl.DataFrame
     segment_coverage: pl.DataFrame
     funnel_summary: pl.DataFrame | None = None  # solo journeys con `funnels`
 
@@ -68,6 +71,7 @@ class FrictionResult:
             "engagement_depth": self.engagement_depth,
             "markov_absorption": self.markov_absorption,
             "markov_path_states": self.markov_path_states,
+            "events_scored": self.events_scored,
             "segment_coverage": self.segment_coverage,
         }
 
@@ -128,6 +132,30 @@ class Context:
         """Cadena con memoria (página previa, página) del grupo."""
         steps = chain_steps(self.group_runs(group), self.terminals)
         return fit_path_model(steps, self.terminals, self.journey.config.thresholds.min_path_visits)
+
+    def score_models(self, group: Group) -> ScoreModels:
+        runs = self.group_runs(group)
+        friction = page_friction(arrivals(runs), self.structural)
+        return ScoreModels(
+            path=self.path_model(group),
+            pages=page_absorption(self.chain(group)),
+            positions=self.by_position(group),
+            terminals=self.terminals,
+            base_goal=observed(chain_steps(runs, self.terminals), self.terminals)[0],
+            base_friction=None if friction.is_empty() else friction["base_friction"][0],
+            min_visits=self.journey.config.thresholds.min_path_visits,
+        )
+
+    def scored(self, everyone: Group) -> pl.DataFrame:
+        """`events_scored`, con una columna por segmento de la sesión."""
+        goal = self.journey.config.primary_goal()
+        nodes = None if goal is None else goal.nodes
+        segments = list(self.journey.derived.segments_all)
+        return (
+            events_scored(self.group_runs(everyone), self.score_models(everyone), nodes, self.structural)
+            .join(everyone.sessions.select([*SESSION_KEY, *segments]), on=SESSION_KEY, how="left")
+            .sort([*SESSION_KEY, "step_position"])
+        )
 
     @property
     def terminals(self) -> Terminals:
@@ -192,9 +220,11 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     }
     if config.funnels:
         analyses["funnel_summary"] = lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
+    journey_id = pl.lit(config.journey_id).alias("journey_id")
     tables = {name: per_group(name, groups, coverage, compute) for name, compute in analyses.items()}
     return FrictionResult(
         **tables,
-        session_friction=by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all()),
+        session_friction=by_session.select(journey_id, pl.all()),
+        events_scored=ctx.scored(groups[0]).select(journey_id, pl.all()),
         segment_coverage=coverage.frame(),
     )
