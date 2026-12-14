@@ -290,6 +290,23 @@ Precisiones de implementación (JA-28, `ja.friction.link_gaps`):
 max_intent_pre_funnel (+ página), avg_drop_off_risk_pre_goal, arrivals, session_friction_score, arrivals_pre_goal,
 max_engagement_score`.
 
+Precisiones de implementación de `session_scores` (JA-30, `ja.friction.session_scores`): tabla del contrato, una fila por
+sesión de la ventana, con `session_start` y una columna por segmento. Se arma desde `events_scored`, así que los modelos son
+los de `ALL`.
+
+| Corte | Pasos que entran | Columnas |
+|---|---|---|
+| Pre-meta | Antes del primer paso de la meta; toda la sesión si no llega (como `session_friction`) | `max_intent_pre_goal`, `high_intent_session`, `avg_drop_off_risk_pre_goal`, `arrivals_pre_goal` |
+| Descubrimiento | Los pre-meta en páginas de contenido (no estructurales), también los posteriores a entrar al embudo | `max_intent_discovery`, `max_intent_discovery_page` |
+| Antes del embudo | Antes del primer paso estructural (`before_funnel`) | `max_intent_pre_funnel`, `max_intent_pre_funnel_page` |
+
+- `achieved` = `achieved_primary_goal`. `high_intent_session` = algún paso pre-meta con `high_intent_flag`; incluye los del
+  embudo.
+- En un empate, la página es la primera que se visitó.
+- `arrivals`, `session_friction_score` y `arrivals_pre_goal` son las columnas de `session_friction`.
+- `max_engagement_score` mira todos los pasos. Un corte sin pasos (p. ej. una sesión que entra por el formulario no tiene
+  pasos antes del embudo) queda nulo, y sin meta primaria también todos los cortes.
+
 En journeys sin meta las columnas de intención quedan vacías y `engagement_score` es el principal.
 
 Precisiones de implementación de `events_scored` (JA-29, `ja.friction.scores`):

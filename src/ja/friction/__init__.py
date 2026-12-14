@@ -38,6 +38,7 @@ from ja.friction.markov import (
 from ja.friction.markov_path import PathModel, fit_path_model
 from ja.friction.network import network, with_reciprocal
 from ja.friction.scores import ScoreModels, events_scored
+from ja.friction.session_scores import session_scores
 
 __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
@@ -55,6 +56,7 @@ class FrictionResult:
     markov_absorption: pl.DataFrame
     markov_path_states: pl.DataFrame
     events_scored: pl.DataFrame
+    session_scores: pl.DataFrame
     segment_coverage: pl.DataFrame
     funnel_summary: pl.DataFrame | None = None  # solo journeys con `funnels`
 
@@ -72,6 +74,7 @@ class FrictionResult:
             "markov_absorption": self.markov_absorption,
             "markov_path_states": self.markov_path_states,
             "events_scored": self.events_scored,
+            "session_scores": self.session_scores,
             "segment_coverage": self.segment_coverage,
         }
 
@@ -147,15 +150,16 @@ class Context:
         )
 
     def scored(self, everyone: Group) -> pl.DataFrame:
-        """`events_scored`, con una columna por segmento de la sesión."""
+        """`events_scored`, sin las columnas de segmento."""
         goal = self.journey.config.primary_goal()
         nodes = None if goal is None else goal.nodes
-        segments = list(self.journey.derived.segments_all)
-        return (
-            events_scored(self.group_runs(everyone), self.score_models(everyone), nodes, self.structural)
-            .join(everyone.sessions.select([*SESSION_KEY, *segments]), on=SESSION_KEY, how="left")
-            .sort([*SESSION_KEY, "step_position"])
-        )
+        return events_scored(self.group_runs(everyone), self.score_models(everyone), nodes, self.structural)
+
+    def per_session_row(self, table: pl.DataFrame, sessions: pl.DataFrame) -> pl.DataFrame:
+        """Tablas sin grupos: `journey_id` al frente y una columna por segmento de la sesión (spec 07 §1.1)."""
+        segments = sessions.select([*SESSION_KEY, *self.journey.derived.segments_all])
+        tagged = table.join(segments, on=SESSION_KEY, how="left", maintain_order="left")
+        return tagged.select(pl.lit(self.journey.config.journey_id).alias("journey_id"), pl.all())
 
     @property
     def terminals(self) -> Terminals:
@@ -220,11 +224,12 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
     }
     if config.funnels:
         analyses["funnel_summary"] = lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
-    journey_id = pl.lit(config.journey_id).alias("journey_id")
+    scored = ctx.scored(groups[0])
     tables = {name: per_group(name, groups, coverage, compute) for name, compute in analyses.items()}
     return FrictionResult(
         **tables,
-        session_friction=by_session.select(journey_id, pl.all()),
-        events_scored=ctx.scored(groups[0]).select(journey_id, pl.all()),
+        session_friction=by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all()),
+        events_scored=ctx.per_session_row(scored, sessions),
+        session_scores=ctx.per_session_row(session_scores(scored, sessions, by_session), sessions),
         segment_coverage=coverage.frame(),
     )

@@ -1532,6 +1532,119 @@
         "has_pingpong": "22ef8588b12ce2773920d9b1ce4773608cfbe8c81024185712dda006d7d41741"
       }
     },
+    "session_scores": {
+      "rows": 7655,
+      "table_hash": "edc16b4606d8f55971ba264e94738c99ce354f1902cf0e581ac6c9f9578d8f25",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "user_id",
+          "String"
+        ],
+        [
+          "session_id",
+          "String"
+        ],
+        [
+          "session_start",
+          "Datetime(time_unit='us', time_zone=None)"
+        ],
+        [
+          "n_steps",
+          "Int64"
+        ],
+        [
+          "distinct_pages",
+          "Int64"
+        ],
+        [
+          "achieved",
+          "Int8"
+        ],
+        [
+          "max_intent_pre_goal",
+          "Float64"
+        ],
+        [
+          "high_intent_session",
+          "Boolean"
+        ],
+        [
+          "max_intent_discovery",
+          "Float64"
+        ],
+        [
+          "max_intent_discovery_page",
+          "String"
+        ],
+        [
+          "max_intent_pre_funnel",
+          "Float64"
+        ],
+        [
+          "max_intent_pre_funnel_page",
+          "String"
+        ],
+        [
+          "avg_drop_off_risk_pre_goal",
+          "Float64"
+        ],
+        [
+          "arrivals",
+          "Int64"
+        ],
+        [
+          "session_friction_score",
+          "Float64"
+        ],
+        [
+          "arrivals_pre_goal",
+          "Int64"
+        ],
+        [
+          "max_engagement_score",
+          "Float64"
+        ],
+        [
+          "channel",
+          "String"
+        ],
+        [
+          "device",
+          "String"
+        ],
+        [
+          "visit_type",
+          "String"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "ed5e6acbee5481630ada59466bfbb2c82985aaafbb156c9827f441d499ff3afb",
+        "user_id": "48905d615e396691093d2fa89cdb49f58f5dffba0c8683973e39e549dc8ec321",
+        "session_id": "cb6e84787a8b73c5e2b2c14bb126695d5c0182a87fa3083ea090eb5c9485e781",
+        "session_start": "15548fd17c14918f7fa5e6d2ae37154eb55ee0f21a3979cd3e0d5c328867d2b5",
+        "n_steps": "eabbc643cc48f8c36819d8fa07f1bcbbfab0ae08c770158f79a7ed466b601822",
+        "distinct_pages": "e9e63101b71b297c08804f63642f40260d0bb69b3bc9aa4370fb82d509c3b2c2",
+        "achieved": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_intent_pre_goal": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "high_intent_session": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_intent_discovery": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_intent_discovery_page": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_intent_pre_funnel": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_intent_pre_funnel_page": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "avg_drop_off_risk_pre_goal": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "arrivals": "f6be4e1a956bf520f6a5059f4e3b41ae5c35e1e05203c99dbb45fc035cdf5a4c",
+        "session_friction_score": "1bfb05a9d799bb5a50280a1359349300f25303cfeba21f27e337c136cea12b79",
+        "arrivals_pre_goal": "a99b6af0715ff5e930c2024ebe32b6c4b9c891b7221defd30a18a6d3d4a24808",
+        "max_engagement_score": "7f6a7e848301bb531385afb105d74a3ae3649a3f1258fc671a3dfc03b6615b46",
+        "channel": "ee9da2c7142da2218e5cc44d6b5f29446d5bc80619670caf2be59aaf6f638487",
+        "device": "58034b71554a9bde9efe12b81b70ee3e15d6ce07f6010974054202e7bdb478c6",
+        "visit_type": "e906cde14dfc254fdc0a639f4e14d07693811b64ef7e35b7bc9fdf8df5e98a04"
+      }
+    },
     "sessions": {
       "rows": 12692,
       "table_hash": "045f954b4684dc1e15f8ddc377531ee8b004ba1dcf2706ad0624489246e4f653",
