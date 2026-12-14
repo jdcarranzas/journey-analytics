@@ -71,21 +71,28 @@ def fit_chain(steps: pl.DataFrame, terminals: Terminals) -> Chain:
     """Ajusta la cadena con los pasos de `chain_steps`."""
     pages = steps.filter(pl.col("terminal").is_null())
     states = [START, *sorted(pages["state"].unique().to_list())]
+    moves = pages.group_by("prev_run_state", "state").len().rows()
+    ends = steps.filter(pl.col("terminal").is_not_null()).group_by("prev_run_state", "terminal").len().rows()
+    exits = [(src, EXIT_SITE, n) for src, n in _last(pages_that_exit(steps)).group_by("state").len().iter_rows()]
+    probs, expected = solve(states, moves, [*ends, *exits], terminals.labels)
+    return Chain(states, terminals, probs, expected)
+
+
+def solve[S](
+    states: list[S], moves: list[tuple[S, S, int]], ends: list[tuple[S, str, int]], labels: list[str]
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Absorción desde transiciones contadas. `states[0]` es `Start`, que no cuenta como paso."""
     index = {s: i for i, s in enumerate(states)}
-    labels = {t: i for i, t in enumerate(terminals.labels)}
-    moves = np.zeros((len(states), len(states)), dtype=np.int64)
+    column = {t: i for i, t in enumerate(labels)}
+    transient = np.zeros((len(states), len(states)), dtype=np.int64)
     absorbed = np.zeros((len(states), len(labels)), dtype=np.int64)
-    for src, dst, n in pages.group_by("prev_run_state", "state").len().iter_rows():
-        moves[index[src], index[dst]] = n
-    ends = steps.filter(pl.col("terminal").is_not_null())
-    for src, terminal, n in ends.group_by("prev_run_state", "terminal").len().iter_rows():
-        absorbed[index[src], labels[terminal]] = n
-    for src, n in _last(pages_that_exit(steps)).group_by("state").len().iter_rows():
-        absorbed[index[src], labels[EXIT_SITE]] = n
+    for src, dst, n in moves:
+        transient[index[src], index[dst]] += n
+    for src, label, n in ends:
+        absorbed[index[src], column[label]] += n
     weight = np.ones(len(states))
     weight[0] = 0.0
-    probs, expected = absorption(moves, absorbed, weight)
-    return Chain(states, terminals, probs, expected)
+    return absorption(transient, absorbed, weight)
 
 
 def pages_that_exit(steps: pl.DataFrame) -> pl.DataFrame:

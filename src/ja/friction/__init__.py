@@ -7,6 +7,7 @@ agrega cada análisis.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import polars as pl
@@ -32,6 +33,7 @@ from ja.friction.markov import (
     markov_absorption,
     page_absorption,
 )
+from ja.friction.markov_path import PathModel, fit_path_model
 
 __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 
@@ -39,7 +41,6 @@ __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 @dataclass
 class FrictionResult:
     step_metrics: pl.DataFrame
-    funnel_summary: pl.DataFrame | None  # solo journeys con `funnels`
     edges: pl.DataFrame
     friction_pairs: pl.DataFrame
     loops: pl.DataFrame
@@ -47,7 +48,9 @@ class FrictionResult:
     engagement_by_position: pl.DataFrame
     engagement_depth: pl.DataFrame
     markov_absorption: pl.DataFrame
+    markov_path_states: pl.DataFrame
     segment_coverage: pl.DataFrame
+    funnel_summary: pl.DataFrame | None = None  # solo journeys con `funnels`
 
     def tables(self) -> dict[str, pl.DataFrame | None]:
         return {
@@ -60,6 +63,7 @@ class FrictionResult:
             "engagement_by_position": self.engagement_by_position,
             "engagement_depth": self.engagement_depth,
             "markov_absorption": self.markov_absorption,
+            "markov_path_states": self.markov_path_states,
             "segment_coverage": self.segment_coverage,
         }
 
@@ -115,6 +119,11 @@ class Context:
         check_chain(chain, steps, f"{self.journey.config.journey_id}, {group.segment} = {group.value}")
         return chain
 
+    def path_model(self, group: Group) -> PathModel:
+        """Cadena con memoria (página previa, página) del grupo."""
+        steps = chain_steps(self.group_runs(group), self.terminals)
+        return fit_path_model(steps, self.terminals, self.journey.config.thresholds.min_path_visits)
+
     @property
     def terminals(self) -> Terminals:
         goal = self.journey.config.primary_goal()
@@ -156,30 +165,21 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
             pl.lit(share, dtype=pl.Float64).alias("pingpong_session_share"),
         )
 
-    depth = per_group("engagement_depth", groups, coverage, depth_of)
-    steps = per_group("step_metrics", groups, coverage, ctx.page_steps)
-    pairs = per_group("friction_pairs", groups, coverage, lambda g: friction_pairs(arrivals(ctx.group_runs(g))))
-    loop_table = per_group(
-        "loops", groups, coverage, lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural)
-    )
-    session_table = by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all())
-    positions = per_group("engagement_by_position", groups, coverage, ctx.positions)
-    edge_table = per_group("edges", groups, coverage, lambda g: edges(ctx.group_runs(g)))
-    absorbed = per_group("markov_absorption", groups, coverage, lambda g: markov_absorption(ctx.chain(g)))
-    funnels = None
+    analyses: dict[str, Callable[[Group], pl.DataFrame]] = {
+        "engagement_depth": depth_of,
+        "step_metrics": ctx.page_steps,
+        "friction_pairs": lambda g: friction_pairs(arrivals(ctx.group_runs(g))),
+        "loops": lambda g: loops(ctx.group_runs(g), g.sessions.height, ctx.structural),
+        "engagement_by_position": ctx.positions,
+        "edges": lambda g: edges(ctx.group_runs(g)),
+        "markov_absorption": lambda g: markov_absorption(ctx.chain(g)),
+        "markov_path_states": lambda g: ctx.path_model(g).pairs,
+    }
     if config.funnels:
-        funnels = per_group(
-            "funnel_summary", groups, coverage, lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
-        )
+        analyses["funnel_summary"] = lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
+    tables = {name: per_group(name, groups, coverage, compute) for name, compute in analyses.items()}
     return FrictionResult(
-        steps,
-        funnels,
-        edge_table,
-        pairs,
-        loop_table,
-        session_table,
-        positions,
-        depth,
-        absorbed,
-        coverage.frame(),
+        **tables,
+        session_friction=by_session.select(pl.lit(config.journey_id).alias("journey_id"), pl.all()),
+        segment_coverage=coverage.frame(),
     )

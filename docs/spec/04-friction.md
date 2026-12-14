@@ -227,6 +227,12 @@ Precisiones de implementación (JA-25, `ja.friction.markov`):
 - **En `step_metrics`:** las páginas absorbentes tienen probabilidad 1 en su terminal y `expected_steps` nulo (ahí termina la
   cadena). Una página que solo aparece después del corte queda con las columnas nulas.
 - Si la validación falla, la corrida falla con el grupo y los dos valores (`ja run` sale con código 3).
+- **Con memoria (JA-26, `ja.friction.markov_path`):** (*, página) se estima con **todas** las visitas a la página, vengan de
+  donde vengan, no solo con las de los pares chicos (que pueden ser 2 o 3). Mismo corte y mismos absorbentes. Con todos los
+  pares en `backoff` da la cadena de primer orden y con todos completos da la tasa observada (test); en el medio,
+  `p_goal(Start)` se acerca a la observada pero no es igual, así que la corrida no lo exige.
+- **`markov_path_states`:** una fila por par observado antes del corte (`prev_state` = `Start` en el primer paso), por
+  grupo, con el valor que le toca. `pair_visits` son las visitas del par, también en `backoff`.
 - La eliminación es elemento a elemento (`ja.stats.absorption`), sin BLAS, para dar lo mismo en Windows y Linux.
 
 ## 8. Red (`step_metrics` + detalle)
