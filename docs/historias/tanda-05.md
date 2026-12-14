@@ -33,13 +33,13 @@ Reglas que valen para toda la tanda (las de la tanda 04 siguen):
 recorrido.
 
 **Criterios de aceptación**
-- [ ] Paquete `ja.paths`, etapa `paths` en `ja run` y `segment_coverage` con `stage` = `friction` / `paths`.
-- [ ] Clave de ruta (spec 05 §1): agrupa con `path_grouping.map` y `unmapped_label`, colapsa las repeticiones seguidas que eso
+- [x] Paquete `ja.paths`, etapa `paths` en `ja run` y `segment_coverage` con `stage` = `friction` / `paths`.
+- [x] Clave de ruta (spec 05 §1): agrupa con `path_grouping.map` y `unmapped_label`, colapsa las repeticiones seguidas que eso
       genere y corta a `max_steps` (más larga → termina en "…", `route_steps` = `max_steps + 1`).
-- [ ] Meta primaria: solo la parte de descubrimiento, cortada antes de la meta y sin `key_exclude`. Sin ningún paso →
+- [x] Meta primaria: solo la parte de descubrimiento, cortada antes de la meta y sin `key_exclude`. Sin ningún paso →
       "(funnel only — no discovery)". Metas `return`: la ruta completa.
-- [ ] Los grupos de una meta suman sus `extra_segments` (p. ej. `achieved_primary_goal`), solo para esa meta.
-- [ ] Test a mano: agrupación con colapso, corte con "…", exclusión del embudo y sesión solo de embudo.
+- [x] Los grupos de una meta suman sus `extra_segments` (p. ej. `achieved_primary_goal`), solo para esa meta.
+- [x] Test a mano: agrupación con colapso, corte con "…", exclusión del embudo y sesión solo de embudo.
 
 **Spec:** 05 §1, 02 §3. **Depende de:** tanda 04.
 
