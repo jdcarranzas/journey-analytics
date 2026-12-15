@@ -79,7 +79,10 @@ visitan la página, como `step_metrics.sessions`.
 
 Lo mismo que el removal effect pero sobre los **pasos esperados por sesión**: cuántos pasos se perderían si la página
 desapareciera (quien iba a ella se va). `depth_loss_steps`, `depth_loss_share` con intervalo bootstrap (`dl_low`, `dl_high`),
-`value_share` entre páginas de contenido, `expected_steps_from_start`. Chequeo: pasos esperados desde Start = promedio observado.
+`value_share` entre páginas de contenido (nulo en las demás), `expected_steps_from_start`. Chequeo: pasos esperados desde Start =
+promedio observado (1e-9); si no, la corrida falla, como en Friction. Es la cadena de Friction (04 §7), por grupo y sin meta en la
+clave: una fila por página × grupo. Quitar una página manda a `Exit site` a quien iba a ella: se pierde la probabilidad de
+pasar por ella por los pasos esperados desde ella.
 
 ## 4. Retornos
 

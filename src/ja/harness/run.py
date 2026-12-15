@@ -52,6 +52,7 @@ DETAIL_TABLES = (
     "engagement_depth",
     "markov_absorption",
     "markov_path_states",
+    "page_value",
     "segment_coverage",
 )
 RUN_SCHEMA = "ja-run/1"
