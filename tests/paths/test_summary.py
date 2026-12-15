@@ -17,7 +17,7 @@ from ja.stats import wilson
 from tests.paths.conftest import JOURNEYS, Run
 
 ANY = ThresholdsConfig(min_sessions=1, min_users=1)
-GOAL_TABLES = ("path_summary", "path_entropy", "attribution")
+GOAL_TABLES = ("path_summary", "path_entropy", "attribution")  # page_value no va por meta
 NO_LOOPS = {"path_steps": 1, "path_revisits": 0, "path_pingpong": 0}
 
 

@@ -121,11 +121,11 @@ misma historia.
 "crédito" que no dependa de una conversión.
 
 **Criterios de aceptación**
-- [ ] `page_value` (detalle, página × grupo, todos los journeys): `depth_loss_steps, depth_loss_share, value_share` (entre páginas
+- [x] `page_value` (detalle, página × grupo, todos los journeys): `depth_loss_steps, depth_loss_share, value_share` (entre páginas
       de contenido) y `expected_steps_from_start`.
-- [ ] Quitar una página = quien iba a ella se va a `Exit site`, como en JA-36.
-- [ ] `expected_steps_from_start` = promedio observado (1e-9), con la misma falla de corrida de JA-25.
-- [ ] Test a mano en el mismo grafo de JA-36.
+- [x] Quitar una página = quien iba a ella se va a `Exit site`, como en JA-36.
+- [x] `expected_steps_from_start` = promedio observado (1e-9), con la misma falla de corrida de JA-25.
+- [x] Test a mano en el mismo grafo de JA-36.
 
 **Spec:** 05 §3. **Depende de:** JA-37.
 
