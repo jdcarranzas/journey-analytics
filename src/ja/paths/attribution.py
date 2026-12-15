@@ -17,12 +17,13 @@ import numpy as np
 import polars as pl
 
 from ja.friction.markov import SESSION_KEY
-from ja.paths.chain import DECIMALS, Flows, Solution, removal
+from ja.paths.bootstrap import Bootstrap
+from ja.paths.chain import DECIMALS, FloatArray, Flows, Solution, removal
 from ja.paths.rules import RULE_COLUMNS, simple_rules
 
 ATTRIBUTION_COLUMNS = [
-    "state", "sessions_with_state", "is_content", "p_goal_from_start", "removal_effect", "removal_share",
-    "content_share", "removal_effect_per_reach", *RULE_COLUMNS,
+    "state", "sessions_with_state", "is_content", "p_goal_from_start", "removal_effect", "re_low", "re_high",
+    "removal_share", "content_share", "removal_effect_per_reach", *RULE_COLUMNS,
 ]  # fmt: skip
 
 
@@ -57,18 +58,34 @@ class Pages:
         return pl.Series(shares, dtype=pl.Float64)
 
 
+def removal_effects(solution: Solution, goal: int) -> FloatArray:
+    """`removal_effect` de cada página (sin `Start`); 0 si nadie llega a la meta."""
+    p_start = float(solution.probs[0, goal])
+    lost = removal(solution, goal)[1:]
+    return lost / p_start if p_start > 0 else np.zeros(len(lost))
+
+
 def attribution(
-    flows: Flows, solution: Solution, pages: Pages, group_sessions: int, steps: pl.DataFrame
+    flows: Flows,
+    solution: Solution,
+    pages: Pages,
+    group_sessions: int,
+    steps: pl.DataFrame,
+    boot: Bootstrap | None = None,
 ) -> pl.DataFrame:
-    """Crédito de cada página; `steps` son los pasos de la cadena (para las reglas simples)."""
+    """Crédito de cada página; `steps` son los pasos de la cadena (para las reglas simples). Sin `boot`, IC nulos."""
     goal = flows.goal_column
     assert goal is not None, "attribution necesita una meta"
     p_start = float(solution.probs[0, goal])
-    effects = removal(solution, goal)[1:] / p_start if p_start > 0 else np.zeros(len(flows.states) - 1)
+    effects = removal_effects(solution, goal)
+    nulls = [None] * len(effects)
+    low, high = (nulls, nulls) if boot is None else boot.intervals(flows, lambda s: removal_effects(s, goal))
     reach = pages.frame["sessions_with_state"].to_numpy() / group_sessions
     frame = pages.frame.with_columns(
         pl.lit(p_start).alias("p_goal_from_start"),
         pl.Series("removal_effect", effects, dtype=pl.Float64),
+        pl.Series("re_low", low, dtype=pl.Float64),
+        pl.Series("re_high", high, dtype=pl.Float64),
         pages.share(effects, only_content=False).alias("removal_share"),
         pages.share(effects, only_content=True).alias("content_share"),
         pl.Series("removal_effect_per_reach", effects / reach, dtype=pl.Float64),

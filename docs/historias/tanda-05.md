@@ -137,13 +137,13 @@ misma historia.
 ruido.
 
 **Criterios de aceptación**
-- [ ] `re_low`, `re_high` en `attribution` y `dl_low`, `dl_high` en `page_value`: percentiles 2.5 y 97.5 de `bootstrap_reps`
+- [x] `re_low`, `re_high` en `attribution` y `dl_low`, `dl_high` en `page_value`: percentiles 2.5 y 97.5 de `bootstrap_reps`
       réplicas que remuestrean **usuarios** (N06, D3).
-- [ ] Solo en grupos con ≥ `min_bootstrap_sessions`; en los demás, nulos y registrados en `segment_coverage`.
-- [ ] Azar desde `rng_for(seed, "paths.bootstrap/<meta>/<grupo>")`: dos corridas dan `ALL IDENTICAL`, también entre Windows y Linux.
-- [ ] Test: con un usuario por sesión y muchas réplicas, el intervalo contiene el valor puntual; con sesiones repetidas de los
+- [x] Solo en grupos con ≥ `min_bootstrap_sessions`; en los demás, nulos y registrados en `segment_coverage`.
+- [x] Azar desde `rng_for(seed, "paths.bootstrap/<meta>/<grupo>")`: dos corridas dan `ALL IDENTICAL`, también entre Windows y Linux.
+- [x] Test: con un usuario por sesión y muchas réplicas, el intervalo contiene el valor puntual; con sesiones repetidas de los
       mismos usuarios, es más ancho que remuestreando sesiones.
-- [ ] El PR dice cuánto sube el tiempo de la etapa.
+- [x] El PR dice cuánto sube el tiempo de la etapa.
 
 **Spec:** 05 §2, §3, 09 N06. **Depende de:** JA-38.
 
