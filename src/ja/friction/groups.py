@@ -62,12 +62,17 @@ class Coverage:
     stage: str = "friction"
     rows: list[dict[str, object]] = field(default_factory=list[dict[str, object]])
 
-    def included(self, analysis: str, groups: list[Group]) -> Iterator[Group]:
-        """Los grupos que corren `analysis`; registra cada grupo como `included` o `skipped`."""
+    def included(self, analysis: str, groups: list[Group], minimum: tuple[str, int] | None = None) -> Iterator[Group]:
+        """Los grupos que corren `analysis`; registra cada grupo como `included` o `skipped`.
+
+        Sin `minimum`, `ALL` corre siempre y los demás grupos piden `min_segment_sessions`. Con `minimum` (nombre del
+        umbral y valor), todos los grupos lo piden, también `ALL`.
+        """
+        name, floor = minimum or ("min_segment_sessions", self.min_sessions)
         for g in groups:
             n = g.sessions.height
-            ok = g.segment == ALL or n >= self.min_sessions
-            reason = "" if ok else f"{n} sessions < min_segment_sessions {self.min_sessions}"
+            ok = (g.segment == ALL and minimum is None) or n >= floor
+            reason = "" if ok else f"{n} sessions < {name} {floor}"
             self.rows.append(
                 {"journey_id": self.journey_id, "stage": self.stage, "analysis": analysis, "segment": g.segment,
                  "segment_value": g.value, "sessions": n, "status": "included" if ok else "skipped", "reason": reason}

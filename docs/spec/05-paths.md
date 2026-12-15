@@ -65,9 +65,12 @@ Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-m
   ella (en `return`, la sesión completa); una sesión que llega a la meta sin pasar por ninguna página no cuenta. `linear`
   reparte 1 entre las páginas **distintas** de la sesión; las `_content` aplican la misma regla mirando solo las páginas de
   contenido. Cada regla suma 1 por meta y grupo, o es nula si nadie llega.
-- **Intervalos** (`re_low`, `re_high`) por bootstrap: `bootstrap_reps` réplicas, cada fila de transición remuestreada con pesos
-  Dirichlet(conteos + 1) — **bootstrap por usuario** (remuestrear usuarios captura la
-  correlación dentro de sesión y usuario; es más honesto pero más caro). Solo en grupos con ≥ `min_bootstrap_sessions`.
+- **Intervalos** (`re_low`, `re_high`) por **bootstrap de usuario** (N06): `bootstrap_reps` réplicas; cada una sortea con
+  reposición tantos usuarios como tiene el grupo y pesa cada transición por las veces que salió su usuario, así que todas
+  las sesiones de una persona viajan juntas. El intervalo son los percentiles 2.5 y 97.5. Azar de
+  `rng_for(seed, "paths.bootstrap/<meta>/<segmento>=<valor>")`. Solo en grupos con ≥ `min_bootstrap_sessions`; en los
+  demás quedan nulos y `segment_coverage` registra `attribution_bootstrap/<meta>` (y `page_value_bootstrap`) como
+  `skipped`, también para `ALL` si no llega.
 - Si p(meta | Start) = 0 en un grupo, sus efectos son 0 y los shares quedan nulos (no NaN silencioso).
 
 Tabla `attribution` (página × meta × grupo, solo las páginas de la cadena): `sessions_with_state, is_content,
@@ -78,7 +81,7 @@ visitan la página, como `step_metrics.sessions`.
 ## 3. Valor de navegación (todos los journeys, `page_value`)
 
 Lo mismo que el removal effect pero sobre los **pasos esperados por sesión**: cuántos pasos se perderían si la página
-desapareciera (quien iba a ella se va). `depth_loss_steps`, `depth_loss_share` con intervalo bootstrap (`dl_low`, `dl_high`),
+desapareciera (quien iba a ella se va). `depth_loss_steps`, `depth_loss_share` con intervalo bootstrap de usuario (`dl_low`, `dl_high`, como en §2),
 `value_share` entre páginas de contenido (nulo en las demás), `expected_steps_from_start`. Chequeo: pasos esperados desde Start =
 promedio observado (1e-9); si no, la corrida falla, como en Friction. Es la cadena de Friction (04 §7), por grupo y sin meta en la
 clave: una fila por página × grupo. Quitar una página manda a `Exit site` a quien iba a ella: se pierde la probabilidad de
