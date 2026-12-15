@@ -1,0 +1,8 @@
+# Reglas de gitleaks (job `hygiene`): las por defecto, sin los golden master, que guardan hashes sha256 por columna
+# (`"path_key": "<hash>"` parece una clave para la regla generic-api-key).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "golden master: hashes de tablas, no secretos"
+paths = ['''^harness/golden/[a-z0-9_]+/golden\.json$''']
