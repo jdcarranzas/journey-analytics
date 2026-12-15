@@ -14,6 +14,9 @@ import polars as pl
 from ja.builder import BuildResult
 from ja.config import Journey
 from ja.friction.groups import SESSION_KEY, Coverage, Group, per_group
+from ja.friction.markov import chain_steps, journey_terminals
+from ja.paths.attribution import Pages, attribution
+from ja.paths.chain import RETURN_TERMINALS, Flows, return_steps
 from ja.paths.entropy import path_entropy
 from ja.paths.goals import PathGoal, path_goals
 from ja.paths.summary import path_summary
@@ -26,9 +29,10 @@ class PathsResult:
     segment_coverage: pl.DataFrame
     path_summary: pl.DataFrame | None = None  # None sin metas
     path_entropy: pl.DataFrame | None = None
+    attribution: pl.DataFrame | None = None
 
     def tables(self) -> dict[str, pl.DataFrame | None]:
-        return {"path_summary": self.path_summary, "path_entropy": self.path_entropy}
+        return {"path_summary": self.path_summary, "path_entropy": self.path_entropy, "attribution": self.attribution}
 
 
 def run_paths(result: BuildResult, journey: Journey) -> PathsResult:
@@ -49,4 +53,30 @@ def run_paths(result: BuildResult, journey: Journey) -> PathsResult:
 
     summary = by_goal("path_summary", lambda _, g: path_summary(g.sessions, config.thresholds))
     entropy = by_goal("path_entropy", lambda _, g: path_entropy(g.sessions))
-    return PathsResult(coverage.frame(), summary, entropy)
+    credit = by_goal("attribution", lambda goal, g: _attribution(goal, g, runs, journey))
+    return PathsResult(coverage.frame(), summary, entropy, credit)
+
+
+def goal_chain(goal: PathGoal, group_runs: pl.DataFrame, group: Group, journey: Journey) -> tuple[Flows, pl.DataFrame]:
+    """La cadena de la meta en el grupo (D2 para `return`) y sus pasos."""
+    if goal.config.type == "return":
+        reached = group.sessions.filter("reached").select(SESSION_KEY)
+        steps = return_steps(group_runs, reached)
+        return Flows.from_steps(steps, RETURN_TERMINALS), steps
+    steps = chain_steps(group_runs, journey_terminals(journey))
+    return Flows.from_steps(steps, journey_terminals(journey)), steps
+
+
+def not_content(journey: Journey) -> set[str]:
+    """Estructurales, nodos de inicio y terminales (spec 05 §2)."""
+    terminals = {n for nodes in journey.derived.terminals.values() for n in nodes}
+    return {*journey.derived.structural_nodes, *journey.config.sessions.start_at, *terminals}
+
+
+def _attribution(goal: PathGoal, group: Group, runs: pl.DataFrame, journey: Journey) -> pl.DataFrame:
+    group_runs = runs.join(group.keys, on=SESSION_KEY, how="semi")
+    flows, steps = goal_chain(goal, group_runs, group, journey)
+    where = f"{journey.config.journey_id}, {goal.name}, {group.segment} = {group.value}"
+    solution = flows.checked(steps, where)
+    pages = Pages.of(flows, group_runs, not_content(journey), journey.config.thresholds.min_page_sessions)
+    return attribution(flows, solution, pages, group.sessions.height)

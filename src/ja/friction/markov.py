@@ -17,7 +17,7 @@ import numpy as np
 import polars as pl
 from numpy.typing import NDArray
 
-from ja.config import EXIT_SITE, START
+from ja.config import EXIT_SITE, START, Journey
 from ja.stats import absorption
 
 SESSION_KEY = ["user_id", "session_id"]
@@ -41,6 +41,13 @@ class Terminals:
     @property
     def labels(self) -> list[str]:
         return [*dict.fromkeys(self.by_node.values()), EXIT_SITE]
+
+
+def journey_terminals(journey: Journey) -> Terminals:
+    """Los absorbentes del journey (spec 02 §3): la meta primaria, si hay, y `other_terminals`."""
+    goal = journey.config.primary_goal()
+    by_node = {n: label for label, nodes in journey.derived.terminals.items() for n in nodes}
+    return Terminals(by_node, goal.label if goal is not None else None)
 
 
 @dataclass(frozen=True)

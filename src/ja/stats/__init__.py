@@ -4,7 +4,7 @@ from ja.stats.auc import auc_from_counts, auc_from_scores
 from ja.stats.diffs import newcombe_diff, welch_diff
 from ja.stats.entropy import entropy_bits, normalized_entropy, paths_for_share
 from ja.stats.js import js_divergence
-from ja.stats.markov import absorption
+from ja.stats.markov import absorption, with_fundamental
 from ja.stats.poisson import poisson_ci
 from ja.stats.rng import rng_for
 from ja.stats.robust_z import MAD_SCALE, robust_z
@@ -25,4 +25,5 @@ __all__ = [
     "robust_z",
     "welch_diff",
     "wilson",
+    "with_fundamental",
 ]

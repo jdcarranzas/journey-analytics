@@ -17,6 +17,7 @@ from ja.stats import wilson
 from tests.paths.conftest import JOURNEYS, Run
 
 ANY = ThresholdsConfig(min_sessions=1, min_users=1)
+GOAL_TABLES = ("path_summary", "path_entropy", "attribution")
 NO_LOOPS = {"path_steps": 1, "path_revisits": 0, "path_pingpong": 0}
 
 
@@ -83,8 +84,9 @@ def test_sessions_add_up_by_goal_and_group(runs: dict[str, Run], name: str) -> N
     }
     assert {(r[0], r[1], r[2]): r[3] for r in sums.rows()} == expected
     coverage = run.paths.segment_coverage
-    assert set(coverage["analysis"]) == {f"{t}/{goal}" for goal in run.goals for t in ("path_summary", "path_entropy")}
-    assert coverage.filter(pl.col("status") == "included").height == 2 * len(expected)
+    by_goal = coverage.filter(pl.col("analysis").str.contains("/"))  # los análisis por meta
+    assert set(by_goal["analysis"]) == {f"{t}/{goal}" for goal in run.goals for t in GOAL_TABLES}
+    assert by_goal.filter(pl.col("status") == "included").height == len(GOAL_TABLES) * len(expected)
 
 
 def _behavior(*routes: tuple[str, int, int, int]) -> pl.DataFrame:
