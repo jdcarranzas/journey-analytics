@@ -14,6 +14,7 @@ import polars as pl
 from ja.builder import BuildResult
 from ja.config import Journey
 from ja.friction.groups import SESSION_KEY, Coverage, Group, per_group
+from ja.paths.entropy import path_entropy
 from ja.paths.goals import PathGoal, path_goals
 from ja.paths.summary import path_summary
 
@@ -24,9 +25,10 @@ __all__ = ["PathsResult", "run_paths"]
 class PathsResult:
     segment_coverage: pl.DataFrame
     path_summary: pl.DataFrame | None = None  # None sin metas
+    path_entropy: pl.DataFrame | None = None
 
     def tables(self) -> dict[str, pl.DataFrame | None]:
-        return {"path_summary": self.path_summary}
+        return {"path_summary": self.path_summary, "path_entropy": self.path_entropy}
 
 
 def run_paths(result: BuildResult, journey: Journey) -> PathsResult:
@@ -46,4 +48,5 @@ def run_paths(result: BuildResult, journey: Journey) -> PathsResult:
         return pl.concat(frames, how="vertical") if frames else None
 
     summary = by_goal("path_summary", lambda _, g: path_summary(g.sessions, config.thresholds))
-    return PathsResult(coverage.frame(), summary)
+    entropy = by_goal("path_entropy", lambda _, g: path_entropy(g.sessions))
+    return PathsResult(coverage.frame(), summary, entropy)

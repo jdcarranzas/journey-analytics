@@ -7,6 +7,8 @@
 - `efficiency_tier`: `better` si todo el IC (sesiones) queda sobre `base_rate`; `worse` si queda debajo.
 - `efficiency_rank` solo entre elegibles, por `ci_low` desc, `sessions` desc, `path_key`; `volume_rank` por `sessions`
   desc, `path_key`.
+- Comportamiento: promedios por sesión de los pasos de la ruta (D4); `friction` por terciles de `loops_per_session`
+  entre las rutas elegibles (D10), nula en todas si hay menos de 3 (D5).
 """
 
 from __future__ import annotations
@@ -21,12 +23,16 @@ DECIMALS = 10  # sqrt: el IC de 0 de n debe dar 0 exacto, no 1e-17
 SUMMARY_COLUMNS = [
     "path_key", "route_steps", "sessions", "users", "goal_sessions", "goal_rate", "ci_low", "ci_high", "ci_low_users",
     "ci_high_users", "base_rate", "base_rate_same_length", "efficiency_tier", "eligible", "efficiency_rank",
-    "volume_rank", "low_confidence",
+    "volume_rank", "avg_steps", "avg_revisits", "avg_pingpong", "pct_with_loop", "loops_per_session", "friction",
+    "low_confidence",
 ]  # fmt: skip
+MIN_TERCILE_ROUTES = 3
+FRICTION_LEVELS = ("Low", "Medium", "High")
 
 
 def path_summary(sessions: pl.DataFrame, thresholds: ThresholdsConfig) -> pl.DataFrame:
     """`sessions` del grupo con `user_id`, `reached` y las columnas de `session_routes`."""
+    loops = pl.col("path_revisits") + pl.col("path_pingpong")
     routes = (
         sessions.group_by("path_key")
         .agg(
@@ -35,6 +41,11 @@ def path_summary(sessions: pl.DataFrame, thresholds: ThresholdsConfig) -> pl.Dat
             pl.col("user_id").n_unique().cast(pl.Int64).alias("users"),
             pl.col("reached").sum().cast(pl.Int64).alias("goal_sessions"),
             pl.col("user_id").filter("reached").n_unique().cast(pl.Int64).alias("_goal_users"),
+            pl.col("path_steps").mean().alias("avg_steps"),
+            pl.col("path_revisits").mean().alias("avg_revisits"),
+            pl.col("path_pingpong").mean().alias("avg_pingpong"),
+            (loops > 0).mean().alias("pct_with_loop"),
+            loops.mean().alias("loops_per_session"),
         )
         .sort("path_key")
     )
@@ -63,6 +74,7 @@ def path_summary(sessions: pl.DataFrame, thresholds: ThresholdsConfig) -> pl.Dat
     return (
         routes.join(efficiency, on="path_key", how="left")
         .join(volume, on="path_key", how="left")
+        .join(_friction(efficiency.join(routes, on="path_key")), on="path_key", how="left")
         .with_columns(pl.col("base_rate").cast(pl.Float64))
         .select(SUMMARY_COLUMNS)
     )
@@ -76,6 +88,26 @@ def _with_wilson(routes: pl.DataFrame) -> pl.DataFrame:
         "ci_low_users": [lo for lo, _ in by_users], "ci_high_users": [hi for _, hi in by_users],
     }  # fmt: skip
     return routes.with_columns(pl.Series(k, v, dtype=pl.Float64).round(DECIMALS) for k, v in columns.items())
+
+
+def terciles(values: list[float]) -> list[str]:
+    """Low / Medium / High por terciles con rango más cercano: cortes en los valores ⌈n/3⌉ y ⌈2n/3⌉ (ordenados).
+
+    Valores iguales caen siempre en el mismo nivel; con todos iguales, todos son Low.
+    """
+    ordered = sorted(values)
+    n = len(ordered)
+    low, medium = ordered[-(-n // 3) - 1], ordered[-(-2 * n // 3) - 1]
+    return [
+        FRICTION_LEVELS[0] if v <= low else FRICTION_LEVELS[1] if v <= medium else FRICTION_LEVELS[2] for v in values
+    ]
+
+
+def _friction(eligible: pl.DataFrame) -> pl.DataFrame:
+    if eligible.height < MIN_TERCILE_ROUTES:
+        return pl.DataFrame(schema={"path_key": pl.String, "friction": pl.String})
+    levels = terciles(eligible["loops_per_session"].to_list())
+    return eligible.select("path_key", pl.Series("friction", levels, dtype=pl.String))
 
 
 def _rank(routes: pl.DataFrame, order: list[str], name: str) -> pl.DataFrame:
