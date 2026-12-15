@@ -13,7 +13,10 @@ Efectos: un conteo de calidad por clave de `_truth.json` → `quality` (la `note
 número), el día faltante (`is_missing`), el día con pico (`is_anomalous` con `sessions_z` > 3.5) y la semana de deriva
 (`is_drift_week` con `top_drift_node` = la página de origen). Friction (`step_metrics` en `ALL`): la página con costo
 sale `friction_reading = friction` y la página sin costo sale `navigation`. Markov: la página que sube la meta
-(`goal_booster`) tiene el mayor `p_goal` entre las de contenido; su crédito lo verifica Paths.
+(`goal_booster`) tiene el mayor `p_goal` entre las de contenido. Paths (`path_summary` y `attribution` en `ALL`): la
+ruta plantada (`worse_route`) es elegible y `worse` para la meta primaria, o para la primera `return` si no hay
+primaria (D7 de la tanda 05); y la página que sube la meta tiene el mayor `removal_effect_per_reach` entre las de
+contenido (D1).
 """
 
 from __future__ import annotations
@@ -120,6 +123,33 @@ def booster_effect(effect: Row, steps: dict[str, Row]) -> Effect:
     return Effect("goal_booster", "recovered" if top == page else "missed", detail)
 
 
+def worse_route_effect(effect: Row, goal: str | None, summary: dict[tuple[str, str], Row]) -> Effect:
+    """La fila exacta de la ruta plantada es elegible y `worse` (D7 de la tanda 05)."""
+    key = " › ".join(effect["route"])
+    row = summary.get((goal or "", key), {})
+    got = (row.get("eligible"), row.get("efficiency_tier"))
+    detail = f"{goal} · {key}: eligible {got[0]}, efficiency_tier {got[1]}, sessions {row.get('sessions')}"
+    return Effect("worse_route", "recovered" if got == (True, "worse") else "missed", detail)
+
+
+def booster_credit_effect(effect: Row, credit: dict[str, Row]) -> Effect:
+    """La página que sube la meta tiene el mayor `removal_effect_per_reach` entre las de contenido (D1, tanda 05)."""
+    page = effect["page"]
+    content = {s: r["removal_effect_per_reach"] for s, r in credit.items() if r["is_content"]}
+    top = max(sorted(content), key=content.__getitem__, default=None)
+    detail = (
+        f"{page}: removal_effect_per_reach {content.get(page)}, highest content page {top} ({content.get(top or '')})"
+    )
+    return Effect("goal_booster_credit", "recovered" if top == page else "missed", detail)
+
+
+def paths_goal(config: Row) -> str | None:
+    """La meta de la ruta plantada: la primaria, o la primera `return` si no hay."""
+    goals: list[Row] = config.get("goals") or []
+    primary = next((g["name"] for g in goals if g.get("primary") and g["type"] == "reaches_node"), None)
+    return primary or next((g["name"] for g in goals if g["type"] == "return"), None)
+
+
 def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> list[Effect]:
     run_dir = Path(run_dir)
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -138,6 +168,14 @@ def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> 
     out += friction_effects(effects, steps)
     if "goal_booster" in effects:
         out.append(booster_effect(effects["goal_booster"], steps))
+    goal = paths_goal(info["config"])
+    if "worse_route" in effects:
+        summary = {(r["goal"], r["path_key"]): r for r in _rows(tables, "path_summary") if r["segment"] == "ALL"}
+        out.append(worse_route_effect(effects["worse_route"], goal, summary))
+    if "goal_booster" in effects:
+        rows = _rows(tables, "attribution")
+        credit = {r["state"]: r for r in rows if r["segment"] == "ALL" and r["goal"] == goal}
+        out.append(booster_credit_effect(effects["goal_booster"], credit))
     return out
 
 

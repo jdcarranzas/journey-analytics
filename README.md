@@ -33,6 +33,7 @@ uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31     # tabl
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
 uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
+uv run ja verify paths out/eventos                                        # RESULT: 0 DIFFERENCES
 ```
 
 See [`harness/README.md`](harness/README.md) for the regression harness.
@@ -46,12 +47,15 @@ just regression   # only the regression: independent verifiers + golden master +
 
 Unit tests use hand-computed values and hypothesis properties; the synthetic data carries planted quality problems and effects
 with known counts (`harness/synthetic/*_truth.json`); an independent pure-Python
-re-implementation of the Builder, the friction rates and the Markov absorption must agree with the engine; the golden master pins every output table by hash. CI runs
+re-implementation of the Builder, the friction rates, the Markov absorption and the route ranking and page credit must
+agree with the engine; the golden master pins every output table by hash. CI runs
 the shared standard ([`ci-standard`](https://github.com/jdcarranzas/ci-standard), profile tool).
 
 ## Project status
 
 Early development. Done: config, synthetic data with planted truth, Builder, Explore, Friction (depth, friction and its cost,
-engagement, funnels, absorbing Markov chains, page network, step and session scores with out-of-sample validation) and the
-regression harness with its independent verifiers (batches 01–04). Next: Paths, reports and the stage framework. Only
+engagement, funnels, absorbing Markov chains, page network, step and session scores with out-of-sample validation), Paths
+(route ranking with Wilson intervals, path diversity, removal-effect page credit with simple rules for comparison,
+navigation value, user-level bootstrap intervals) and the regression harness with its independent verifiers (batches
+01–05). Next: reports and the stage framework. Only
 synthetic data is used; no real data from any organization.

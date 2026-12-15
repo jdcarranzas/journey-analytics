@@ -182,12 +182,22 @@ def verify_markov_cmd(run_dir: str) -> None:
     raise typer.Exit(code=0 if ok else 1)
 
 
+@verify_app.command("paths")
+def verify_paths_cmd(run_dir: str) -> None:
+    """Recalcula las rutas (`ALL`) y el removal effect de la meta primaria en Python puro y compara: 0 diferencias."""
+    from ja.harness.verifiers.paths import verify_paths
+
+    ok, report = verify_paths(run_dir)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
+
+
 @verify_app.command("truth")
 def verify_truth_cmd(
     run_dir: str,
     truth: Annotated[str | None, typer.Option(help="`_truth.json` (por defecto, junto a la fuente).")] = None,
 ) -> None:
-    """Compara la salida de Explore con la verdad plantada: recovered / masked / missed por efecto."""
+    """Compara la salida con la verdad plantada: recovered / masked / weak / missed por efecto."""
     from ja.harness.verifiers.truth import verify_truth
 
     ok, report, _ = verify_truth(run_dir, truth)
