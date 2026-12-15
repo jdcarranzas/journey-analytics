@@ -10,6 +10,7 @@ from ja.friction.groups import ALL
 from ja.friction.markov import MarkovCheckError, Terminals, chain_steps
 from ja.paths.attribution import Pages, attribution
 from ja.paths.chain import RETURN_TERMINALS, Flows, return_steps
+from ja.paths.rules import RULE_COLUMNS
 from ja.stats import absorption
 from tests.friction.test_edges_funnels import _paths
 from tests.paths.conftest import JOURNEYS, Run
@@ -24,7 +25,7 @@ def _credit(*paths: str, terminals: Terminals = GOAL, not_content: frozenset[str
     steps = chain_steps(runs, terminals)
     flows = Flows.from_steps(steps, terminals)
     pages = Pages.of(flows, runs, set(not_content), 1)
-    return attribution(flows, flows.checked(steps, "test"), pages, len(paths))
+    return attribution(flows, flows.checked(steps, "test"), pages, len(paths), steps)
 
 
 def _removed(paths: tuple[str, ...], page: str) -> float:
@@ -105,3 +106,29 @@ def test_booster_has_the_highest_credit_per_reach(runs: dict[str, Run]) -> None:
     top = content.sort("removal_effect_per_reach", descending=True)["state"][0]
     assert top == "Guía de requisitos"
     assert content.sort("removal_effect", descending=True)["state"][0] == "Detalle"
+
+
+def test_simple_rules_with_three_sessions_by_hand() -> None:
+    # s0: A B A → G · s1: B C → G · s2: A C (no llega) · C no es contenido
+    table = {r["state"]: r for r in _credit("ABAG", "BCG", "AC", not_content=frozenset("C")).to_dicts()}
+    assert [table[s]["first_touch"] for s in "ABC"] == [0.5, 0.5, 0.0]
+    assert [table[s]["last_touch"] for s in "ABC"] == [0.5, 0.0, 0.5]
+    assert [table[s]["linear"] for s in "ABC"] == [0.25, 0.5, 0.25]  # s0 reparte ½ y ½ (A se repite)
+    assert [table[s]["first_touch_content"] for s in "AB"] == [0.5, 0.5]
+    assert [table[s]["last_touch_content"] for s in "AB"] == [0.5, 0.5]  # en s1, sin C, la última es B
+    assert [table[s]["linear_content"] for s in "AB"] == [0.25, 0.75]
+    assert table["C"]["linear_content"] is None
+
+
+def test_rules_are_null_when_nobody_reaches_the_goal() -> None:
+    table = _credit("AB", "C")
+    assert table.select(RULE_COLUMNS).null_count().row(0) == (3,) * 6
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
+def test_each_rule_adds_up_to_one(runs: dict[str, Run], name: str) -> None:
+    table = runs[name].paths.attribution
+    assert table is not None
+    sums = table.group_by("goal", "segment", "segment_value").agg(pl.col(RULE_COLUMNS).sum())
+    for rule in RULE_COLUMNS:
+        assert ((sums[rule] - 1).abs() < 1e-9).all(), rule

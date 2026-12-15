@@ -61,7 +61,10 @@ Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-m
   removal effect alto por ser obligatorios, no por aportar valor.
 - **Reglas simples** para comparar: `first_touch`, `last_touch`, `linear` (+ versiones `_content`). Si coinciden con el removal
   effect, la señal es más robusta. "Solo la última página" (`last_touch_content`) vs el crédito muestra qué páginas hacen su
-  trabajo antes en la visita.
+  trabajo antes en la visita. Se calculan sobre las sesiones cuyo primer absorbente es la meta, con sus páginas antes de
+  ella (en `return`, la sesión completa); una sesión que llega a la meta sin pasar por ninguna página no cuenta. `linear`
+  reparte 1 entre las páginas **distintas** de la sesión; las `_content` aplican la misma regla mirando solo las páginas de
+  contenido. Cada regla suma 1 por meta y grupo, o es nula si nadie llega.
 - **Intervalos** (`re_low`, `re_high`) por bootstrap: `bootstrap_reps` réplicas, cada fila de transición remuestreada con pesos
   Dirichlet(conteos + 1) — **bootstrap por usuario** (remuestrear usuarios captura la
   correlación dentro de sesión y usuario; es más honesto pero más caro). Solo en grupos con ≥ `min_bootstrap_sessions`.

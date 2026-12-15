@@ -79,4 +79,4 @@ def _attribution(goal: PathGoal, group: Group, runs: pl.DataFrame, journey: Jour
     where = f"{journey.config.journey_id}, {goal.name}, {group.segment} = {group.value}"
     solution = flows.checked(steps, where)
     pages = Pages.of(flows, group_runs, not_content(journey), journey.config.thresholds.min_page_sessions)
-    return attribution(flows, solution, pages, group.sessions.height)
+    return attribution(flows, solution, pages, group.sessions.height, steps)
