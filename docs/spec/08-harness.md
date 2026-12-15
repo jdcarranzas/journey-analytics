@@ -28,12 +28,14 @@ columnas extra sin usar, una sesión con dos usuarios, un `event_id` repetido en
 El generador planta **efectos conocidos** y los publica en `harness/synthetic/<journey>_truth.json`, para que los tests verifiquen
 que el motor los recupera:
 
-- una página de contenido que duplica la probabilidad de llegar a la meta (debe tener el mayor crédito de contenido);
+- una página de contenido que duplica la probabilidad de llegar a la meta (debe tener el mayor `p_goal` y el mayor crédito
+  por sesión que la visita, `removal_effect_per_reach`, entre las páginas de contenido; el crédito total crece con el
+  tráfico y no la distingue);
 - una página con ida y vuelta inflada y costo (debe salir como "Posible fricción");
 - una página con ida y vuelta inflada sin costo (debe salir como "Explorando");
 - una semana con un link nuevo (debe salir como semana de deriva);
 - un día con pico de tráfico y un día sin datos;
-- una ruta muy transitada y poco eficiente (debe ser `worse`).
+- una ruta muy transitada y poco eficiente (la fila exacta de la ruta en `path_summary` debe ser elegible y `worse`).
 
 Reglas del generador (v3, JA-16a; v4, JA-24a):
 
@@ -55,12 +57,15 @@ Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que 
 - Friction (JA-24, sobre `step_metrics` en `ALL`): la página con costo (`friction_with_cost`) sale
   `friction_reading = friction` y la página sin costo (`backtrack_without_cost`) sale `navigation`;
 - Markov (JA-32, sobre `step_metrics` en `ALL`): la página que duplica la meta (`goal_booster`, en `eventos`) tiene el mayor
-  `p_goal` entre las páginas de contenido. Que tenga además el mayor crédito lo verifica Paths.
+  `p_goal` entre las páginas de contenido;
+- Paths (JA-40, en `ALL`): la misma página tiene el mayor `removal_effect_per_reach` de `attribution` entre las de
+  contenido para la meta primaria (`goal_booster_credit`), y la ruta plantada (`worse_route`, los 4 journeys) es
+  elegible y `worse` en `path_summary` para la meta primaria o, sin primaria, para la primera `return`.
 
 Cada efecto sale `recovered`, `masked` (la config no permite verlo, p. ej. una deriva hacia una página fuera del tope de
 nodos), `weak` (se ve en la dirección plantada sin llegar a la lectura esperada: la página con costo sale
 `friction_small`) o `missed`. `just regression` falla si alguno sale `missed`; `masked` y `weak` se reportan y se
-cuentan en `metrics.extra.json`. Los demás efectos los verifica Paths en su tanda.
+cuentan en `metrics.extra.json`.
 
 ## 3. Herramientas
 
@@ -70,7 +75,7 @@ cuentan en `metrics.extra.json`. Los demás efectos los verifica Paths en su tan
 | `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
 | `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
-| `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción y del Markov (§4) / verdad plantada (§2.1) |
+| `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov y de Paths (§4) / verdad plantada (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página resumida solo desde su JSON y verifica que muestra el mismo texto y datos que el HTML |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
 | `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
@@ -89,8 +94,11 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 3. Absorción del Markov por eliminación directa de estados (sin la matriz fundamental) en un grafo chico
    (`ja verify markov`, JA-32): desde las rutas de `runs` en la ventana, cortadas en su primer terminal, cada `prob` y
    `expected_steps` de `markov_absorption` en `ALL`. Tolerancia 1e-9.
-4. Wilson, entropía y AUC contra valores calculados a mano en tests unitarios.
-5. Marco de etapas: `consumer_state` y `journey_type` sesión por sesión.
+4. Rutas y crédito (`ja verify paths`, JA-40): desde las rutas de `runs` en la ventana, la clave de ruta, volúmenes, tasas,
+   `base_rate` y `efficiency_tier` de `path_summary` en `ALL` (todas las metas), y el `removal_effect` de la meta primaria
+   quitando cada página de verdad y absorbiendo por eliminación de estados. Tolerancia 1e-9.
+5. Wilson, entropía y AUC contra valores calculados a mano en tests unitarios.
+6. Marco de etapas: `consumer_state` y `journey_type` sesión por sesión.
 
 ## 5. Determinismo (lo que el harness exige)
 

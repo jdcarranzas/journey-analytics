@@ -37,7 +37,7 @@ def _tamper(run: Path, table: str, change: pl.Expr) -> None:
 
 def test_real_run_recovers_everything(eventos: Path) -> None:
     ok, report, effects = verify_truth(eventos)
-    assert ok and report[-1] == "RESULT: 21/21 recovered · 0 masked · 0 weak · 0 missed"
+    assert ok and report[-1] == "RESULT: 23/23 recovered · 0 masked · 0 weak · 0 missed"
     assert {e.effect for e in effects} >= {"missing_day", "spike_day", "drift_week", "quality.null_user_rows",
                                            "friction_with_cost", "backtrack_without_cost", "goal_booster"}  # fmt: skip
 

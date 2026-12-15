@@ -21,6 +21,7 @@ from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
 from ja.harness.verifiers.friction import verify_friction
 from ja.harness.verifiers.markov import verify_markov
+from ja.harness.verifiers.paths import verify_paths
 from ja.harness.verifiers.truth import verify_truth
 
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
@@ -66,7 +67,12 @@ def main() -> int:
         checks: list[tuple[str, Path, Path]] = []
         if args.golden or do_all:
             checks.append(("golden", Path("harness/golden") / journey, first))
-            verifiers = {"builder": verify_builder, "friction": verify_friction, "markov": verify_markov}
+            verifiers = {
+                "builder": verify_builder,
+                "friction": verify_friction,
+                "markov": verify_markov,
+                "paths": verify_paths,
+            }
             for name, verify in verifiers.items():
                 ok, report = verify(first)
                 print(f"== {journey} · verify {name}")

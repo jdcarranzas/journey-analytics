@@ -40,7 +40,8 @@ uv run ja compare out/a out/b --atol 1e-9                                 # tole
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
 uv run ja verify friction out/eventos                                     # RESULT: 0 DIFFERENCES
 uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
-uv run ja verify truth out/eventos                                        # RESULT: 21/21 recovered · 0 masked · 0 weak · 0 missed
+uv run ja verify paths out/eventos                                        # RESULT: 0 DIFFERENCES
+uv run ja verify truth out/eventos                                        # RESULT: 23/23 recovered · 0 masked · 0 weak · 0 missed
 just regression                                                           # verificador + golden + determinismo, 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
@@ -89,9 +90,24 @@ absorción por **eliminación directa de estados**, sin la matriz fundamental. E
 `markov_absorption` en `ALL`: cada probabilidad por terminal y los pasos esperados. Los tests mutan una celda de cada columna
 y quitan un estado, y exigen que lo detecte.
 
+## Verificador independiente de Paths (`ja verify paths <dir>`)
+
+Segunda implementación de las rutas y del crédito (`ja.harness.verifiers.paths`), en Python puro y sin código de
+`ja.paths`. Rehace la ventana y las rutas de cada sesión desde `runs`, y la config desde `run.json`. En `ALL`:
+
+- por meta (la primaria y cada `return`, sin las sesiones censuradas): la clave de cada sesión (descubrimiento sin
+  `key_exclude`, agrupación, colapso, corte con "…") y, por ruta, `route_steps`, `sessions`, `users`, `goal_sessions`,
+  `goal_rate`, `base_rate` y `efficiency_tier`, con su propio Wilson;
+- de la meta primaria, el `removal_effect` de cada página **quitándola de verdad**: lo que iba a ella va a `Exit site`
+  y se vuelve a absorber por eliminación de estados, con las funciones de `ja verify markov`. El motor usa la matriz
+  fundamental: son dos caminos distintos al mismo número.
+
+Exige **0 diferencias** (1e-9) contra `path_summary` y `attribution`. Los tests mutan una celda de cada tabla (`sessions`,
+`goal_rate`, `efficiency_tier`, `removal_effect`) y quitan una ruta, y exigen que lo detecte.
+
 ## Verdad plantada (`ja verify truth <dir>`)
 
-Compara las tablas de Explore y Friction de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
+Compara las tablas de Explore, Friction y Paths de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
 
 | Efecto | Recuperado si |
 |---|---|
@@ -102,6 +118,8 @@ Compara las tablas de Explore y Friction de una corrida con `<fuente>_truth.json
 | `friction_with_cost` | `step_metrics.friction_reading = friction` en `ALL` para la página plantada con costo |
 | `backtrack_without_cost` | `step_metrics.friction_reading = navigation` en `ALL` para la página plantada sin costo |
 | `goal_booster` (solo eventos) | `step_metrics.p_goal` de la página plantada es el mayor entre las páginas de contenido en `ALL` |
+| `goal_booster_credit` (solo eventos) | `attribution.removal_effect_per_reach` de la página plantada es el mayor entre las de contenido (`ALL`, meta primaria) |
+| `worse_route` (los 4) | la fila exacta de la ruta plantada en `path_summary` (`ALL`; meta primaria, o la primera `return`) es elegible y `worse` |
 
 Estados:
 
@@ -113,7 +131,7 @@ Estados:
 
 Código de salida 1 solo si algo sale `missed`.
 
-Resultado actual: **81/81** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
+Resultado actual: **86/86** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
 (−0.37 pasos contra un mínimo de 0.5); el v4 (JA-24a) planta un costo claro: −0.86 pasos, IC −1.07 a −0.66. Antes del
 generador v3, la deriva de `articulos` salía `masked`.
 
@@ -135,7 +153,8 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | verify builder | `RESULT: 0 DIFFERENCES` (incluida la verdad plantada) |
 | verify friction | `RESULT: 0 DIFFERENCES` |
 | verify markov | `RESULT: 0 DIFFERENCES` |
-| verify truth | ningún efecto de Explore ni de Friction `missed` |
+| verify paths | `RESULT: 0 DIFFERENCES` |
+| verify truth | ningún efecto `missed` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
 | determinism | dos corridas seguidas → `ALL IDENTICAL` |
 

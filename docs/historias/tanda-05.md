@@ -155,13 +155,13 @@ ruido.
 confiar en el ranking.
 
 **Criterios de aceptación**
-- [ ] `ja verify paths <dir>`: Python puro, sin código de `ja.paths`. Rehace la clave de ruta, volúmenes, tasas y `efficiency_tier`
+- [x] `ja verify paths <dir>`: Python puro, sin código de `ja.paths`. Rehace la clave de ruta, volúmenes, tasas y `efficiency_tier`
       de `path_summary` en `ALL`, y el `removal_effect` de la primaria quitando cada página y eliminando estados
       (`ja.harness.verifiers.markov`). Exige 0 diferencias.
-- [ ] Tests que mutan una celda de cada tabla y exigen que lo detecte.
-- [ ] `ja verify truth` agrega `worse_route` (los 4 journeys) y el crédito de `goal_booster` según D1 (mayor `removal_effect_per_reach` entre páginas de contenido de `eventos` en `ALL`).
-- [ ] `worse_route` según D7: la fila exacta de la ruta plantada es elegible y `efficiency_tier = worse` en los 4 journeys.
-- [ ] `just regression` corre `verify paths`; `harness/README.md` y spec 08 §2.1 y §4 lo dicen.
+- [x] Tests que mutan una celda de cada tabla y exigen que lo detecte.
+- [x] `ja verify truth` agrega `worse_route` (los 4 journeys) y el crédito de `goal_booster` según D1 (mayor `removal_effect_per_reach` entre páginas de contenido de `eventos` en `ALL`).
+- [x] `worse_route` según D7: la fila exacta de la ruta plantada es elegible y `efficiency_tier = worse` en los 4 journeys.
+- [x] `just regression` corre `verify paths`; `harness/README.md` y spec 08 §2.1 y §4 lo dicen.
 
 **Spec:** 08 §2.1, §4. **Depende de:** JA-39.
 
