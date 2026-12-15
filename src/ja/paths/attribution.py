@@ -18,10 +18,11 @@ import polars as pl
 
 from ja.friction.markov import SESSION_KEY
 from ja.paths.chain import DECIMALS, Flows, Solution, removal
+from ja.paths.rules import RULE_COLUMNS, simple_rules
 
 ATTRIBUTION_COLUMNS = [
     "state", "sessions_with_state", "is_content", "p_goal_from_start", "removal_effect", "removal_share",
-    "content_share", "removal_effect_per_reach",
+    "content_share", "removal_effect_per_reach", *RULE_COLUMNS,
 ]  # fmt: skip
 
 
@@ -56,7 +57,10 @@ class Pages:
         return pl.Series(shares, dtype=pl.Float64)
 
 
-def attribution(flows: Flows, solution: Solution, pages: Pages, group_sessions: int) -> pl.DataFrame:
+def attribution(
+    flows: Flows, solution: Solution, pages: Pages, group_sessions: int, steps: pl.DataFrame
+) -> pl.DataFrame:
+    """Crédito de cada página; `steps` son los pasos de la cadena (para las reglas simples)."""
     goal = flows.goal_column
     assert goal is not None, "attribution necesita una meta"
     p_start = float(solution.probs[0, goal])
@@ -70,4 +74,5 @@ def attribution(flows: Flows, solution: Solution, pages: Pages, group_sessions: 
         pl.Series("removal_effect_per_reach", effects / reach, dtype=pl.Float64),
     )
     floats = ["p_goal_from_start", "removal_effect", "removal_share", "content_share", "removal_effect_per_reach"]
+    frame = simple_rules(steps, flows.terminals.labels[goal], frame)
     return frame.with_columns(pl.col(floats).round(DECIMALS)).select(ATTRIBUTION_COLUMNS)

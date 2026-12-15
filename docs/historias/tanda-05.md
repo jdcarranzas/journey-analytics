@@ -106,10 +106,10 @@ mano con el éxito más allá de la última visitada.
 misma historia.
 
 **Criterios de aceptación**
-- [ ] `first_touch, last_touch, linear` y sus versiones `_content`, sobre las sesiones que logran la meta, con la definición de D6.
-- [ ] Cada regla suma 1 por meta y grupo, o es nula si nadie la logra (test).
-- [ ] El PR muestra en eventos qué páginas tienen crédito alto y `last_touch_content` bajo: trabajan antes en la visita.
-- [ ] Test a mano con 3 sesiones.
+- [x] `first_touch, last_touch, linear` y sus versiones `_content`, sobre las sesiones que logran la meta, con la definición de D6.
+- [x] Cada regla suma 1 por meta y grupo, o es nula si nadie la logra (test).
+- [x] El PR muestra en eventos qué páginas tienen crédito alto y `last_touch_content` bajo: trabajan antes en la visita.
+- [x] Test a mano con 3 sesiones.
 
 **Spec:** 05 §2. **Depende de:** JA-36.
 
