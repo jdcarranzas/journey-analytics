@@ -29,6 +29,7 @@ CORE_TABLES = (
     "session_scores",
     "intent_validation",
     "path_summary",
+    "path_entropy",
 )
 DETAIL_TABLES = (
     "events",

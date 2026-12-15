@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import polars as pl
@@ -9,12 +10,14 @@ import pytest
 
 from ja.config.models import ThresholdsConfig
 from ja.friction.groups import ALL
+from ja.paths.entropy import path_entropy
 from ja.paths.routes import FUNNEL_ONLY
-from ja.paths.summary import path_summary
+from ja.paths.summary import path_summary, terciles
 from ja.stats import wilson
 from tests.paths.conftest import JOURNEYS, Run
 
 ANY = ThresholdsConfig(min_sessions=1, min_users=1)
+NO_LOOPS = {"path_steps": 1, "path_revisits": 0, "path_pingpong": 0}
 
 
 def _sessions(*routes: tuple[str, int, int, int]) -> pl.DataFrame:
@@ -23,7 +26,7 @@ def _sessions(*routes: tuple[str, int, int, int]) -> pl.DataFrame:
     for key, steps, n, wins in routes:
         for i in range(n):
             user = "same" if key.startswith("u:") else f"{key}/{i}"
-            rows.append({"user_id": user, "path_key": key, "route_steps": steps, "reached": i < wins})
+            rows.append({"user_id": user, "path_key": key, "route_steps": steps, "reached": i < wins, **NO_LOOPS})
     return pl.DataFrame(rows)
 
 
@@ -80,5 +83,55 @@ def test_sessions_add_up_by_goal_and_group(runs: dict[str, Run], name: str) -> N
     }
     assert {(r[0], r[1], r[2]): r[3] for r in sums.rows()} == expected
     coverage = run.paths.segment_coverage
-    assert set(coverage["analysis"]) == {f"path_summary/{goal}" for goal in run.goals}
-    assert coverage.filter(pl.col("status") == "included").height == len(expected)
+    assert set(coverage["analysis"]) == {f"{t}/{goal}" for goal in run.goals for t in ("path_summary", "path_entropy")}
+    assert coverage.filter(pl.col("status") == "included").height == 2 * len(expected)
+
+
+def _behavior(*routes: tuple[str, int, int, int]) -> pl.DataFrame:
+    """(ruta, sesiones, pasos, vueltas por sesión): las vueltas son revisitas y la mitad de ellas ping-pong."""
+    rows = [
+        {"user_id": f"{key}/{i}", "path_key": key, "route_steps": 1, "reached": False, "path_steps": steps,
+         "path_revisits": loops, "path_pingpong": loops // 2}
+        for key, n, steps, loops in routes
+        for i in range(n)
+    ]  # fmt: skip
+    return pl.DataFrame(rows)
+
+
+def test_terciles_by_hand() -> None:
+    assert terciles([0.0, 1.0, 2.0]) == ["Low", "Medium", "High"]
+    assert terciles([3.0, 0.0, 2.0, 1.0]) == ["High", "Low", "Medium", "Low"]  # cortes en el 2.º y el 3.º
+    assert terciles([1.0] * 5) == ["Low"] * 5
+
+
+def test_behavior_and_friction() -> None:
+    table = _rows(path_summary(_behavior(("A", 2, 3, 0), ("B", 2, 5, 2), ("C", 2, 4, 4), ("D", 1, 9, 9)), ANY))
+    assert (table["B"]["avg_steps"], table["B"]["avg_revisits"], table["B"]["avg_pingpong"]) == (5.0, 2.0, 1.0)
+    assert (table["B"]["loops_per_session"], table["B"]["pct_with_loop"], table["A"]["pct_with_loop"]) == (
+        3.0,
+        1.0,
+        0.0,
+    )
+    assert [table[k]["friction"] for k in "ABCD"] == ["Low", "Low", "Medium", "High"]
+    few = path_summary(_behavior(("A", 2, 3, 0), ("B", 2, 5, 2)), ANY)
+    assert few["friction"].null_count() == 2  # menos de 3 rutas elegibles
+
+
+def test_entropy_by_group_by_hand() -> None:
+    sessions = _sessions(("A", 1, 2, 2), ("B", 1, 2, 0), ("C", 1, 4, 0), (FUNNEL_ONLY, 0, 9, 9))
+    rows = {r["group"]: r for r in path_entropy(sessions).to_dicts()}
+    assert (rows["all"]["sessions"], rows["all"]["distinct_paths"]) == (8, 3)
+    assert rows["all"]["entropy_bits"] == pytest.approx(1.5)  # ¼, ¼, ½
+    assert rows["all"]["normalized_entropy"] == pytest.approx(1.5 / math.log2(3))
+    assert rows["all"]["paths_for_80pct"] == 3
+    assert (rows["achieved"]["distinct_paths"], rows["achieved"]["entropy_bits"]) == (1, 0.0)
+    assert rows["not_achieved"]["paths_for_80pct"] == 2  # C (4) + B (2) = 6 de 6
+    empty = path_entropy(_sessions(("A", 1, 3, 0)))
+    assert empty.filter(pl.col("group") == "achieved").row(0) == ("achieved", 0, 0, None, None, None)
+
+
+def test_kpi_worse_among_top_five_by_volume(runs: dict[str, Run]) -> None:
+    table = runs["eventos"].paths.path_summary
+    assert table is not None
+    top = table.filter((pl.col("segment") == ALL) & (pl.col("goal") == "registration") & (pl.col("volume_rank") <= 5))
+    assert top.height == 5 and top.filter(pl.col("efficiency_tier") == "worse").height == 4

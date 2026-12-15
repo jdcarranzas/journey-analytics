@@ -69,14 +69,14 @@ con una sólida.
 camino típico o cada quien hace el suyo.
 
 **Criterios de aceptación**
-- [ ] `avg_steps, avg_revisits, avg_pingpong, pct_with_loop, loops_per_session`, medidos según D4.
-- [ ] `friction` (Low / Medium / High) por terciles de `loops_per_session` entre rutas elegibles, con la regla de D5 cuando hay
+- [x] `avg_steps, avg_revisits, avg_pingpong, pct_with_loop, loops_per_session`, medidos según D4.
+- [x] `friction` (Low / Medium / High) por terciles de `loops_per_session` entre rutas elegibles, con la regla de D5 cuando hay
       pocas.
-- [ ] `path_entropy` (core): por meta, grupo y `group` ∈ {all, achieved, not_achieved}, con `ja.stats` (`entropy_bits`,
+- [x] `path_entropy` (core): por meta, grupo y `group` ∈ {all, achieved, not_achieved}, con `ja.stats` (`entropy_bits`,
       `normalized_entropy`, `paths_for_share`).
-- [ ] El KPI "X de las 5 rutas más transitadas rinden peor que el promedio" se puede leer de `volume_rank` y `efficiency_tier`
+- [x] El KPI "X de las 5 rutas más transitadas rinden peor que el promedio" se puede leer de `volume_rank` y `efficiency_tier`
       (test), sin tabla nueva.
-- [ ] Test a mano de la entropía por grupo y de los terciles.
+- [x] Test a mano de la entropía por grupo y de los terciles.
 
 **Spec:** 05 §1.1, §1.2, 09 D10. **Depende de:** JA-34.
 

@@ -29,9 +29,9 @@ Cada análisis se repite **por meta** (la primaria y cada meta `return`) y por g
 | `eligible` | `sessions ≥ min_sessions` **y** `users ≥ min_users` |
 | `efficiency_rank` | Solo elegibles, ordenados por `ci_low` desc (desempate: `sessions` desc, `path_key`). Una ruta chica con suerte no le gana a una grande y sólida |
 | `volume_rank` | Por `sessions` desc (desempate `path_key`) |
-| `avg_steps`, `avg_revisits`, `avg_pingpong`, `pct_with_loop` | Comportamiento en la ruta |
+| `avg_steps`, `avg_revisits`, `avg_pingpong`, `pct_with_loop` | Comportamiento en la ruta: solo los pasos que la forman, con los nodos originales y sin el corte de `max_steps` |
 | `loops_per_session` | Promedio de (revisitas + ping-pong) por sesión |
-| `friction` | Low / Medium / High por **terciles** de `loops_per_session` entre rutas elegibles |
+| `friction` | Low / Medium / High por **terciles** (rango más cercano) de `loops_per_session` entre rutas elegibles; nula con menos de 3 elegibles |
 | `low_confidence` | No elegible |
 
 Para metas `return`, las sesiones censuradas no cuentan.
@@ -41,7 +41,7 @@ KPI de lectura: "X de las 5 rutas más transitadas rinden peor que el promedio".
 ### 1.2 Diversidad (`path_entropy`)
 
 Por meta y grupo, y para `group` ∈ {all, achieved, not_achieved}: `sessions, distinct_paths, entropy_bits, normalized_entropy
-(entropía / log2(distinct_paths)), paths_for_80pct`.
+(entropía / log2(distinct_paths)), paths_for_80pct`. "(funnel only — no discovery)" no cuenta: no es una ruta.
 
 ## 2. Crédito: ¿qué páginas ayudan a llegar a la meta?
 
