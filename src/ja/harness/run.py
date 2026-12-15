@@ -30,6 +30,7 @@ CORE_TABLES = (
     "intent_validation",
     "path_summary",
     "path_entropy",
+    "attribution",
 )
 DETAIL_TABLES = (
     "events",

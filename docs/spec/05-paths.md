@@ -50,6 +50,12 @@ Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-m
 - **Removal effect** de la página X = 1 − p'(meta | Start) / p(meta | Start), donde p' se calcula quitando X: las transiciones
   que iban a X se redirigen a `Exit site`.
 - `removal_share` = removal effect / Σ removal effects.
+- **Removal effect por alcance** (`removal_effect_per_reach`) = removal effect / `session_reach` de la página (sesiones
+  del grupo que la visitan / sesiones del grupo). El removal effect mide cuánto se pierde en total y crece con el tráfico;
+  éste mide cuánto ayuda a quien pasa. Los reportes muestran los dos.
+- **Cadena de una meta `return`:** la sesión completa, sin corte en los terminales y sin las sesiones censuradas; el
+  último paso va a un absorbente `Returned` si la sesión volvió y a `Exit site` si no. Se valida igual que la de la
+  primaria: p(`Returned` | Start) y los pasos desde Start deben dar lo observado.
 - **Crédito de contenido** (`content_share`): el mismo reparto renormalizado **solo entre páginas de contenido**: se excluyen
   pasos estructurales, nodos de inicio, terminales y páginas con < `min_page_sessions`. El muro y el paso 1 del formulario tienen
   removal effect alto por ser obligatorios, no por aportar valor.
@@ -61,8 +67,10 @@ Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-m
   correlación dentro de sesión y usuario; es más honesto pero más caro). Solo en grupos con ≥ `min_bootstrap_sessions`.
 - Si p(meta | Start) = 0 en un grupo, sus efectos son 0 y los shares quedan nulos (no NaN silencioso).
 
-Tabla `attribution` (página × meta × grupo): `sessions_with_state, is_content, p_goal_from_start, removal_effect, re_low, re_high,
-removal_share, content_share, first_touch, last_touch, linear, first_touch_content, last_touch_content, linear_content`.
+Tabla `attribution` (página × meta × grupo, solo las páginas de la cadena): `sessions_with_state, is_content,
+p_goal_from_start, removal_effect, re_low, re_high, removal_share, content_share, removal_effect_per_reach, first_touch,
+last_touch, linear, first_touch_content, last_touch_content, linear_content`. `sessions_with_state` = sesiones del grupo que
+visitan la página, como `step_metrics.sessions`.
 
 ## 3. Valor de navegación (todos los journeys, `page_value`)
 

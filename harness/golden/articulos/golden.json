@@ -3,6 +3,74 @@
   "journey_id": "articulos",
   "now": "2026-07-31 23:59:59.999999",
   "tables": {
+    "attribution": {
+      "rows": 320,
+      "table_hash": "a6b2435b3a2ff3421c77d3444c7db0c3751dbb8f615d5ce131a6b78706bcbb1f",
+      "columns": [
+        [
+          "journey_id",
+          "String"
+        ],
+        [
+          "segment",
+          "String"
+        ],
+        [
+          "segment_value",
+          "String"
+        ],
+        [
+          "goal",
+          "String"
+        ],
+        [
+          "state",
+          "String"
+        ],
+        [
+          "sessions_with_state",
+          "Int64"
+        ],
+        [
+          "is_content",
+          "Boolean"
+        ],
+        [
+          "p_goal_from_start",
+          "Float64"
+        ],
+        [
+          "removal_effect",
+          "Float64"
+        ],
+        [
+          "removal_share",
+          "Float64"
+        ],
+        [
+          "content_share",
+          "Float64"
+        ],
+        [
+          "removal_effect_per_reach",
+          "Float64"
+        ]
+      ],
+      "column_hashes": {
+        "journey_id": "a7321a78729e0764e3c6ac746d16c254296ffcf9c5e3bff0d23b1b1009de22dd",
+        "segment": "2a90dae672f4cdbb4fd32de99de74e2529822a30b4266d7848ee1c66c3382a38",
+        "segment_value": "bd32a72772abaa9b74ec8d9aa2bde426af5c65d2762ade2dcfd57045760cd86f",
+        "goal": "8c57acd48efddf8fb1b9f25deb22f6baf45f3dd57ce93478ff5b6a3799f78190",
+        "state": "daa149330beb9c7bb7b3717ba05c202090ab54547cbda0532db31ba51dbe58cb",
+        "sessions_with_state": "d62d68edbc35a1839dc9621b317343d8dc002b5d5cc3990e2bb0983de226d677",
+        "is_content": "7104d953df48c5d029e9f06b4f1a2f6bb083b3044f7e1b5d334d53f91492d204",
+        "p_goal_from_start": "235706d5f5e6a662e97d895e1e7050de4fbdbf8c6f2a89e783db1ca14266956c",
+        "removal_effect": "32b295392ed32a9b2934948fa8c4204b498d08ce9d7c8e9fefa4f0bdd357c7c3",
+        "removal_share": "32e9c9f4be78bd03a382e8d55386435a85a8d34fb44c514c9125b60d5f60091e",
+        "content_share": "41f9acdb8428672e00e501eca1bbabe1e630f77f34c20100eb1f1131aeff30a4",
+        "removal_effect_per_reach": "48539dfd88062a332c490c307b129d0aad5db62438c929cd25d234dfc7d16084"
+      }
+    },
     "eda_base": {
       "rows": 24863,
       "table_hash": "f688d70ead2901e88ae017856e1308c0c163665695281662f6304db25017589e",
@@ -1666,8 +1734,8 @@
       }
     },
     "segment_coverage": {
-      "rows": 154,
-      "table_hash": "a7036fc75807f0a6c806ba87e27a534e7f20e29ed5eb278e85405222b13c12a9",
+      "rows": 168,
+      "table_hash": "6bbe81acc38b0f46ca969c38ecab4dc75104bab052b850cdd441220d49d853ff",
       "columns": [
         [
           "journey_id",
@@ -1703,14 +1771,14 @@
         ]
       ],
       "column_hashes": {
-        "journey_id": "2ff6aa568fd426483c8ff1813e29167a7d426da2ea1138e76d6a2642aefebf1c",
-        "stage": "72aef9d2a2a5e33420cc7c3d68f48129e1bb6d5244bc489ddfeb46fa30b45206",
-        "analysis": "bd55991247fe437a7b874aeb722ba6f3c7b1d23212c47ff10df22a65bf84ba13",
-        "segment": "8d3591206714f6226031dd8622688aee9607fd626fb7b758e850882951075d61",
-        "segment_value": "44e0c7c8a0a3091225e687c2ac228042556240f0c4648a5230f87f409fe6026e",
-        "sessions": "8164f2b52a3220d5f891db08e0105c67b48b3036bf4ae5c310a6e2fb7d0c5255",
-        "status": "f498ac5059cb49de8413e6755fd8246d540aad08cc8aa77c93086adb76f9c977",
-        "reason": "95ebbfc3bf2a191da345bfbc186de1e6f1bc6d8ee6986a03676efd966fda99da"
+        "journey_id": "b18e12be984c4d7a9b00877f522d458e5678380831860f8e8b7e5562884b78b2",
+        "stage": "48b4eaf7263c0f2aa28a2c1768e020d306551f9e2117a4c0ee4649e56f169c6e",
+        "analysis": "8d02ce06d1b563312024d182e38c5b3bfe01a6d8580eb123ccf440daf74f3720",
+        "segment": "76a8739daebef0225462a1cbb455e03f40d7f691e16b1868cbc58fe49de85793",
+        "segment_value": "be7e3436ef8190d32344e3780565539a34599a06aef457fb0ebf06c66ad8713d",
+        "sessions": "eae9ef2f0d2624e0ff3343622e87db46a7b89b6fdeb3499240a3b20609ab7d4b",
+        "status": "aca61ab69d747f4a149cb3121534aa433a22f03aed0ead4b8dc6ac9c67daefd7",
+        "reason": "f35d906ac72f6b1e62b0c8dbafa60c3499b1d010f764fd2861ff17e4b9f69e23"
       }
     },
     "session_friction": {

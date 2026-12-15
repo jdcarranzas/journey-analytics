@@ -33,6 +33,7 @@ from ja.friction.markov import (
     chain_steps,
     check_chain,
     fit_chain,
+    journey_terminals,
     markov_absorption,
     observed,
     page_absorption,
@@ -183,9 +184,7 @@ class Context:
 
     @property
     def terminals(self) -> Terminals:
-        goal = self.journey.config.primary_goal()
-        by_node = {n: label for label, nodes in self.journey.derived.terminals.items() for n in nodes}
-        return Terminals(by_node, goal.label if goal is not None else None)
+        return journey_terminals(self.journey)
 
     @property
     def not_linkable(self) -> list[str]:

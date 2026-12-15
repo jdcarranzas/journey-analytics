@@ -88,13 +88,13 @@ camino típico o cada quien hace el suyo.
 mano con el éxito más allá de la última visitada.
 
 **Criterios de aceptación**
-- [ ] Cadena por meta: la primaria usa la de JA-25 y las `return` la de D2, con la misma validación obligatoria desde `Start`.
-- [ ] `attribution` (core, página × meta × grupo): `sessions_with_state, is_content, p_goal_from_start, removal_effect,
+- [x] Cadena por meta: la primaria usa la de JA-25 y las `return` la de D2, con la misma validación obligatoria desde `Start`.
+- [x] `attribution` (core, página × meta × grupo): `sessions_with_state, is_content, p_goal_from_start, removal_effect,
       removal_share, content_share, removal_effect_per_reach` (D1: `removal_effect` ÷ `session_reach` de la página; "ayuda a quien
       pasa", separado de "ayuda mucho porque pasan muchos").
-- [ ] `is_content` = sin estructurales, nodos de inicio, terminales ni páginas con menos de `min_page_sessions`.
-- [ ] Si p(meta | `Start`) = 0, los efectos son 0 y los shares, nulos.
-- [ ] Test a mano en un grafo chico: el removal effect coincide con quitar la página de verdad y volver a resolver.
+- [x] `is_content` = sin estructurales, nodos de inicio, terminales ni páginas con menos de `min_page_sessions`.
+- [x] Si p(meta | `Start`) = 0, los efectos son 0 y los shares, nulos.
+- [x] Test a mano en un grafo chico: el removal effect coincide con quitar la página de verdad y volver a resolver.
 
 **Spec:** 05 §2, 09 D11. **Depende de:** JA-35.
 
