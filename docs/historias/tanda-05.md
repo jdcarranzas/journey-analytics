@@ -51,13 +51,13 @@ recorrido.
 con una sólida.
 
 **Criterios de aceptación**
-- [ ] `path_summary` (core, ruta × meta × grupo): `path_key, route_steps, sessions, users, goal_sessions, goal_rate`, Wilson por
+- [x] `path_summary` (core, ruta × meta × grupo): `path_key, route_steps, sessions, users, goal_sessions, goal_rate`, Wilson por
       sesiones (`ci_low`, `ci_high`) y por usuarios (`ci_low_users`, `ci_high_users`).
-- [ ] `base_rate` (sin "funnel only"), `base_rate_same_length` y `efficiency_tier` (`better` / `similar` / `worse`).
-- [ ] `eligible`, `low_confidence`, `efficiency_rank` (solo elegibles, por `ci_low`) y `volume_rank`, con los desempates de la spec.
-- [ ] "(funnel only — no discovery)" se reporta, sin ranking ni peso en la base.
-- [ ] Propiedad: Σ `sessions` por meta y grupo = sesiones del grupo que cuentan para la meta.
-- [ ] Test a mano: una ruta chica con 100 % no le gana a una grande y sólida.
+- [x] `base_rate` (sin "funnel only"), `base_rate_same_length` y `efficiency_tier` (`better` / `similar` / `worse`).
+- [x] `eligible`, `low_confidence`, `efficiency_rank` (solo elegibles, por `ci_low`) y `volume_rank`, con los desempates de la spec.
+- [x] "(funnel only — no discovery)" se reporta, sin ranking ni peso en la base.
+- [x] Propiedad: Σ `sessions` por meta y grupo = sesiones del grupo que cuentan para la meta.
+- [x] Test a mano: una ruta chica con 100 % no le gana a una grande y sólida.
 
 **Spec:** 05 §1.1, 09 D07–D09. **Depende de:** JA-33.
 
