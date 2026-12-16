@@ -36,7 +36,15 @@
           "elements": [
             {
               "type": "chart",
-              "data": {"x": ["2026-05-03", "2026-05-04", "2026-05-05"], "y": [63, 103, 7892], "expected": [70.5, 83.25, 90.0]},
+              "data": {
+                "x_name": "Day",
+                "x": ["2026-05-03", "2026-05-04", "2026-05-05"],
+                "series": [
+                  {"name": "Sessions", "values": [63, 103, 7892], "displays": ["63", "103", "7,892"]},
+                  {"name": "Expected level", "values": [70.5, 83.25, 90.0], "displays": ["70.5", "83.3", "90.0"]}
+                ],
+                "marks": ["2026-05-05"]
+              },
               "refs": [
                 {"key": "explore.daily_sessions", "where": {}, "value": [63, 103, 7892]},
                 {"key": "explore.daily_expected", "where": {}, "value": [70.5, 83.25, 90.0]}

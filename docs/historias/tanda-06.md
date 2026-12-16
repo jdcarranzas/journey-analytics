@@ -74,13 +74,13 @@ de una página diga de dónde sale y la UI lo encuentre por una llave estable.
 **Como** lector, **quiero** una página autocontenida que se abra sin internet, **para** compartirla como un archivo.
 
 **Criterios de aceptación**
-- [ ] `render(report) -> str`: HTML autocontenido, sin fuentes ni scripts externos, con los tokens de estilo en un solo
+- [x] `render(report) -> str`: HTML autocontenido, sin fuentes ni scripts externos, con los tokens de estilo en un solo
       lugar (`ja.reports.style`, D2). Anatomía de spec 07 §4.1: encabezado → KPIs → "What we see" → tarjetas → pie.
-- [ ] Gráficos en SVG inline (D3), con `<title>` y los datos crudos de la serie en el JSON. Cada gráfico tiene una tabla
+- [x] Gráficos en SVG inline (D3), con `<title>` y los datos crudos de la serie en el JSON. Cada gráfico tiene una tabla
       equivalente para lectores de pantalla.
-- [ ] El HTML lleva su JSON embebido (`<script type="application/json">`, que no se ejecuta). `ja rebuild-check <dir>`
+- [x] El HTML lleva su JSON embebido (`<script type="application/json">`, que no se ejecuta). `ja rebuild-check <dir>`
       vuelve a renderizar cada página **solo desde ese JSON** y exige el mismo HTML byte por byte.
-- [ ] Test: renderizar el JSON de ejemplo de JA-41 da un HTML que contiene cada texto y cada valor formateado del JSON;
+- [x] Test: renderizar el JSON de ejemplo de JA-41 da un HTML que contiene cada texto y cada valor formateado del JSON;
       cambiar un valor del JSON embebido hace fallar `rebuild-check`.
 
 **Spec:** 07 §4, 08 §3. **Depende de:** JA-41.

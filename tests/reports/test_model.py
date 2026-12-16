@@ -102,7 +102,7 @@ def test_trace_catches_a_changed_or_unbacked_number() -> None:
         "kpis.0.refs.0 (explore.unusual_days): la tabla da 1, el JSON dice 2"
     ]
     unbacked = copy.deepcopy(example())
-    unbacked["blocks"][0]["cards"][0]["elements"][0]["data"]["y"][0] = 64
+    unbacked["blocks"][0]["cards"][0]["elements"][0]["data"]["series"][0]["values"][0] = 64
     assert trace(load_report(unbacked), TABLES) == [
         "blocks.0.cards.0.elements.0: el número 64.0 no sale de ninguna de sus refs"
     ]

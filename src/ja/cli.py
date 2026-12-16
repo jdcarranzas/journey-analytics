@@ -145,6 +145,22 @@ def golden(run_dir: str, golden_dir: str) -> None:
     typer.echo(f"escrito {write_golden(run_dir, golden_dir).as_posix()}")
 
 
+@app.command("rebuild-check")
+def rebuild_check_cmd(directory: str) -> None:
+    """Reconstruye cada página HTML de la carpeta solo desde su JSON embebido y exige el mismo HTML byte por byte."""
+    from ja.reports.render import rebuild_check
+
+    results = rebuild_check(directory)
+    for name, ok, detail in results:
+        typer.echo(f"{'OK' if ok else 'DIFF'} {name}: {detail}")
+    bad = sum(not ok for _, ok, _ in results)
+    if not results:
+        typer.echo(f"RESULT: no hay páginas en {directory}")
+    else:
+        typer.echo("RESULT: ALL IDENTICAL" if bad == 0 else f"RESULT: {bad} PAGE(S) DIFFER")
+    raise typer.Exit(code=0 if results and bad == 0 else 1)
+
+
 verify_app = typer.Typer(help="Verificadores independientes (spec 08 §4).", no_args_is_help=True)
 app.add_typer(verify_app, name="verify")
 
