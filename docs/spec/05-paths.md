@@ -31,7 +31,7 @@ Cada análisis se repite **por meta** (la primaria y cada meta `return`) y por g
 | `volume_rank` | Por `sessions` desc (desempate `path_key`) |
 | `avg_steps`, `avg_revisits`, `avg_pingpong`, `pct_with_loop` | Comportamiento en la ruta: solo los pasos que la forman, con los nodos originales y sin el corte de `max_steps` |
 | `loops_per_session` | Promedio de (revisitas + ping-pong) por sesión |
-| `friction` | Low / Medium / High por **terciles** (rango más cercano) de `loops_per_session` entre rutas elegibles; nula con menos de 3 elegibles |
+| `friction` | Low / Medium / High por **terciles** (rango más cercano) de `loops_per_session` entre rutas elegibles; nula con menos de 3 elegibles o si `loops_per_session` no varía entre ellas (p. ej. todas en 0) |
 | `low_confidence` | No elegible |
 
 Para metas `return`, las sesiones censuradas no cuentan.
@@ -57,7 +57,8 @@ Sobre la cadena de Markov de primer orden ([04 §7](04-friction.md#7-cadena-de-m
   último paso va a un absorbente `Returned` si la sesión volvió y a `Exit site` si no. Se valida igual que la de la
   primaria: p(`Returned` | Start) y los pasos desde Start deben dar lo observado.
 - **Crédito de contenido** (`content_share`): el mismo reparto renormalizado **solo entre páginas de contenido**: se excluyen
-  pasos estructurales, nodos de inicio, terminales y páginas con < `min_page_sessions`. El muro y el paso 1 del formulario tienen
+  pasos estructurales, nodos de inicio, terminales, las cubetas `nodes.other_label` y `_MISSING` (no son páginas que alguien
+  pueda mejorar) y páginas con < `min_page_sessions`. El muro y el paso 1 del formulario tienen
   removal effect alto por ser obligatorios, no por aportar valor.
 - **Reglas simples** para comparar: `first_touch`, `last_touch`, `linear` (+ versiones `_content`). Si coinciden con el removal
   effect, la señal es más robusta. "Solo la última página" (`last_touch_content`) vs el crédito muestra qué páginas hacen su
@@ -82,7 +83,7 @@ visitan la página, como `step_metrics.sessions`.
 
 Lo mismo que el removal effect pero sobre los **pasos esperados por sesión**: cuántos pasos se perderían si la página
 desapareciera (quien iba a ella se va). `depth_loss_steps`, `depth_loss_share` con intervalo bootstrap de usuario (`dl_low`, `dl_high`, como en §2),
-`value_share` entre páginas de contenido (nulo en las demás), `expected_steps_from_start`. Chequeo: pasos esperados desde Start =
+`value_share` entre páginas de contenido, como en §2 (nulo en las demás), `expected_steps_from_start`. Chequeo: pasos esperados desde Start =
 promedio observado (1e-9); si no, la corrida falla, como en Friction. Es la cadena de Friction (04 §7), por grupo y sin meta en la
 clave: una fila por página × grupo. Quitar una página manda a `Exit site` a quien iba a ella: se pierde la probabilidad de
 pasar por ella por los pasos esperados desde ella.

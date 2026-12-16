@@ -132,3 +132,15 @@ def test_each_rule_adds_up_to_one(runs: dict[str, Run], name: str) -> None:
     sums = table.group_by("goal", "segment", "segment_value").agg(pl.col(RULE_COLUMNS).sum())
     for rule in RULE_COLUMNS:
         assert ((sums[rule] - 1).abs() < 1e-9).all(), rule
+
+
+def test_other_and_missing_buckets_are_not_content(runs: dict[str, Run]) -> None:
+    """ "Other" y `_MISSING` son cubetas, no páginas que alguien pueda mejorar (JA-40a)."""
+    run = runs["articulos"]
+    buckets = [run.journey.config.nodes.resolved_other_label(), "_MISSING"]
+    credit, value = run.paths.attribution, run.paths.page_value
+    assert credit is not None and value is not None
+    rows = credit.filter(pl.col("state").is_in(buckets))
+    assert set(rows["state"]) == set(buckets)
+    assert not rows["is_content"].any() and rows["content_share"].null_count() == rows.height
+    assert value.filter(pl.col("state").is_in(buckets))["value_share"].is_null().all()

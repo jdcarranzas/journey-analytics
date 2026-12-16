@@ -117,6 +117,8 @@ def test_behavior_and_friction() -> None:
     assert [table[k]["friction"] for k in "ABCD"] == ["Low", "Low", "Medium", "High"]
     few = path_summary(_behavior(("A", 2, 3, 0), ("B", 2, 5, 2)), ANY)
     assert few["friction"].null_count() == 2  # menos de 3 rutas elegibles
+    flat = path_summary(_behavior(("A", 2, 3, 0), ("B", 2, 5, 0), ("C", 2, 4, 0)), ANY)
+    assert flat["friction"].null_count() == 3  # sin variación en loops_per_session (JA-40a)
 
 
 def test_entropy_by_group_by_hand() -> None:

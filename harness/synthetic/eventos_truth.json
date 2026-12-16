@@ -47,7 +47,7 @@
     {
       "id": "goal_booster",
       "page": "Guía de requisitos",
-      "expect": "mayor crédito de contenido (content_share) para la meta primaria",
+      "expect": "mayor p_goal entre las páginas de contenido (step_metrics, ALL) y mayor removal_effect_per_reach entre las de contenido (attribution, ALL, meta primaria)",
       "observed": {
         "sessions_with_page": 1185,
         "goal_rate_with_page": 0.091139,
@@ -96,7 +96,7 @@
         "Buscador",
         "Resultados"
       ],
-      "expect": "efficiency_tier = worse para la meta primaria (ruta de descubrimiento que empieza así)",
+      "expect": "la fila exacta de la ruta en path_summary (ALL, meta primaria) es elegible y efficiency_tier = worse",
       "observed": {
         "sessions": 2164,
         "goal_rate": 0.004159,

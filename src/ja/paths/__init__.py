@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import polars as pl
 
 from ja.builder import BuildResult
-from ja.config import Journey
+from ja.config import MISSING, Journey
 from ja.friction.groups import SESSION_KEY, Coverage, Group, journey_groups, per_group
 from ja.friction.markov import chain_steps, journey_terminals
 from ja.paths.attribution import Pages, attribution
@@ -93,9 +93,10 @@ def goal_chain(goal: PathGoal, group_runs: pl.DataFrame, group: Group, journey: 
 
 
 def not_content(journey: Journey) -> set[str]:
-    """Estructurales, nodos de inicio y terminales (spec 05 §2)."""
+    """Estructurales, nodos de inicio, terminales y las cubetas "Other" y `_MISSING` (spec 05 §2)."""
     terminals = {n for nodes in journey.derived.terminals.values() for n in nodes}
-    return {*journey.derived.structural_nodes, *journey.config.sessions.start_at, *terminals}
+    buckets = {journey.config.nodes.resolved_other_label(), MISSING}
+    return {*journey.derived.structural_nodes, *journey.config.sessions.start_at, *terminals, *buckets}
 
 
 def _page_value(group: Group, runs: pl.DataFrame, journey: Journey, boot: Bootstrap | None) -> pl.DataFrame:

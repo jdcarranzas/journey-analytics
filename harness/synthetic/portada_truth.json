@@ -85,7 +85,7 @@
         "Portada",
         "Ofertas"
       ],
-      "expect": "efficiency_tier = worse para la meta return_30d (ruta exacta)",
+      "expect": "la fila exacta de la ruta en path_summary (ALL, primera meta return) es elegible y efficiency_tier = worse",
       "observed": {
         "sessions": 959,
         "return_30d_rate": 0.082377,
