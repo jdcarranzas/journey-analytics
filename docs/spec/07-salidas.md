@@ -73,11 +73,11 @@ Por journey y etapa (`explore`, `friction`, `paths`):
 
 ### 4.1 Reglas de la página resumida
 
-- **Una pregunta por página**, escrita arriba:
-  - Explore: "¿Podemos confiar en los datos y quién visita?"
-  - Friction: "¿Hasta dónde llega la gente y dónde se atasca?"
-  - Paths: "¿Qué rutas y páginas van de la mano con el éxito?"
-- **Máximo tres elementos primero**; lo demás es detalle.
+- **Una pregunta por página**, escrita arriba (en inglés, fija por etapa):
+  - Explore: "Can we trust the data, and who visits?"
+  - Friction: "How far do people get, and where do they get stuck?"
+  - Paths: "Which routes and pages go hand in hand with success?"
+- **Máximo tres elementos primero** (tres tarjetas); lo demás es detalle, en el reporte completo.
 - Anatomía, en orden: encabezado (ventana, sesiones, usuarios, dónde empiezan las sesiones, qué significa éxito) → KPIs (máx. 4:
   etiqueta, valor, subtexto con comparación) → "Lo que vemos" (máx. 4 oraciones numeradas + etiqueta "Descriptive only") →
   tarjetas → pie.
@@ -95,18 +95,42 @@ Por journey y etapa (`explore`, `friction`, `paths`):
 ```json
 {
   "schema": "ja-report/1",
-  "header": { "journey_id": "...", "stage": "friction", "question": "...", "context": ["..."], "updated": "YYYY-MM-DD" },
-  "kpis": [ { "key": "...", "label": "...", "value": 0.0, "display": "...", "sub": "..." } ],
-  "see": [ { "text": "...", "metric": "..." } ],
+  "header": { "journey_id": "...", "stage": "friction", "page": "summary | full", "question": "...", "context": ["..."],
+              "updated": "YYYY-MM-DD" },
+  "kpis": [ { "key": "...", "label": "...", "value": 0.0, "display": "...", "sub": "...", "refs": [ref] } ],
+  "see": [ { "text": "...", "metric": "...", "refs": [ref] } ],
   "blocks": [ { "layout": "pair | full", "cards": [ { "key": "...", "title": "...", "subtitle": "...",
-                "elements": [ { "type": "chart | bars | pairs | health | table | note | text", "data": {} } ] } ] } ],
+                "elements": [ { "type": "chart | bars | pairs | health | table | note | text", "data": {},
+                                "refs": [ref] } ] } ] } ],
   "foot": "..."
 }
 ```
 
+`ref` = `{ "key": "<métrica del catálogo>", "where": { "<columna>": valor o [valores] }, "value": ... }`: de dónde sale un
+número. En un KPI, `refs[0]` es su valor y las demás, su comparación. Modelo pydantic en `ja.reports.model` (claves
+desconocidas = error); `header.updated` = `data_end` de la corrida.
+
+- **Procedencia:** `trace` vuelve a sacar cada `ref` de las tablas de la corrida y exige el mismo valor; además, cada
+  número de un KPI o de los `data` de un elemento debe ser el valor de una de sus `refs`.
+- Reglas que se validan sin datos: máx. 4 KPIs, 4 oraciones y, en `page = summary`, 3 tarjetas; la pregunta es la fija de
+  la etapa; toda `key`/`metric` está en el catálogo y sus `where` usan solo los filtros que el catálogo permite.
+- **Números** (`ja.reports.fmt`, una sola función): porcentaje pegado con 1 decimal, 2 bajo 1 % ("3.3%", "0.21%"); miles
+  con coma ("7,892"); pasos con 2 decimales; intervalos "95% CI 2.9–3.7%"; nulo = "n/a".
 - Cada gráfico lleva los **datos crudos** (series y ejes), no solo la imagen.
 - **El HTML se genera desde el JSON**, no al revés: la página debe poder reconstruirse solo con el JSON (lo verifica el harness).
 - Cada KPI, oración y tarjeta lleva un `key`/`metric` estable que apunta a una métrica del catálogo, para que la UI y las vistas
   combinadas lo encuentren.
 - Estilo visual: el de la página de portafolio (tokens de color y tipografía en un solo lugar). No hay fuentes ni scripts
   externos: todo inline.
+
+### 4.3 Catálogo de métricas (`ja.reports.catalog`)
+
+Cada `key`: tabla, columna, agregación (`value` = la única fila del filtro, `count`, `sum`, `max`, `min`, `list` en el
+orden de una columna), filtros permitidos y formato. Una `key` fuera del catálogo es error.
+
+| `key` | Tabla · columna | Agregación | Filtros | Formato |
+|---|---|---|---|---|
+| `explore.daily_sessions` | `eda_daily` · `sessions` | `list` por `date` | – | int |
+| `explore.daily_expected` | `eda_daily` · `sessions_expected` | `list` por `date` | – | num |
+| `explore.unusual_days` | `eda_daily` · `date` | `count` | `is_anomalous`, `is_missing` | int |
+| `explore.checks_to_review` | `eda_data_card` · `check` | `count` | `status` | int |

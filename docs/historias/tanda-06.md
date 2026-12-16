@@ -54,15 +54,15 @@ dicen nada, **para** que las páginas resumidas de esta tanda partan de tablas l
 de una página diga de dónde sale y la UI lo encuentre por una llave estable.
 
 **Criterios de aceptación**
-- [ ] Paquete `ja.reports`. Modelo pydantic de `ja-report/1` (spec 07 §4.2): `header`, `kpis` (máx. 4), `see` (máx. 4
+- [x] Paquete `ja.reports`. Modelo pydantic de `ja-report/1` (spec 07 §4.2): `header`, `kpis` (máx. 4), `see` (máx. 4
       oraciones), `blocks` → `cards` → `elements` con `type` ∈ {chart, bars, pairs, health, table, note, text}.
       Claves desconocidas = error, como en la config.
-- [ ] Catálogo `ja.reports.catalog` según D1: cada `key` apunta a tabla, columna, filtro (meta, grupo) y formato. Un KPI,
+- [x] Catálogo `ja.reports.catalog` según D1: cada `key` apunta a tabla, columna, filtro (meta, grupo) y formato. Un KPI,
       oración o tarjeta con una `key` que no está en el catálogo es error.
-- [ ] Reglas de la página resumida que se pueden validar sin datos (spec 07 §4.1): máximo 4 KPIs, 4 oraciones, 3
+- [x] Reglas de la página resumida que se pueden validar sin datos (spec 07 §4.1): máximo 4 KPIs, 4 oraciones, 3
       elementos primero; `question` fija por etapa.
-- [ ] Formato de números según D5, en una sola función (`ja.reports.fmt`), con tests a mano.
-- [ ] Test: un JSON de ejemplo escrito a mano valida; uno con una `key` fuera del catálogo o 5 KPIs falla con un mensaje
+- [x] Formato de números según D5, en una sola función (`ja.reports.fmt`), con tests a mano.
+- [x] Test: un JSON de ejemplo escrito a mano valida; uno con una `key` fuera del catálogo o 5 KPIs falla con un mensaje
       que dice qué campo.
 
 **Spec:** 07 §4.1, §4.2. **Depende de:** JA-40a.
