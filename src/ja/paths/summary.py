@@ -8,7 +8,8 @@
 - `efficiency_rank` solo entre elegibles, por `ci_low` desc, `sessions` desc, `path_key`; `volume_rank` por `sessions`
   desc, `path_key`.
 - Comportamiento: promedios por sesión de los pasos de la ruta (D4); `friction` por terciles de `loops_per_session`
-  entre las rutas elegibles (D10), nula en todas si hay menos de 3 (D5).
+  entre las rutas elegibles (D10), nula en todas si hay menos de 3 (D5) o si `loops_per_session` no varía entre
+  ellas: sin variación los terciles no dicen nada (JA-40a).
 """
 
 from __future__ import annotations
@@ -104,7 +105,7 @@ def terciles(values: list[float]) -> list[str]:
 
 
 def _friction(eligible: pl.DataFrame) -> pl.DataFrame:
-    if eligible.height < MIN_TERCILE_ROUTES:
+    if eligible.height < MIN_TERCILE_ROUTES or eligible["loops_per_session"].n_unique() == 1:
         return pl.DataFrame(schema={"path_key": pl.String, "friction": pl.String})
     levels = terciles(eligible["loops_per_session"].to_list())
     return eligible.select("path_key", pl.Series("friction", levels, dtype=pl.String))

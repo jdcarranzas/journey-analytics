@@ -37,7 +37,10 @@ def _booster(spec: JourneySpec, sessions: list[Session]) -> dict[str, Any] | Non
     return {
         "id": "goal_booster",
         "page": spec.booster,
-        "expect": "mayor crédito de contenido (content_share) para la meta primaria",
+        "expect": (
+            "mayor p_goal entre las páginas de contenido (step_metrics, ALL) y mayor removal_effect_per_reach "
+            "entre las de contenido (attribution, ALL, meta primaria)"
+        ),
         "observed": {
             "sessions_with_page": len(with_page),
             "goal_rate_with_page": rate_with,
@@ -124,7 +127,7 @@ def _worse_route(spec: JourneySpec, sessions: list[Session]) -> dict[str, Any] |
         metric = "goal_rate"
         rate_on = _rate(sum(s.achieved for s in on_route), len(on_route))
         rate_all = _rate(sum(s.achieved for s in sessions), len(sessions))
-        expect = "efficiency_tier = worse para la meta primaria (ruta de descubrimiento que empieza así)"
+        expect = "la fila exacta de la ruta en path_summary (ALL, meta primaria) es elegible y efficiency_tier = worse"
     else:
         returned = _returned(sessions)
         on_idx = [i for i, s in enumerate(sessions) if tuple(s.steps) == worse.route]
@@ -132,7 +135,9 @@ def _worse_route(spec: JourneySpec, sessions: list[Session]) -> dict[str, Any] |
         metric = "return_30d_rate"
         rate_on = _rate(sum(returned[i] for i in on_idx), len(on_idx))
         rate_all = _rate(sum(returned), len(sessions))
-        expect = "efficiency_tier = worse para la meta return_30d (ruta exacta)"
+        expect = (
+            "la fila exacta de la ruta en path_summary (ALL, primera meta return) es elegible y efficiency_tier = worse"
+        )
     return {
         "id": "worse_route",
         "route": list(worse.route),

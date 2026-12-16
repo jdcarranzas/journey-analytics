@@ -36,13 +36,13 @@ Reglas que valen para toda la tanda (las de las tandas anteriores siguen):
 dicen nada, **para** que las páginas resumidas de esta tanda partan de tablas limpias.
 
 **Criterios de aceptación**
-- [ ] `is_content` excluye `nodes.other_label` y `_MISSING` en `attribution` y `page_value`: son cubetas, no páginas que alguien
+- [x] `is_content` excluye `nodes.other_label` y `_MISSING` en `attribution` y `page_value`: son cubetas, no páginas que alguien
       pueda mejorar. Spec 05 §2 y §3 lo dicen.
-- [ ] `friction` de rutas queda nulo, además de con menos de 3 elegibles (D5 de la tanda 05), cuando `loops_per_session` no
+- [x] `friction` de rutas queda nulo, además de con menos de 3 elegibles (D5 de la tanda 05), cuando `loops_per_session` no
       varía entre las rutas elegibles (p. ej. todas en 0); el PR muestra cuántas filas pasan de `Low` a nulo por journey.
-- [ ] El texto `expect` de `goal_booster` y `worse_route` en `_truth.json` dice lo que se verifica (D1 y D7 de la tanda 05);
+- [x] El texto `expect` de `goal_booster` y `worse_route` en `_truth.json` dice lo que se verifica (D1 y D7 de la tanda 05);
       los parquet conservan su hash.
-- [ ] Golden actualizado solo en `attribution`, `page_value` y `path_summary`; la verdad plantada sigue 86/86.
+- [x] Golden actualizado solo en `attribution`, `page_value` y `path_summary`; la verdad plantada sigue 86/86.
 
 **Spec:** 05 §1.1, §2, §3. **Depende de:** tanda 05.
 

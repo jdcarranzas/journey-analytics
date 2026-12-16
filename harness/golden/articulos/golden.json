@@ -5,7 +5,7 @@
   "tables": {
     "attribution": {
       "rows": 320,
-      "table_hash": "d7d98f9df859b41fb49136accbc1ead1e8a17113d91c6d36d45e405c46fa58df",
+      "table_hash": "3398bc162f989520a86c6fc86c327c5e52391a68d2d8556555f4b926239bf85c",
       "columns": [
         [
           "journey_id",
@@ -95,20 +95,20 @@
         "goal": "8c57acd48efddf8fb1b9f25deb22f6baf45f3dd57ce93478ff5b6a3799f78190",
         "state": "daa149330beb9c7bb7b3717ba05c202090ab54547cbda0532db31ba51dbe58cb",
         "sessions_with_state": "d62d68edbc35a1839dc9621b317343d8dc002b5d5cc3990e2bb0983de226d677",
-        "is_content": "7104d953df48c5d029e9f06b4f1a2f6bb083b3044f7e1b5d334d53f91492d204",
+        "is_content": "bd4dd684f27462033a7aec32610378106d26408fc1cd79545d014af28c16e17d",
         "p_goal_from_start": "235706d5f5e6a662e97d895e1e7050de4fbdbf8c6f2a89e783db1ca14266956c",
         "removal_effect": "32b295392ed32a9b2934948fa8c4204b498d08ce9d7c8e9fefa4f0bdd357c7c3",
         "re_low": "430645b8b1448cc08f7270184aaa644af019a1017a83168d30bd053e6953a56c",
         "re_high": "430645b8b1448cc08f7270184aaa644af019a1017a83168d30bd053e6953a56c",
         "removal_share": "32e9c9f4be78bd03a382e8d55386435a85a8d34fb44c514c9125b60d5f60091e",
-        "content_share": "41f9acdb8428672e00e501eca1bbabe1e630f77f34c20100eb1f1131aeff30a4",
+        "content_share": "f9fb181c09eab36fc819a6cba86dff291e17e6462e930fb2986e820ca106154f",
         "removal_effect_per_reach": "48539dfd88062a332c490c307b129d0aad5db62438c929cd25d234dfc7d16084",
         "first_touch": "2ebd4f3e6336117173106a29ae65467127856265db25f2a5ed4aea700ed131c3",
         "last_touch": "fe0668f49357e73cf941338ade08539afe268361830770fae99f03f6c20bac76",
         "linear": "9216222d5e51d8c7a88203b7fb8bb2529fc9c234ce7170bb7c1bd5d79144a341",
-        "first_touch_content": "d6149ba3746dfddc81e72664c407b58f3d5eb3943f1cc98983d2f559fdd71b54",
-        "last_touch_content": "4dbf7a651282ce403553c697c156e0edfc94a230aa90bd573c9af41aeddb025a",
-        "linear_content": "a9ccfd3d71fe4ef815de2efb0829499d6902fd1657e8707a1e51c1638548ca3b"
+        "first_touch_content": "e64284c391650d6396152b4ba50663f890a3e57eb55609ce6effa0f715854dec",
+        "last_touch_content": "7075e7ad49d68d4f5613a2477127916763869d897d0c5706563efd8951a875a2",
+        "linear_content": "2b33ee461af6f6078834418946731eac87885593621b79e418b83c0e0c96ce20"
       }
     },
     "eda_base": {
@@ -1506,7 +1506,7 @@
     },
     "page_value": {
       "rows": 416,
-      "table_hash": "4e1965abdbcb8c210890cf8ab6ecab7480db586cb83df2b07aef0ba6ba418142",
+      "table_hash": "7caa4b5389fcc2a3a4bfa2a7d29ccda855f8c4d694292b7d375775f08d32445f",
       "columns": [
         [
           "journey_id",
@@ -1558,7 +1558,7 @@
         "depth_loss_share": "ea9b9f7e352d315b144ffae4fc2120b9676a14657043330cc915677905723011",
         "dl_low": "18da86c64f7e880b7c368aed88b3f045cfd14e11746fac2875120397a099e1ca",
         "dl_high": "7ff9b1cfc3222f1ba6671156dfae52d92fdbdbe51f1152097351624893f73823",
-        "value_share": "f84b47d546cb8c5473434cd38e87d5817fd7bd0893507487bb4a1443e427f59e",
+        "value_share": "75071e474051203ab59da007be7fb76b248bbd04d9a73830e484a5311d94652b",
         "expected_steps_from_start": "2397412a7411c9fbbb01b06b3eede7a545713f426f6304bfdd4fa2c1c5b5748c"
       }
     },
