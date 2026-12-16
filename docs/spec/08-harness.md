@@ -76,7 +76,7 @@ cuentan en `metrics.extra.json`.
 | `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
 | `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov y de Paths (§4) / verdad plantada (§2.1) |
-| `ja rebuild-check <dir>` | Reconstruye cada página resumida solo desde su JSON y verifica que muestra el mismo texto y datos que el HTML |
+| `ja rebuild-check <dir>` | Reconstruye cada página HTML de la carpeta solo desde su JSON embebido y exige el mismo HTML byte por byte (`RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`) |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
 | `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
 | `--seq <archivo.json>` | Lista de sobreescrituras corridas una tras otra sobre la misma salida, p. ej. `[{"source":{"date_end":"2026-05-01"}},{},{}]` = una semana anterior, la actual, la actual otra vez |

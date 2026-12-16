@@ -120,8 +120,27 @@ desconocidas = error); `header.updated` = `data_end` de la corrida.
 - **El HTML se genera desde el JSON**, no al revés: la página debe poder reconstruirse solo con el JSON (lo verifica el harness).
 - Cada KPI, oración y tarjeta lleva un `key`/`metric` estable que apunta a una métrica del catálogo, para que la UI y las vistas
   combinadas lo encuentren.
-- Estilo visual: el de la página de portafolio (tokens de color y tipografía en un solo lugar). No hay fuentes ni scripts
-  externos: todo inline.
+- Estilo visual: el de la página de portafolio, con los tokens en un solo lugar (`ja.reports.style`): modo oscuro de base
+  (fondo `#141414`, tinta `#ECE9E3`, tenue `#A3A69C`, superficie `#3B3B46`, acento `#8B88FF`, líneas `#2E2E2C`),
+  semánticos de lectura `bad`, `warn`, `mute` (la etiqueta siempre va en texto) y `@media print` en claro. Títulos en
+  Newsreader, texto en Inter, datos en JetBrains Mono, **sin descargarlas**: se cae al respaldo del sistema. Texto normal
+  ≥ 4.5:1 sobre el fondo; sobre la superficie solo va la tinta (la tenue da 4.47:1). No hay fuentes ni scripts externos:
+  todo inline.
+- **Render** (`ja.reports.render.render`): encabezado → KPIs → "What we see" (con "Descriptive only") → tarjetas → pie.
+  El HTML lleva su JSON en `<script type="application/json" id="ja-report">` (no se ejecuta); `ja rebuild-check <dir>`
+  renderiza cada página solo desde ese JSON y exige el mismo HTML byte por byte.
+- **`data` por tipo de elemento:**
+
+  | `type` | `data` |
+  |---|---|
+  | `chart` | `x_name`, `x` (etiquetas), `series`: [{`name`, `values`, `displays`}], `marks` (valores de `x` resaltados). SVG inline con `<title>` y una tabla equivalente oculta para lectores de pantalla |
+  | `bars` | `rows`: [{`label`, `value`, `display`, `tag`, `tone`}] |
+  | `pairs` | `label`, `names` (las dos columnas), `rows`: [{`label`, `displays`, `tag`, `tone`}] |
+  | `health` | `status` (ok · warn · fail), `headline`, `rows`: [{`label`, `status`, `display`}] |
+  | `table` | `columns`, `numeric`, `rows` (celdas ya formateadas), `low` (filas `low_confidence`, en tenue) |
+  | `note`, `text` | `text` |
+
+  `tone` ∈ {`bad`, `warn`, `mute`, `ok`} elige el color de la etiqueta.
 
 ### 4.3 Catálogo de métricas (`ja.reports.catalog`)
 
