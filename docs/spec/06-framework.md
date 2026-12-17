@@ -82,6 +82,15 @@ Precisiones (D4 de la tanda 07):
   una sola lectura con `quick_answer = false`, o de dos lecturas sin avanzar con `explore_min_pages` = 3.
 - **Visitas fuera del marco:** `journey_type` nulo.
 
+Lo aprendido en la tanda 07 (guia, generador v5):
+
+- **Los nombres de `stages`, `lateral`, `states`, `start_state` y `next_action_state` llegan al lector** (página del
+  marco, `framework_summary.category`): van en inglés, como el resto del texto de los reportes.
+- **Friction es rara si nadie la planta:** 0.22 % de las visitas del marco en guia. El generador no planta retrocesos
+  entre etapas, así que el tipo no tiene verdad plantada todavía (propuesta de la tanda 08).
+- **Una etapa de entrada con base chica puede dar tasas extremas** (Decide: 24 visitas, 100 % llega a la acción
+  siguiente). La página la marca `small` y no la usa en el rango del KPI ni en "What we see".
+
 ## 4. Salidas
 
 Columnas en `sessions`: `entry_group, entry_stage, max_stage, stage_gain, stage_moves_back, read_pages, reached_next_action,
@@ -116,6 +125,8 @@ Lo que muestran:
 - **¿Llegan más lejos cuando vuelven?** Usuarios con más de una visita que no llegaron a la acción en la primera: % cuyas visitas
   posteriores alcanzan un estado más lejano.
 - Por modo de asistencia: % de sesiones, % que llega a la acción siguiente, % que vuelve.
+
+La página del marco (pregunta, KPIs, tarjetas) está en la spec 07 §4.3; su verificador independiente, en la spec 08 §4.
 
 ## 5. Cuidados de lectura
 
