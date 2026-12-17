@@ -78,11 +78,11 @@ Revisión hecha con capturas en Chrome a 1300 px de ancho de las tres páginas d
 contar qué clase de visitas tiene el tema.
 
 **Criterios de aceptación**
-- [ ] `sessions.journey_type` con las reglas de la spec 06 §3, en ese orden (gana la primera), con las precisiones de D4.
-- [ ] `quick_answer = false` saca la regla Quick answer: esas visitas caen en la siguiente que cumplan (o quedan sin tipo,
+- [x] `sessions.journey_type` con las reglas de la spec 06 §3, en ese orden (gana la primera), con las precisiones de D4.
+- [x] `quick_answer = false` saca la regla Quick answer: esas visitas caen en la siguiente que cumplan (o quedan sin tipo,
       según D4).
-- [ ] Toda visita del marco tiene exactamente un tipo; las que no tocan el marco quedan nulas.
-- [ ] Tests a mano: una visita por regla y una que cumple dos (gana la primera).
+- [x] Toda visita del marco tiene exactamente un tipo; las que no tocan el marco quedan nulas.
+- [x] Tests a mano: una visita por regla y una que cumple dos (gana la primera).
 
 **Spec:** 06 §3. **Depende de:** JA-48.
 

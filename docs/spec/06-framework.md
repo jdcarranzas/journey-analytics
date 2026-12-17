@@ -72,6 +72,16 @@ Se evalúa en este orden; gana la primera regla que se cumple:
 | Exploratory | Avanza a una etapa posterior o lee ≥ `explore_min_pages` páginas del marco |
 | Quick answer | Lee una página y nada más (si `quick_answer` es true) |
 
+Precisiones (D4 de la tanda 07):
+
+- **Friction:** `stage_moves_back` ≥ `friction_min_backtracks` y `stage_gain` ≤ 0 (un `stage_gain` nulo cuenta como 0).
+- **Unresolved:** `read_pages` = 0.
+- **Exploratory:** `stage_gain` > 0 o `read_pages` ≥ `explore_min_pages`.
+- **Quick answer:** `read_pages` = 1, si no fue Exploratory.
+- **Toda visita del marco tiene exactamente un tipo:** la que no cumple ninguna regla queda `Unresolved`; es el caso de
+  una sola lectura con `quick_answer = false`, o de dos lecturas sin avanzar con `explore_min_pages` = 3.
+- **Visitas fuera del marco:** `journey_type` nulo.
+
 ## 4. Salidas
 
 Columnas en `sessions`: `entry_group, entry_stage, max_stage, stage_gain, stage_moves_back, read_pages, reached_next_action,
