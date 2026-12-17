@@ -87,4 +87,4 @@ def test_friction_truth_statuses() -> None:
 
 def test_real_run_truth_includes_friction(guia: Path) -> None:
     ok, report, _ = verify_truth(guia)
-    assert ok and report[-1] == "RESULT: 21/21 recovered · 0 masked · 0 weak · 0 missed"
+    assert ok and report[-1] == "RESULT: 23/23 recovered · 0 masked · 0 weak · 0 missed"

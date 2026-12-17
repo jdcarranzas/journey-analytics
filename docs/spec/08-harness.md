@@ -37,7 +37,11 @@ que el motor los recupera:
 - un día con pico de tráfico y un día sin datos;
 - una ruta muy transitada y poco eficiente (la fila exacta de la ruta en `path_summary` debe ser elegible y `worse`).
 
-Reglas del generador (v3, JA-16a; v4, JA-24a):
+- Marco de etapas (v5, JA-50, solo guia): la acción siguiente pesa 2.5× en la sesión que entra por una etapa avanzada
+  (debe llegar más a la acción siguiente que quien entra por la primera etapa, con el IC entero por encima en
+  `framework_summary`) y 2.5× después de pasar por el asistente (`hybrid` debe llegar más que `content`, igual).
+
+Reglas del generador (v3, JA-16a; v4, JA-24a; v5, JA-50):
 
 - Un efecto plantado tiene que poder verse con la config del journey: toda página de la que depende queda dentro del
   tope de nodos (el generador falla si no).
@@ -45,7 +49,10 @@ Reglas del generador (v3, JA-16a; v4, JA-24a):
 - El día faltante es pérdida de datos: sus visitas se descartan. Un efecto que nadie plantó (como el rebote del día
   siguiente) es un error del generador.
 - El costo plantado supera con margen el mínimo de la lectura (04 §3.2). El v4 lo corrige en `portada`: el IC 95 %
-  completo de `friction_cost_steps` queda bajo −0.5.
+  completo de `friction_cost_steps` queda bajo −0.5. El v5 hace lo mismo en guia (Glosario, salida × 10): al
+  cambiar el azar de guia, su costo había quedado en −0.43 pasos.
+- El v5 solo cambia guia: sin marco, el generador no saca ni un número al azar de más (los otros 3 parquet son iguales,
+  test de hash).
 
 Así el proyecto se valida con evidencia: el motor encuentra lo que sabemos que está ahí.
 
@@ -75,7 +82,7 @@ cuentan en `metrics.extra.json`.
 | `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
 | `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla y, salvo `--skip-reports`, el contenido de las páginas resumidas: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. 5 ejemplos) y de páginas que difieren |
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo, pieza por pieza (`header`, `kpis.N`, `see.N`, `blocks.B.cards.C`, `foot`); cada lado es una corrida (`reports/*.json`) o un golden (hashes). `RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`, con hasta 5 valores cambiados entre dos corridas |
-| `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov y de Paths (§4) / verdad plantada (§2.1) |
+| `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify framework <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov, de Paths y del marco (§4) / verdad plantada (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página HTML de la carpeta solo desde su JSON embebido y exige el mismo HTML byte por byte (`RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`) |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
 | `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
@@ -98,7 +105,10 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
    `base_rate` y `efficiency_tier` de `path_summary` en `ALL` (todas las metas), y el `removal_effect` de la meta primaria
    quitando cada página de verdad y absorbiendo por eliminación de estados. Tolerancia 1e-9.
 5. Wilson, entropía y AUC contra valores calculados a mano en tests unitarios.
-6. Marco de etapas: `consumer_state` y `journey_type` sesión por sesión.
+6. Marco de etapas (`ja verify framework`, JA-50): desde los pasos de `runs` con su tiempo, las columnas de etapa y
+   `journey_type` de cada sesión (toda la historia) y, en `ALL` sobre la ventana, cada fila de `framework_summary` y
+   la de `framework_returns`, con su propio Wilson. `just regression` lo corre en guia (el único journey con marco).
+   Tolerancia 1e-9.
 
 ## 5. Determinismo (lo que el harness exige)
 

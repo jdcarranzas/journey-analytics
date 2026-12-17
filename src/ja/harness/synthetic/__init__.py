@@ -24,7 +24,8 @@ from ja.stats import rng_for
 # 2: quality.same_second_same_state_rows observable (JA-11, D4); parquet iguales.
 # 3: el día faltante descarta sus visitas; deriva de articulos dentro del tope; páginas plantadas validadas (JA-16a).
 # 4: costo de volver más fuerte en portada (JA-24a); los otros 3 parquet son iguales.
-GENERATOR_VERSION = 4
+# 5: efectos del marco de etapas en guia (JA-50, D1); los otros 3 parquet son iguales.
+GENERATOR_VERSION = 5
 DEFAULT_SEED = 20261210
 DEFAULT_BASE_DATE = date(2026, 3, 1)
 DEFAULT_DAYS = 153  # 2026-03-01 … 2026-07-31

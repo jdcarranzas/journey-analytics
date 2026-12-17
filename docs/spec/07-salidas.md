@@ -35,6 +35,8 @@ Formato: parquet en `<output.dir>/tables/<journey_id>/<tabla>.parquet` (o un arc
 | `path_summary` | ruta × meta × grupo | Paths | foto semanal |
 | `attribution` | página × meta × grupo | Paths | foto semanal |
 | `path_entropy` | meta × grupo × group | Paths | foto semanal |
+| `framework_summary` | vista × categoría × grupo (journeys con marco) | Framework | foto semanal |
+| `framework_returns` | grupo (journeys con marco) | Framework | foto semanal |
 
 ### 1.3 Tablas de detalle (`persist = full`)
 

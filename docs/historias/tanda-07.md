@@ -94,19 +94,19 @@ contar qué clase de visitas tiene el tema.
 segmentos y saber que el motor encuentra lo que está plantado.
 
 **Criterios de aceptación**
-- [ ] Tablas de D2 por grupo (`ALL`, segmentos, `visit_type`), registradas en `segment_coverage` con `stage = framework`:
+- [x] Tablas de D2 por grupo (`ALL`, segmentos, `visit_type`), registradas en `segment_coverage` con `stage = framework`:
       - sesiones en el marco y su % del total;
       - distribución de `journey_type`, `consumer_state` y `assist_mode`;
       - % que llega a la acción siguiente por etapa de entrada y por modo de asistencia (con % que vuelve);
       - "¿Llegan más lejos cuando vuelven?" (usuarios con más de una visita que no llegaron en la primera).
-- [ ] Cada tasa con su Wilson; los grupos o categorías bajo `min_segment_sessions` quedan `low_confidence`.
-- [ ] Generador v5 (solo `guia`, D1) con dos efectos plantados en `guia_truth.json`, y `ja verify truth` los exige:
+- [x] Cada tasa con su Wilson; los grupos o categorías bajo `min_segment_sessions` quedan `low_confidence`.
+- [x] Generador v5 (solo `guia`, D1) con dos efectos plantados en `guia_truth.json`, y `ja verify truth` los exige:
       - quien entra por una etapa avanzada llega más a la acción siguiente (todo el IC sobre el de la primera etapa);
       - el modo `hybrid` llega más a la acción siguiente que `content` (todo el IC por encima).
-- [ ] **Verificador independiente** `ja verify framework <dir>` (Python puro, sin código de `ja.framework`): recalcula
+- [x] **Verificador independiente** `ja verify framework <dir>` (Python puro, sin código de `ja.framework`): recalcula
       desde `runs` las columnas de JA-48 y JA-49 y las tasas de `ALL`; exige 0 diferencias. `just regression` lo corre
       en guia.
-- [ ] Golden: cambian las tablas de guia (datos v5) y se agregan las del marco; los otros 3 journeys, `ALL IDENTICAL`.
+- [x] Golden: cambian las tablas de guia (datos v5) y se agregan las del marco; los otros 3 journeys, `ALL IDENTICAL`.
       La verdad plantada sigue completa (86 + los nuevos).
 
 **Spec:** 06 §4, 08 §2.1, §4. **Depende de:** JA-49.

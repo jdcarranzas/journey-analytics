@@ -1,6 +1,6 @@
 {
   "journey_id": "eventos",
-  "generator_version": 4,
+  "generator_version": 5,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,

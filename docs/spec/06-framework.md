@@ -87,7 +87,28 @@ Precisiones (D4 de la tanda 07):
 Columnas en `sessions`: `entry_group, entry_stage, max_stage, stage_gain, stage_moves_back, read_pages, reached_next_action,
 next_action_step, consumer_state, journey_type, assist_mode`.
 
-Vistas:
+Vistas (D2 de la tanda 07): dos tablas por grupo (`ALL`, segmentos, `visit_type`) sobre las sesiones de la ventana,
+registradas en `segment_coverage` con `stage = framework`. Cada tasa con su Wilson 95 % y `low_confidence` si su base
+queda bajo `min_segment_sessions`.
+
+- **`framework_summary`** (formato largo): `view, category, sessions, base_sessions, share, ci_low, ci_high,
+  low_confidence`. Las categorías van siempre, también en 0 (con `share` e IC nulos si la base es 0):
+
+  | `view` | Categorías | `sessions` / `base_sessions` |
+  |---|---|---|
+  | `in_framework` | `in_framework` | sesiones en el marco / sesiones del grupo |
+  | `journey_type` | los 5 tipos | del tipo / en el marco |
+  | `consumer_state` | `start_state`, los de `states`, `next_action_state` | en el estado / en el marco |
+  | `assist_mode` | `content`, `assistant`, `hybrid`, `none` | en el modo / en el marco |
+  | `next_action_by_entry_stage` | las etapas de la escalera | llegan a la acción siguiente / entran por la etapa |
+  | `next_action_by_assist_mode` | los 4 modos | llegan a la acción siguiente / en el modo |
+  | `return_by_assist_mode` | los 4 modos | vuelven / en el modo sin censura (la primera meta `return`; sin ella, `returned_30d`) |
+
+- **`framework_returns`**: `users, users_further, share, ci_low, ci_high, low_confidence`. Usuarios con más de una visita
+  del marco en el grupo cuya primera visita no llegó a la acción siguiente, y cuántos alcanzan en una visita posterior
+  un estado más lejano (`start_state` < `states` en el orden de la config < `next_action_state`).
+
+Lo que muestran:
 
 - Sesiones en el marco y su % del total.
 - Distribución de `journey_type` y de `consumer_state`.

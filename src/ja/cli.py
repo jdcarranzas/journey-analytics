@@ -220,6 +220,16 @@ def verify_paths_cmd(run_dir: str) -> None:
     raise typer.Exit(code=0 if ok else 1)
 
 
+@verify_app.command("framework")
+def verify_framework_cmd(run_dir: str) -> None:
+    """Recalcula las columnas del marco por sesión y sus vistas (`ALL`) en Python puro y compara: 0 diferencias."""
+    from ja.harness.verifiers.framework import verify_framework
+
+    ok, report = verify_framework(run_dir)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
+
+
 @verify_app.command("truth")
 def verify_truth_cmd(
     run_dir: str,

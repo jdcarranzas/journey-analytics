@@ -146,6 +146,44 @@ def _worse_route(spec: JourneySpec, sessions: list[Session]) -> dict[str, Any] |
     }
 
 
+def _framework(spec: JourneySpec, sessions: list[Session]) -> list[dict[str, Any]]:
+    fw = spec.framework
+    if fw is None:
+        return []
+
+    def rate(group: list[Session]) -> dict[str, Any]:
+        return {
+            "sessions": len(group),
+            "next_action_rate": _rate(sum(fw.next_action in s.steps for s in group), len(group)),
+        }
+
+    advanced = [s for s in sessions if s.steps[0] in fw.advanced_entries]
+    baseline = [s for s in sessions if s.steps[0] == fw.baseline_entry]
+    assisted = [s for s in sessions if fw.assistant in s.steps]
+    others = [s for s in sessions if fw.assistant not in s.steps]
+    return [
+        {
+            "id": "framework_entry",
+            "pages": list(fw.advanced_entries),
+            "baseline_page": fw.baseline_entry,
+            "next_action": fw.next_action,
+            "factor": fw.entry_factor,
+            "expect": "en framework_summary (ALL, next_action_by_entry_stage) el IC de la etapa de la primera página "
+            "avanzada queda entero sobre el IC de la etapa de baseline_page",
+            "observed": {"advanced": rate(advanced), "baseline": rate(baseline)},
+        },
+        {
+            "id": "framework_hybrid",
+            "assistant": fw.assistant,
+            "next_action": fw.next_action,
+            "factor": fw.assistant_factor,
+            "expect": "en framework_summary (ALL, next_action_by_assist_mode) el IC de hybrid queda entero sobre el de "
+            "content",
+            "observed": {"with_assistant": rate(assisted), "without_assistant": rate(others)},
+        },
+    ]
+
+
 def planted_effects(spec: JourneySpec, sessions: list[Session], cal: Calendar) -> list[dict[str, Any]]:
     """Efectos de spec 08 §2.1 de este journey, con lo observado (sin censura, toda la historia)."""
     ordered = sorted(sessions, key=lambda s: (s.user, s.start))
@@ -156,4 +194,4 @@ def planted_effects(spec: JourneySpec, sessions: list[Session], cal: Calendar) -
         _drift(spec, ordered, cal),
         _worse_route(spec, ordered),
     ]
-    return [e for e in effects if e is not None] + _calendar_effects(ordered, cal)
+    return [e for e in effects if e is not None] + _framework(spec, ordered) + _calendar_effects(ordered, cal)
