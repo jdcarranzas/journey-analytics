@@ -2082,7 +2082,7 @@
     },
     "sessions": {
       "rows": 12692,
-      "table_hash": "a212e1c677101c37f52e4f295e1f4642d7d1664c0d40d7d1c3a19577872eb891",
+      "table_hash": "c0ea75c8b3e1364dbbd088d194f755e5c3cb6e54e925ebafd6274a99d940bdea",
       "columns": [
         [
           "journey_id",
@@ -2255,6 +2255,10 @@
         [
           "assist_mode",
           "String"
+        ],
+        [
+          "journey_type",
+          "String"
         ]
       ],
       "column_hashes": {
@@ -2300,7 +2304,8 @@
         "reached_next_action": "80cc101479ecf1290dadd3cea51c2b6ec79ae30b60fbb7f3467d4a3642185b3b",
         "next_action_step": "9b07c4eda73056a9a074637e3235be192e19efbe945a9a73c258202e0f4e3b7f",
         "consumer_state": "87df272c6f64550f021e355537f8978b4a5cce882395abd4098f9e83301b635d",
-        "assist_mode": "1afeec07ca5ee55471bf0be78eec63e17f3329e5c4c497b270324fcec87b9e69"
+        "assist_mode": "1afeec07ca5ee55471bf0be78eec63e17f3329e5c4c497b270324fcec87b9e69",
+        "journey_type": "776cec70be3f00ae8c546bef3cfe5ba9b25725317fb3176af4b7978a026fd5ee"
       }
     },
     "step_metrics": {

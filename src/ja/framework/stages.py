@@ -17,6 +17,7 @@ marco.
 - `consumer_state`: `next_action_state` si llegó a la acción siguiente; si no, el estado de `states` que contiene
   `max_stage` (el primero en el orden de la config); si no, `start_state`.
 - `assist_mode`: `content` (lectura sin asistente), `assistant` (asistente sin lectura), `hybrid` (los dos), `none`.
+- `journey_type`: ver `ja.framework.types`.
 
 Las visitas que no tocan ningún nodo del marco quedan con todas estas columnas nulas.
 """
@@ -26,6 +27,7 @@ from __future__ import annotations
 import polars as pl
 
 from ja.config.models import FrameworkConfig
+from ja.framework.types import journey_type
 
 KEY = ["journey_id", "user_id", "session_id"]
 COLUMNS = [
@@ -39,6 +41,7 @@ COLUMNS = [
     "next_action_step",
     "consumer_state",
     "assist_mode",
+    "journey_type",
 ]
 
 
@@ -114,6 +117,7 @@ def stage_columns(runs: pl.DataFrame, fw: FrameworkConfig) -> pl.DataFrame:
             .then(pl.lit("assistant"))
             .otherwise(pl.lit("none")),
         )
+        .with_columns(journey_type(fw))
         .select(*KEY, *COLUMNS)
         .sort(KEY)
         .collect()

@@ -39,7 +39,7 @@ def test_enters_by_a_lateral_group() -> None:
     row = _by_session(_runs(s=[("L", 60), ("X", 10), ("B", 45)]))["s"]
     assert row == {"entry_group": "Side", "entry_stage": "S2", "max_stage": "S2", "stage_gain": 0,
                    "stage_moves_back": 0, "read_pages": 2, "reached_next_action": 0, "next_action_step": None,
-                   "consumer_state": "Know", "assist_mode": "content"}  # fmt: skip
+                   "consumer_state": "Know", "assist_mode": "content", "journey_type": "Exploratory"}  # fmt: skip
 
 
 def test_jumps_two_stages() -> None:
