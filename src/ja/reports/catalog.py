@@ -1,4 +1,4 @@
-"""Catálogo de métricas de los reportes (D1 de la tanda 06, spec 07 §4.3).
+"""Catálogo de métricas de los reportes (D1 de la tanda 06, spec 07 §4.4).
 
 Cada `key` dice de qué tabla y columna sale un número, con qué filtros se puede pedir, cómo se agrega y con qué formato
 se muestra. Un KPI, oración, tarjeta o referencia con una `key` fuera del catálogo es error, y `resolve` vuelve a sacar
@@ -7,6 +7,7 @@ el valor de las tablas de la corrida: así se rastrea cada número de una págin
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -28,14 +29,36 @@ class Metric:
     fmt: Kind | Literal["text"]
     filters: tuple[str, ...] = ()  # columnas por las que se puede filtrar (meta, grupo…)
     order: str | None = None
+    path: str | None = None  # dentro de una columna JSON (`facts_json`): claves separadas por punto
+
+
+def _fact(path: str, fmt: Kind | Literal["text"]) -> Metric:
+    return Metric("eda_summary", "facts_json", "value", fmt, path=path)
 
 
 CATALOG: dict[str, Metric] = {
     # Explore
+    "explore.window_days": _fact("journey.window_days", "int"),
+    "explore.window_start": _fact("journey.window_start", "text"),
+    "explore.window_end": _fact("journey.window_end", "text"),
+    "explore.sessions": _fact("volume.sessions", "int"),
+    "explore.users": _fact("volume.users", "int"),
+    "explore.avg_daily_sessions": _fact("volume.avg_daily_sessions", "num"),
+    "explore.pages_for_80pct": _fact("nodes.states_for_80pct_sessions", "int"),
+    "explore.distinct_pages": _fact("volume.distinct_states", "int"),
+    "explore.daily_dates": Metric("eda_daily", "date", "list", "text", ("is_anomalous", "is_missing"), order="date"),
     "explore.daily_sessions": Metric("eda_daily", "sessions", "list", "int", order="date"),
     "explore.daily_expected": Metric("eda_daily", "sessions_expected", "list", "num", order="date"),
     "explore.unusual_days": Metric("eda_daily", "date", "count", "int", ("is_anomalous", "is_missing")),
-    "explore.checks_to_review": Metric("eda_data_card", "check", "count", "int", ("status",)),
+    "explore.checks": Metric("eda_data_card", "check", "count", "int", ("status",)),
+    "explore.check_value": Metric("eda_data_card", "value", "value", "num", ("check",)),
+    "explore.page_session_share": Metric(
+        "eda_state_stability", "overall_session_share", "list", "pct", ("state",), order="state"
+    ),
+    "explore.segment_sessions": Metric(
+        "segment_coverage", "sessions", "list", "int", ("analysis", "segment"), order="segment_value"
+    ),
+    "explore.finding": Metric("eda_findings", "headline", "value", "text", ("finding_id",)),
 }
 
 
@@ -66,12 +89,25 @@ def resolve(key: str, where: Where, tables: Mapping[str, pl.DataFrame]) -> Any:
     for column, value in where.items():
         frame = frame.filter(pl.col(column).is_in(value) if isinstance(value, list) else pl.col(column) == value)
     values = frame.sort(m.order)[m.column] if m.order else frame[m.column]
+    if m.path is not None:
+        return _dig(_one(key, where, values), m.path)
     if m.agg == "list":
         return values.to_list()
     if m.agg == "count":
         return values.len()
     if m.agg == "value":
-        if values.len() != 1:
-            raise CatalogError(f"'{key}' con {dict(where)} da {values.len()} filas en {m.table}; se esperaba 1")
-        return values.item()
+        return _one(key, where, values)
     return getattr(values, m.agg)()
+
+
+def _one(key: str, where: Where, values: pl.Series) -> Any:
+    if values.len() != 1:
+        raise CatalogError(f"'{key}' con {dict(where)} da {values.len()} filas; se esperaba 1")
+    return values.item()
+
+
+def _dig(text: str, path: str) -> Any:
+    value: Any = json.loads(text)
+    for part in path.split("."):
+        value = value[part]
+    return value

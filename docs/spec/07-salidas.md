@@ -142,14 +142,40 @@ desconocidas = error); `header.updated` = `data_end` de la corrida.
 
   `tone` ∈ {`bad`, `warn`, `mute`, `ok`} elige el color de la etiqueta.
 
-### 4.3 Catálogo de métricas (`ja.reports.catalog`)
+### 4.3 Páginas por etapa
+
+Etapa `reports` de `ja run`, después de Paths, con su tiempo en `run.json` → `timings_secs.reports`. Lee todas las tablas
+de la corrida (también las que `persist = core` no guarda) y **no recalcula nada**. Escribe `<out>/reports/<stage>.json`
+y `<stage>.html`, y borra las páginas viejas.
+
+- **Explore** (`ja.reports.explore`). Encabezado: ventana, sesiones y usuarios, dónde empiezan las sesiones y qué
+  significa éxito. KPIs: sesiones de la ventana (por día, días inusuales y faltantes contra el nivel esperado), chequeos a
+  revisar (de los que tienen nivel `warn`/`fail`) y páginas que cubren el 80 % de las visitas (de las vistas).
+  Tarjetas: (1) sesiones por día contra el nivel esperado, con los días inusuales y faltantes marcados; (2) "Data OK" o
+  "N checks to review" con cada chequeo en `warn` o `fail`; (3) las páginas que cubren el 80 % (`overall_session_share`,
+  de mayor a menor) y el mix de sesiones por segmento (`segment_coverage` de `step_metrics`, también los `skipped`).
+  "What we see": hasta 4 hallazgos de `eda_findings` en su orden de lectura, sin los de `quality` (ya están en la
+  tarjeta 2) ni el de `context` (ya está en el encabezado).
+
+### 4.4 Catálogo de métricas (`ja.reports.catalog`)
 
 Cada `key`: tabla, columna, agregación (`value` = la única fila del filtro, `count`, `sum`, `max`, `min`, `list` en el
-orden de una columna), filtros permitidos y formato. Una `key` fuera del catálogo es error.
+orden de una columna), filtros permitidos y formato; `→` = una clave dentro de una columna JSON. Una `key` fuera del
+catálogo es error.
 
 | `key` | Tabla · columna | Agregación | Filtros | Formato |
 |---|---|---|---|---|
+| `explore.window_days`, `explore.window_start`, `explore.window_end` | `eda_summary` · `facts_json` → `journey.*` | `value` | – | int / texto |
+| `explore.sessions`, `explore.users` | `eda_summary` · `facts_json` → `volume.sessions`, `volume.users` | `value` | – | int |
+| `explore.avg_daily_sessions` | `eda_summary` · `facts_json` → `volume.avg_daily_sessions` | `value` | – | num |
+| `explore.pages_for_80pct` | `eda_summary` · `facts_json` → `nodes.states_for_80pct_sessions` | `value` | – | int |
+| `explore.distinct_pages` | `eda_summary` · `facts_json` → `volume.distinct_states` | `value` | – | int |
+| `explore.daily_dates` | `eda_daily` · `date` | `list` por `date` | `is_anomalous`, `is_missing` | texto |
 | `explore.daily_sessions` | `eda_daily` · `sessions` | `list` por `date` | – | int |
 | `explore.daily_expected` | `eda_daily` · `sessions_expected` | `list` por `date` | – | num |
 | `explore.unusual_days` | `eda_daily` · `date` | `count` | `is_anomalous`, `is_missing` | int |
-| `explore.checks_to_review` | `eda_data_card` · `check` | `count` | `status` | int |
+| `explore.checks` | `eda_data_card` · `check` | `count` | `status` | int |
+| `explore.check_value` | `eda_data_card` · `value` | `value` | `check` | según `unit` |
+| `explore.page_session_share` | `eda_state_stability` · `overall_session_share` | `list` por `state` | `state` | pct |
+| `explore.segment_sessions` | `segment_coverage` · `sessions` | `list` por `segment_value` | `analysis`, `segment` | int |
+| `explore.finding` | `eda_findings` · `headline` | `value` | `finding_id` | texto |

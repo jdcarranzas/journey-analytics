@@ -93,13 +93,13 @@ de una página diga de dónde sale y la UI lo encuentre por una llave estable.
 con el análisis.
 
 **Criterios de aceptación**
-- [ ] Pregunta: "Can we trust the data, and who visits?". Encabezado con ventana, sesiones, usuarios, dónde empiezan las
+- [x] Pregunta: "Can we trust the data, and who visits?". Encabezado con ventana, sesiones, usuarios, dónde empiezan las
       sesiones y qué significa éxito (spec 07 §4.1).
-- [ ] KPI común: tráfico y tendencia, con el nivel esperado y los días inusuales de `eda_daily` como comparación.
-- [ ] Tarjeta 2: "Data OK" o "N checks to review", desde `eda_data_card` (`warn` y `fail`).
-- [ ] Tarjeta 3: páginas que cubren el 80 % de las visitas y el mix de segmentos.
-- [ ] "What we see": hasta 4 oraciones tomadas de `eda_findings`, en su orden de lectura (D7).
-- [ ] En los 4 journeys: la página valida contra el modelo, pasa `rebuild-check` y cada número se rastrea a su tabla.
+- [x] KPI común: tráfico y tendencia, con el nivel esperado y los días inusuales de `eda_daily` como comparación.
+- [x] Tarjeta 2: "Data OK" o "N checks to review", desde `eda_data_card` (`warn` y `fail`).
+- [x] Tarjeta 3: páginas que cubren el 80 % de las visitas y el mix de segmentos.
+- [x] "What we see": hasta 4 oraciones tomadas de `eda_findings`, en su orden de lectura (D7).
+- [x] En los 4 journeys: la página valida contra el modelo, pasa `rebuild-check` y cada número se rastrea a su tabla.
 
 **Spec:** 07 §4.1, 03 §7. **Depende de:** JA-42.
 
