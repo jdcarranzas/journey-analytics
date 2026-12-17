@@ -81,7 +81,7 @@ Un journey = un archivo `configs/<journey_id>.json`. La config se valida al carg
 | | `now` | null | "Hoy" para el chequeo de fechas futuras; null = último timestamp de los datos. **Nunca el reloj del sistema** |
 | `framework` | ver [06-framework.md](06-framework.md) | null | Solo journeys educativos |
 | `output` | `persist` | `core` | `core` (tablas del contrato) o `full` (también las de detalle) |
-| | `history` | true | Escribir historial semanal |
+| | `history` | true | Escribir historial semanal en `<dir>/history/` (spec 07 §2); una corrida con `sample_pct` no lo escribe |
 | | `dir` | `out` | Carpeta de salida |
 | | `report_parts` | false | Guardar las piezas de reporte para vistas combinadas |
 

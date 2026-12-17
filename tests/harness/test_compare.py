@@ -73,7 +73,16 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
     assert saved["schema"] == "ja-run/1"
     assert saved["config"]["journey_id"] == "t"
     assert saved["tables"] == info["tables"]
-    assert set(saved["timings_secs"]) == {"config", "builder", "explore", "friction", "paths", "write", "reports"}
+    assert set(saved["timings_secs"]) == {
+        "config",
+        "builder",
+        "explore",
+        "friction",
+        "paths",
+        "write",
+        "history",
+        "reports",
+    }
     assert saved["run_ts"]
     assert sorted(p.name for p in (tmp_path / "out" / "reports").iterdir()) == [
         "explore.html",

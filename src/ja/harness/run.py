@@ -16,8 +16,10 @@ from ja import __version__
 from ja.builder import BuildResult, build, resolve_now
 from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
+from ja.explore.base import window_days_range
 from ja.framework import FrameworkResult, run_framework
 from ja.friction import FrictionResult, run_friction
+from ja.harness.history import write_history
 from ja.paths import PathsResult, run_paths
 from ja.reports import build_reports, write_reports
 
@@ -140,13 +142,16 @@ def run_pipeline(
     tables = write_tables(collect_tables(available, journey), out / "tables")
     timings["write"] = time.perf_counter() - t0
 
-    t0 = time.perf_counter()
     data_end = result.context.data_end
+    window_days = journey.config.analysis.window_days
+    window = window_days_range(result.context.data_start, data_end, window_days)
+    _timed(timings, "history", write_history, tables, journey, out, data_end.date(), window)
+
+    t0 = time.perf_counter()
     write_reports(build_reports(available, journey, data_end.date().isoformat() if data_end else ""), out)
     timings["reports"] = time.perf_counter() - t0
 
-    window_days = journey.config.analysis.window_days
-    window = result.window_sessions(window_days)
+    window_sessions = result.window_sessions(window_days)
     run_info: dict[str, Any] = {
         "schema": RUN_SCHEMA,
         "journey_id": journey.config.journey_id,
@@ -156,7 +161,7 @@ def run_pipeline(
         "data_start": _iso(result.context.data_start),
         "data_end": _iso(result.context.data_end),
         "window_days": window_days,
-        "window_sessions": window.height,
+        "window_sessions": window_sessions.height,
         "tables": {name: frame.height for name, frame in tables.items()},
         "source": asdict(result.stats),
         "timings_secs": {k: round(v, 4) for k, v in timings.items()},

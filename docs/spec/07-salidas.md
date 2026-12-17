@@ -15,7 +15,7 @@ Formato: parquet en `<output.dir>/tables/<journey_id>/<tabla>.parquet` (o un arc
 | `state` / `node` | La página |
 | `user_id`, `session_id` | Llaves |
 | `run_ts` | Momento de la corrida (inyectable para tests) |
-| `as_of_date`, `window_start`, `window_days` | Historial: último día de datos de la corrida, inicio de la ventana y largo |
+| `as_of_date`, `window_start`, `window_days` | Solo en `history/` (D5 de la tanda 07): último día con datos de la corrida, inicio de la ventana y su largo en días |
 | `low_confidence` | Poco volumen: se guarda pero no se nombra como hallazgo |
 
 ### 1.2 Tablas del contrato (`persist = core`)
@@ -49,12 +49,18 @@ segment_value, sessions, status (included | skipped), reason`.
 
 ## 2. Historial semanal
 
-- **Foto semanal:** cada corrida agrega sus filas con `as_of_date`; correr de nuevo la misma semana **reemplaza** su foto.
+Va en `<output.dir>/history/<tabla>.parquet`, aparte de `tables/` (D5 de la tanda 07; `ja.harness.history`), con su
+tiempo en `run.json` → `timings_secs.history`. `tables/` sigue siendo la foto de la última corrida.
+
+- **Foto semanal:** cada corrida agrega sus filas con `as_of_date`, `window_start` y `window_days`; correr de nuevo una
+  fecha de la **misma semana** (lunes a domingo de `as_of_date`, D6) **reemplaza** la foto entera de esa semana. Las
+  filas quedan en orden de `as_of_date`. Si una tabla gana columnas, las semanas viejas las llevan nulas.
 - **Merge por sesión** (`events_scored`, `session_scores`): sesiones nuevas se agregan, las recientes se re-puntúan, cada sesión
   aparece una sola vez; `as_of_date` = la corrida que la puntuó.
 - **Base:** se sobreescribe.
 - Una corrida muestreada o con `output.history = false` no escribe historial.
-- Ninguna tabla temporal queda en la salida al terminar.
+- Ninguna tabla temporal queda en la salida al terminar: cada archivo se escribe a un temporal (`.<tabla>.parquet.tmp`)
+  y se renombra; si algo falla, el temporal se borra y el archivo anterior queda entero.
 
 ## 3. Qué muestra cada tipo de journey
 
