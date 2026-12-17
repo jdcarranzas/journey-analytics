@@ -78,8 +78,10 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
     assert sorted(p.name for p in (tmp_path / "out" / "reports").iterdir()) == [
         "explore.html",
         "explore.json",
+        "explore_full.html",
         "friction.html",
         "friction.json",
+        "friction_full.html",
     ]  # sin metas no hay página de Paths
 
 

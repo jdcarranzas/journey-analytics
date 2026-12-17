@@ -111,7 +111,8 @@ def test_trace_catches_a_changed_or_unbacked_number() -> None:
 def test_catalog_is_in_the_spec_and_resolves() -> None:
     spec = next(Path("docs/spec").glob("07-*.md")).read_text(encoding="utf-8")
     for key, m in CATALOG.items():
-        assert f"`{key}`" in spec, f"{key} falta en spec 07 §4.4"
+        documented = "`full.<tabla>`" if key.startswith("full.") else f"`{key}`"
+        assert documented in spec, f"{key} falta en spec 07 §4.4"
         assert m.agg in {"value", "count", "sum", "max", "min", "list"}
     assert (
         resolve(
