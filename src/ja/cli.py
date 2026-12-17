@@ -127,11 +127,23 @@ def compare(
     a: str,
     b: str,
     atol: Annotated[float, typer.Option("--atol", help="Tolerancia absoluta para columnas float.")] = 0.0,
+    skip_reports: Annotated[bool, typer.Option("--skip-reports", help="No compara las páginas resumidas.")] = False,
 ) -> None:
-    """Compara dos corridas (o un golden y una corrida) tabla por tabla."""
+    """Compara dos corridas (o un golden y una corrida) tabla por tabla y página por página."""
     from ja.harness.compare import compare as compare_runs
 
-    identical, report = compare_runs(a, b, atol)
+    identical, report = compare_runs(a, b, atol, skip_reports)
+    typer.echo("\n".join(report))
+    if not identical:
+        raise typer.Exit(code=1)
+
+
+@app.command("compare-reports")
+def compare_reports_cmd(a: str, b: str) -> None:
+    """Compara el contenido de las páginas resumidas (KPIs, oraciones, tarjetas, datos), sin mirar el estilo."""
+    from ja.harness.reports import compare_reports
+
+    identical, report = compare_reports(a, b)
     typer.echo("\n".join(report))
     if not identical:
         raise typer.Exit(code=1)

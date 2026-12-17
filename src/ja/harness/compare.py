@@ -10,7 +10,8 @@ from typing import Any
 
 import polars as pl
 
-GOLDEN_FILE = "golden.json"
+from ja.harness.reports import GOLDEN_FILE, ReportSide, load_report_side, page_fingerprint, report_lines, run_pages
+
 GOLDEN_SCHEMA = "ja-golden/1"
 MAX_EXAMPLES = 5
 TABLE_KEYS: dict[str, list[str]] = {
@@ -95,7 +96,8 @@ def load_side(path: str | Path) -> Side:
 
 
 def write_golden(run_dir: str | Path, golden_dir: str | Path) -> Path:
-    """Guarda un hash por columna y por tabla (esquema + contenido ordenado) y el resumen de filas."""
+    """Guarda un hash por columna y por tabla (esquema + contenido ordenado), el resumen de filas y el hash del JSON de
+    cada página resumida, por pieza (D4 de la tanda 06)."""
     side = load_side(run_dir)
     run_info = json.loads((Path(run_dir) / "run.json").read_text(encoding="utf-8"))
     tables: dict[str, Any] = {}
@@ -109,7 +111,14 @@ def write_golden(run_dir: str | Path, golden_dir: str | Path) -> Path:
         }
     out = Path(golden_dir)
     out.mkdir(parents=True, exist_ok=True)
-    payload = {"schema": GOLDEN_SCHEMA, "journey_id": run_info["journey_id"], "now": run_info["now"], "tables": tables}
+    reports = {stage: page_fingerprint(page) for stage, page in run_pages(run_dir).items()}
+    payload = {
+        "schema": GOLDEN_SCHEMA,
+        "journey_id": run_info["journey_id"],
+        "now": run_info["now"],
+        "tables": tables,
+        "reports": reports,
+    }
     target = out / GOLDEN_FILE
     target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return target
@@ -165,8 +174,20 @@ def _compare_table(name: str, a: Side, b: Side, atol: float) -> list[str]:
     return lines
 
 
-def compare(a_path: str | Path, b_path: str | Path, atol: float = 0.0) -> tuple[bool, list[str]]:
-    """Devuelve (idénticas, líneas del informe). Con `atol` > 0 las columnas float se comparan con tolerancia."""
+def _report_side(path: str | Path) -> ReportSide:
+    try:
+        return load_report_side(path)
+    except FileNotFoundError:
+        return ReportSide(label=Path(path).as_posix())  # una corrida sin reports/: sin páginas
+
+
+def compare(
+    a_path: str | Path, b_path: str | Path, atol: float = 0.0, skip_reports: bool = False
+) -> tuple[bool, list[str]]:
+    """Devuelve (idénticas, líneas del informe): tablas y, salvo `skip_reports`, el contenido de las páginas resumidas.
+
+    Con `atol` > 0 las columnas float se comparan con tolerancia (las páginas, no: su JSON va exacto).
+    """
     a, b = load_side(a_path), load_side(b_path)
     report = [f"a: {a.label}", f"b: {b.label}"]
     differing = 0
@@ -177,8 +198,9 @@ def compare(a_path: str | Path, b_path: str | Path, atol: float = 0.0) -> tuple[
             report += lines
         else:
             report.append(f"OK {name} ({a.fingerprint(name).rows} filas)")
-    if differing:
-        report.append(f"RESULT: {differing} TABLE(S) DIFFER")
-    else:
-        report.append("RESULT: ALL IDENTICAL")
-    return differing == 0, report
+    pages = [] if skip_reports else report_lines(_report_side(a_path), _report_side(b_path))
+    report += pages
+    pages_differ = sum(line.startswith("DIFF") for line in pages)
+    counts = [f"{differing} TABLE(S)"] * bool(differing) + [f"{pages_differ} PAGE(S)"] * bool(pages_differ)
+    report.append(f"RESULT: {' AND '.join(counts)} DIFFER" if counts else "RESULT: ALL IDENTICAL")
+    return not counts, report

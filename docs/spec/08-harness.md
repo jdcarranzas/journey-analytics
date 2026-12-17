@@ -73,8 +73,8 @@ cuentan en `metrics.extra.json`.
 |---|---|
 | `ja run <config> --out <dir> [--set JSON] [--window N] [--now FECHA]` | Corre el pipeline completo y guarda tablas, reportes, JSON y tiempos por etapa |
 | `ja snapshot <dir> <snap.parquet>` | Empaqueta todas las tablas de una corrida (con esquema) para comparar |
-| `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. N ejemplos) |
-| `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo |
+| `ja compare a b [--skip-reports] [--atol 0]` | Compara tabla por tabla y, salvo `--skip-reports`, el contenido de las páginas resumidas: `RESULT: ALL IDENTICAL` o la lista de tablas, columnas y filas que difieren (máx. 5 ejemplos) y de páginas que difieren |
+| `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo, pieza por pieza (`header`, `kpis.N`, `see.N`, `blocks.B.cards.C`, `foot`); cada lado es una corrida (`reports/*.json`) o un golden (hashes). `RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`, con hasta 5 valores cambiados entre dos corridas |
 | `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov y de Paths (§4) / verdad plantada (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página HTML de la carpeta solo desde su JSON embebido y exige el mismo HTML byte por byte (`RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`) |
 | `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
@@ -116,11 +116,11 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 | golden | cada PR | corre los 4 journeys sintéticos y compara contra `harness/golden/` |
 | determinism | cada PR | corre dos veces y compara |
 | history | cada PR | `--seq` de 3 corridas + `check-history` |
-| reports | cada PR | `rebuild-check` |
+| reports | cada PR (dentro de `regression`) | `rebuild-check` de las páginas y `compare-reports` contra el golden y entre las dos corridas de determinismo |
 | truth | cada PR (dentro de `regression`) | `ja verify truth` en los 4 journeys; escribe `metrics.extra.json` con la verdad plantada recuperada y los tiempos por etapa |
 | benchmark | manual / semanal | tiempos por etapa; se publican en `portfolio-metrics.json` |
 
 Para no versionar parquet grandes, el golden master guarda **hashes por tabla** (esquema + contenido ordenado) y un resumen; las
 tablas completas se suben como artefacto del job.
-Formato: `harness/golden/<journey>/golden.json` (`ja-golden/1`) con filas, esquema, hash por columna y hash por tabla. Se
-reescribe con `just golden-update`.
+Formato: `harness/golden/<journey>/golden.json` (`ja-golden/1`) con filas, esquema, hash por columna y hash por tabla, y en
+`reports` el hash del JSON de cada página resumida y de cada pieza (el HTML no entra). Se reescribe con `just golden-update`.

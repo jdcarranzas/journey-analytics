@@ -186,6 +186,10 @@ de la corrida (también las que `persist = core` no guarda) y **no recalcula nad
   embebido en el HTML. Las celdas usan `fmt(…, "raw")`: el valor guardado con 4 cifras significativas (las tasas, como
   fracción). Tope: < 2 MB por archivo en los sintéticos (test).
 
+- **En el harness** (spec 08 §3 y §6): el golden guarda el hash del JSON de cada página resumida y de cada pieza;
+  `ja compare-reports` compara ese contenido sin mirar el estilo y `just regression` corre `rebuild-check` y
+  `compare-reports` (golden y determinismo) en los 4 journeys.
+
 ### 4.4 Catálogo de métricas (`ja.reports.catalog`)
 
 Cada `key`: tabla, columna, agregación (`value` = la única fila del filtro, `count`, `sum`, `max`, `min`, `list` en el
