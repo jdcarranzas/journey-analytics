@@ -139,8 +139,8 @@ def test_v4_numbers() -> None:
 
 def test_v5_framework_states_reference_stages() -> None:
     data = json.loads((CONFIGS / "guia.json").read_text(encoding="utf-8"))
-    data["framework"]["states"]["Confianza"] = ["Evaluar", "Inventada"]
-    assert problems_of(data) == [("framework.states.Confianza", "la etapa 'Inventada' no existe en framework.stages")]
+    data["framework"]["states"]["Confidence"] = ["Evaluate", "Inventada"]
+    assert problems_of(data) == [("framework.states.Confidence", "la etapa 'Inventada' no existe en framework.stages")]
 
 
 def test_v6_unknown_keys() -> None:

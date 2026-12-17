@@ -28,6 +28,7 @@ FULL_TABLES: dict[str, tuple[str, ...]] = {
                  "engagement_by_position", "edges", "friction_pairs", "loops", "link_gaps", "markov_absorption",
                  "markov_path_states"),
     "paths": ("path_summary", "path_entropy", "attribution", "page_value"),
+    "framework": ("framework_summary", "framework_returns"),
 }  # fmt: skip
 
 

@@ -192,11 +192,20 @@ de la corrida (también las que `persist = core` no guarda) y **no recalcula nad
   "no interval" sin bootstrap); (3) el retorno por grupo: `base_rate` de la primera meta `return` en `ALL`,
   `visit_type` y `achieved_primary_goal`. "What we see": hasta 3 rutas `worse` o `better` por volumen, con su IC contra
   el promedio.
+- **Framework** (`ja.reports.framework`, JA-51), solo en journeys con marco y en `ALL`. Pregunta (D9 de la tanda 07):
+  "Do people move from uncertainty to an informed decision?". Encabezado: ventana, sesiones, inicio y la acción
+  siguiente. KPIs: el % de visitas del marco que llega a la acción siguiente (con su Wilson y el rango entre etapas de
+  entrada con base suficiente), las visitas del marco y su % del total, y el % que llega más lejos al volver
+  (`framework_returns`). Tarjetas: (1) acción siguiente por etapa de entrada, con las etapas de base chica marcadas
+  `small` y los cuidados de lectura de spec 06 §5; (2) estados del consumidor y tipos de journey; (3) por modo de
+  asistencia: % de visitas, % que llega a la acción siguiente y % que vuelve. "What we see": hasta 4 etapas de entrada
+  o modos cuyo IC de llegada queda entero sobre o bajo el de la base (la primera etapa; `content`).
 - **Reporte completo** (`ja.reports.full`, `<stage>_full.html`): el mismo `ja-report/1` con `page = full`: la página
   resumida arriba y luego una sección por tabla de la etapa, en este orden: Explore `eda_data_card, eda_findings,
   eda_daily, eda_state_stability, eda_state_weekly, eda_navigation_drift, node_ranking`; Friction `outcome_summary,
   step_metrics, funnel_summary, intent_validation, engagement_depth, engagement_by_position, edges, friction_pairs,
-  loops, link_gaps, markov_absorption, markov_path_states`; Paths `path_summary, path_entropy, attribution, page_value`.
+  loops, link_gaps, markov_absorption, markov_path_states`; Paths `path_summary, path_entropy, attribution, page_value`;
+  Framework `framework_summary, framework_returns`.
   Sin las tablas por sesión ni por paso (D8). Una tarjeta por grupo: por meta y luego `ALL` primero y cada segmento;
   las filas `low_confidence` van en tenue. Cada grupo muestra hasta 50 filas en el orden de la tabla, con una nota
   cuando hay más (la tabla entera está en `tables/`). Una tabla que la corrida no tiene no aparece. El JSON va solo
@@ -244,6 +253,8 @@ catálogo es error.
 | `paths.route_rate`, `paths.route_ci_low`, `paths.route_ci_high`, `paths.route_sessions` | `path_summary` · `goal_rate`, `ci_*`, `sessions` | `value` | grupo, `goal`, `path_key` | pct / int |
 | `paths.content_share`, `paths.last_touch_content`, `paths.removal_effect`, `paths.re_low`, `paths.re_high` | `attribution` · misma columna | `value` | grupo, `goal`, `state` | pct |
 | `paths.per_reach` | `attribution` · `removal_effect_per_reach` | `value` | grupo, `goal`, `state` | pasos (×) |
+| `framework.share`, `framework.ci_low`, `framework.ci_high`, `framework.sessions`, `framework.base` | `framework_summary` · `share`, `ci_*`, `sessions`, `base_sessions` | `value` | grupo, `view`, `category` | pct / int |
+| `framework.returns_share`, `framework.returns_ci_low`, `framework.returns_ci_high`, `framework.returns_users` | `framework_returns` · `share`, `ci_*`, `users` | `value` | grupo | pct / int |
 | `full.<tabla>` | cada tabla del reporte completo · `journey_id` | `count` (filas) | `goal`, grupo | int |
 
 "grupo" = `segment`, `segment_value`.

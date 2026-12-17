@@ -11,7 +11,7 @@ from ja.config import load_config
 from ja.framework.views import framework_returns, framework_summary
 from ja.stats import wilson
 
-CONFIG = load_config("configs/guia.json").config  # etapas Entender…Decidir; vuelta = returned__return_30d
+CONFIG = load_config("configs/guia.json").config  # etapas Understand…Decide; vuelta = returned__return_30d
 T0 = datetime(2026, 7, 1)
 
 
@@ -27,11 +27,11 @@ def _sessions(*rows: tuple[str, str | None, str | None, int, str, str, int | Non
 
 
 SESSIONS = _sessions(
-    ("a", "High-value", "Evaluar", 1, "Acción siguiente", "hybrid", 1),
-    ("b", "Quick answer", "Entender", 0, "Comprensión", "content", 0),
-    ("b", "Exploratory", "Entender", 1, "Acción siguiente", "content", None),
-    ("c", "Unresolved", None, 0, "Incertidumbre", "none", 1),
-    ("c", "Unresolved", None, 0, "Incertidumbre", "assistant", 0),
+    ("a", "High-value", "Evaluate", 1, "Next step", "hybrid", 1),
+    ("b", "Quick answer", "Understand", 0, "Understanding", "content", 0),
+    ("b", "Exploratory", "Understand", 1, "Next step", "content", None),
+    ("c", "Unresolved", None, 0, "Uncertainty", "none", 1),
+    ("c", "Unresolved", None, 0, "Uncertainty", "assistant", 0),
     ("d", None, None, 0, "x", "x", 0),  # fuera del marco: los demás campos no se leen
 )
 
@@ -46,11 +46,11 @@ def test_summary_by_hand() -> None:
     assert _view(table, "in_framework") == {"in_framework": (5, 6)}
     assert _view(table, "journey_type") == {"High-value": (1, 5), "Friction": (0, 5), "Unresolved": (2, 5),
                                             "Exploratory": (1, 5), "Quick answer": (1, 5)}  # fmt: skip
-    assert list(_view(table, "consumer_state")) == ["Incertidumbre", "Comprensión", "Confianza", "Acción siguiente"]
-    assert _view(table, "next_action_by_entry_stage") == {"Entender": (1, 2), "Aprender": (0, 0), "Evaluar": (1, 1),
-                                                          "Decidir": (0, 0)}  # fmt: skip
+    assert list(_view(table, "consumer_state")) == ["Uncertainty", "Understanding", "Confidence", "Next step"]
+    assert _view(table, "next_action_by_entry_stage") == {"Understand": (1, 2), "Learn": (0, 0), "Evaluate": (1, 1),
+                                                          "Decide": (0, 0)}  # fmt: skip
     assert _view(table, "return_by_assist_mode")["content"] == (0, 1)  # la censurada no cuenta
-    row = table.filter((pl.col("view") == "next_action_by_entry_stage") & (pl.col("category") == "Entender")).row(
+    row = table.filter((pl.col("view") == "next_action_by_entry_stage") & (pl.col("category") == "Understand")).row(
         0, named=True
     )
     assert row["share"] == 0.5 and row["ci_low"] == pytest.approx(wilson(1, 2)[0]) and row["low_confidence"]

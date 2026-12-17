@@ -13,6 +13,7 @@ from tests.explore.test_findings import CAUSAL
 from tests.reports.conftest import JOURNEYS, Run
 
 STAGES = ("explore", "friction", "paths")
+CASES = [(n, s) for s in STAGES for n in JOURNEYS] + [("guia", "framework")]  # el marco, solo en guia
 
 
 def page(run: Run, stage: str) -> Report:
@@ -30,8 +31,7 @@ def texts(report: Report) -> list[str]:
     return out
 
 
-@pytest.mark.parametrize("name", JOURNEYS)
-@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize(("name", "stage"), CASES)
 def test_page_validates_rebuilds_and_traces(report_runs: dict[str, Run], name: str, stage: str) -> None:
     run = report_runs[name]
     report = page(run, stage)
@@ -44,8 +44,7 @@ def test_page_validates_rebuilds_and_traces(report_runs: dict[str, Run], name: s
 RAW = re.compile(r"\b[a-z0-9]+_[a-z0-9_]+\b|\(s\)")  # nombre de columna o de chequeo, plural "(s)"
 
 
-@pytest.mark.parametrize("name", JOURNEYS)
-@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize(("name", "stage"), CASES)
 def test_no_raw_labels_on_screen(report_runs: dict[str, Run], name: str, stage: str) -> None:
     """JA-47a: lo que se ve en la página (sin el JSON embebido) no trae ids de columna ni de chequeo."""
     html = (report_runs[name].out / "reports" / f"{stage}.html").read_text(encoding="utf-8")
@@ -58,8 +57,7 @@ def test_no_raw_labels_on_screen(report_runs: dict[str, Run], name: str, stage: 
     assert [r["display"] for r in health if r["display"].endswith(".0")] == []  # conteos como enteros
 
 
-@pytest.mark.parametrize("name", JOURNEYS)
-@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize(("name", "stage"), CASES)
 def test_no_causal_language(report_runs: dict[str, Run], name: str, stage: str) -> None:
     for text in texts(page(report_runs[name], stage)):
         assert [w for w in CAUSAL if re.search(rf"\b{w}\b", text.lower())] == [], text
@@ -106,11 +104,24 @@ def test_paths_page_by_journey(report_runs: dict[str, Run]) -> None:
     assert "come back within 30 days" in portada.see[0].text
 
 
+def test_framework_page(report_runs: dict[str, Run]) -> None:
+    """JA-51: solo en journeys con marco; KPI de llegada, 3 tarjetas y los efectos plantados a la vista."""
+    assert not (report_runs["eventos"].out / "reports" / "framework.json").exists()
+    guia = page(report_runs["guia"], "framework")
+    assert [k.label for k in guia.kpis] == ["Reach the next action", "Visits that touch the topic",
+                                            "Come back and get further"]  # fmt: skip
+    assert [c.title for b in guia.blocks for c in b.cards] == ["Next action by entry stage", "Where visits end up",
+                                                               "Content and the assistant"]  # fmt: skip
+    see = " ".join(s.text for s in guia.see)
+    assert "Starting at Evaluate" in see and "Content and assistant" in see  # verdad plantada (generador v5)
+    notes = [e.data["text"] for e in guia.blocks[0].cards[0].elements if e.type == "note"]
+    assert any("not necessarily bad" in n for n in notes)  # cuidados de lectura (spec 06 §5)
+
+
 MAX_FULL_BYTES = 2_000_000
 
 
-@pytest.mark.parametrize("name", JOURNEYS)
-@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize(("name", "stage"), CASES)
 def test_full_report(report_runs: dict[str, Run], name: str, stage: str) -> None:
     run = report_runs[name]
     path = run.out / "reports" / f"{stage}_full.html"

@@ -14,6 +14,7 @@ import polars as pl
 
 from ja.config import Journey
 from ja.reports.explore import explore_page
+from ja.reports.framework import framework_page
 from ja.reports.friction import friction_page
 from ja.reports.full import full_report
 from ja.reports.model import Report
@@ -28,6 +29,7 @@ PAGES: dict[str, Callable[[Source], Report | None]] = {
     "explore": explore_page,
     "friction": friction_page,
     "paths": paths_page,
+    "framework": framework_page,
 }
 
 

@@ -19,11 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from ja.reports.catalog import CatalogError, Scalar, check_where, metric, resolve
 
 SCHEMA = "ja-report/1"
-Stage = Literal["explore", "friction", "paths"]
+Stage = Literal["explore", "friction", "paths", "framework"]
 QUESTIONS: dict[str, str] = {
     "explore": "Can we trust the data, and who visits?",
     "friction": "How far do people get, and where do they get stuck?",
     "paths": "Which routes and pages go hand in hand with success?",
+    "framework": "Do people move from uncertainty to an informed decision?",
 }
 MAX_SUMMARY_CARDS = 3
 

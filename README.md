@@ -37,8 +37,9 @@ uv run ja verify paths out/eventos                                        # RESU
 uv run ja rebuild-check out/eventos/reports                               # each page is rebuilt from its JSON
 ```
 
-`ja run` writes, per stage, a self-contained summary page (`reports/<stage>.html`, no external fonts or scripts), its
-JSON model (`<stage>.json`, `ja-report/1`) and a full report (`<stage>_full.html`).
+`ja run` writes, per stage (Explore, Friction, Paths, and Framework for journeys with a stage framework), a
+self-contained summary page (`reports/<stage>.html`, no external fonts or scripts), its JSON model (`<stage>.json`,
+`ja-report/1`) and a full report (`<stage>_full.html`).
 
 See [`harness/README.md`](harness/README.md) for the regression harness.
 

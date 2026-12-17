@@ -118,13 +118,13 @@ segmentos y saber que el motor encuentra lo que está plantado.
 **Como** analista, **quiero** una página resumida del marco, **para** leer en una vista si la gente avanza.
 
 **Criterios de aceptación**
-- [ ] `reports/framework.json`, `framework.html` y `framework_full.html` en journeys con `framework` (D9), con el mismo
+- [x] `reports/framework.json`, `framework.html` y `framework_full.html` en journeys con `framework` (D9), con el mismo
       modelo, renderer, catálogo y reglas que las otras tres (máx. 4 KPIs, 4 oraciones, 3 tarjetas, pregunta fija).
-- [ ] KPI común del marco: % que llega a la acción siguiente, con su Wilson y el rango entre etapas de entrada.
-- [ ] Tarjetas: (1) estados del consumidor y tipos de journey; (2) acción siguiente por etapa de entrada; (3) modos de
+- [x] KPI común del marco: % que llega a la acción siguiente, con su Wilson y el rango entre etapas de entrada.
+- [x] Tarjetas: (1) estados del consumidor y tipos de journey; (2) acción siguiente por etapa de entrada; (3) modos de
       asistencia y "¿llegan más lejos cuando vuelven?".
-- [ ] Los cuidados de lectura de la spec 06 §5 van como nota (incluida la visita que empieza en la acción siguiente).
-- [ ] En guia: la página valida, pasa `rebuild-check`, cada número se rastrea a su tabla, entra al golden (D4 de la
+- [x] Los cuidados de lectura de la spec 06 §5 van como nota (incluida la visita que empieza en la acción siguiente).
+- [x] En guia: la página valida, pasa `rebuild-check`, cada número se rastrea a su tabla, entra al golden (D4 de la
       tanda 06) y muestra los dos efectos plantados de JA-50.
 
 **Spec:** 06 §4, §5, 07 §3, §4. **Depende de:** JA-50.
