@@ -192,12 +192,12 @@ escritura sin romper semanas anteriores.
 **Como** lector, **quiero** que los KPIs digan cómo estaban la semana anterior, **para** saber si algo cambió.
 
 **Criterios de aceptación**
-- [ ] Si `history/` tiene una foto de una semana anterior, cada KPI de las 4 páginas resumidas suma a su `sub` el valor
+- [x] Si `history/` tiene una foto de una semana anterior, cada KPI de las 4 páginas resumidas suma a su `sub` el valor
       de esa semana (D8), con su `ref` al historial (`ja.reports.catalog` con tablas de `history/`).
-- [ ] Una tasa solo se dice "up" o "down" si los intervalos de las dos semanas no se tocan; si se tocan, "about the
+- [x] Una tasa solo se dice "up" o "down" si los intervalos de las dos semanas no se tocan; si se tocan, "about the
       same as the previous week" (principio 3 de la spec 00).
-- [ ] Sin semana anterior (la corrida del golden), las páginas no cambian: golden `ALL IDENTICAL`.
-- [ ] Tests con la secuencia de JA-54: la segunda semana muestra la comparación, se rastrea a `history/` y pasa
+- [x] Sin semana anterior (la corrida del golden), las páginas no cambian: golden `ALL IDENTICAL`.
+- [x] Tests con la secuencia de JA-54: la segunda semana muestra la comparación, se rastrea a `history/` y pasa
       `rebuild-check`; `compare-reports` entre una corrida con historial y una sin él muestra solo las piezas de los KPIs.
 
 **Spec:** 07 §2, §4.1, 00 (principios 2 y 3). **Depende de:** JA-54.

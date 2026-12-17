@@ -88,10 +88,17 @@ Por journey y etapa (`explore`, `friction`, `paths`):
   - Explore: "Can we trust the data, and who visits?"
   - Friction: "How far do people get, and where do they get stuck?"
   - Paths: "Which routes and pages go hand in hand with success?"
+  - Framework (journeys con marco): "Do people move from uncertainty to an informed decision?"
 - **Máximo tres elementos primero** (tres tarjetas); lo demás es detalle, en el reporte completo.
 - Anatomía, en orden: encabezado (ventana, sesiones, usuarios, dónde empiezan las sesiones, qué significa éxito) → KPIs (máx. 4:
   etiqueta, valor, subtexto con comparación) → "Lo que vemos" (máx. 4 oraciones numeradas + etiqueta "Descriptive only") →
   tarjetas → pie.
+- **Vs the previous week** (JA-55, D8 de la tanda 07): si `history/` tiene una foto de una semana lunes–domingo anterior,
+  cada KPI suma a su subtexto el valor de la más reciente ("previous week: 7,879"), con su `ref` a `prev.<key>`. Una tasa
+  con intervalo dice "up from X the previous week" o "down from X…" solo si los intervalos de las dos semanas no se
+  tocan; si se tocan, "about the same as the previous week (X)". Los KPIs de Explore que salen de `eda_summary` (sin
+  foto) se comparan con su número de `eda_data_card`. Sin semana anterior (una corrida sola, el golden) o sin foto de
+  la métrica, el KPI no cambia. Lo hace `ja.reports.previous`, igual para todas las páginas.
 - Un elemento de cada página es el **KPI común**, igual en todos los journeys: Explore = tráfico y tendencia; Friction = el
   resultado (tasa de meta o profundidad); Paths = rutas mejores/peores que el promedio.
 
@@ -263,6 +270,7 @@ catálogo es error.
 | `paths.per_reach` | `attribution` · `removal_effect_per_reach` | `value` | grupo, `goal`, `state` | pasos (×) |
 | `framework.share`, `framework.ci_low`, `framework.ci_high`, `framework.sessions`, `framework.base` | `framework_summary` · `share`, `ci_*`, `sessions`, `base_sessions` | `value` | grupo, `view`, `category` | pct / int |
 | `framework.returns_share`, `framework.returns_ci_low`, `framework.returns_ci_high`, `framework.returns_users` | `framework_returns` · `share`, `ci_*`, `users` | `value` | grupo | pct / int |
+| `prev.<key>` | la misma métrica que `<key>`, leída de `history/<tabla>` (solo tablas "foto semanal") | la de `<key>` | los de `<key>` + `as_of_date` (ISO) | el de `<key>` |
 | `full.<tabla>` | cada tabla del reporte completo · `journey_id` | `count` (filas) | `goal`, grupo | int |
 
 "grupo" = `segment`, `segment_value`.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import date, timedelta
 
 import polars as pl
 
@@ -14,6 +15,17 @@ from ja.reports.model import QUESTIONS, Header, Ref, Stage
 FOOT = "Built only from this run's tables. Descriptive only: what goes hand in hand, not why."
 
 
+def previous_week(tables: Mapping[str, pl.DataFrame], updated: str) -> str | None:
+    """`as_of_date` (ISO) de la foto más reciente de una semana lunes–domingo anterior a `updated` (D8), o None."""
+    snap = tables.get("history/eda_data_card")
+    if snap is None or not updated:
+        return None
+    day = date.fromisoformat(updated)
+    monday = day - timedelta(days=day.weekday())
+    earlier = [d for d in snap["as_of_date"].unique().to_list() if d < monday]
+    return max(earlier).isoformat() if earlier else None
+
+
 class Source:
     """Las tablas de la corrida; cada número de una página sale de aquí con su `Ref`."""
 
@@ -21,6 +33,7 @@ class Source:
         self.tables = tables
         self.journey = journey
         self.updated = updated
+        self.previous = previous_week(tables, updated)
 
     def ref(self, key: str, **where: Scalar | list[Scalar]) -> Ref:
         return Ref(key=key, where=where, value=resolve(key, where, self.tables))

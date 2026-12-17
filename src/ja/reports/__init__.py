@@ -20,6 +20,7 @@ from ja.reports.full import full_report
 from ja.reports.model import Report
 from ja.reports.page import Source
 from ja.reports.paths import paths_page
+from ja.reports.previous import with_previous
 from ja.reports.render import render
 
 __all__ = ["PAGES", "build_reports", "write_reports"]
@@ -40,6 +41,7 @@ def build_reports(tables: Mapping[str, pl.DataFrame], journey: Journey, updated:
     for stage, page in PAGES.items():
         summary = page(src)
         if summary is not None:
+            summary = summary.model_copy(update={"kpis": [with_previous(src, k) for k in summary.kpis]})
             out[stage], out[f"{stage}_full"] = summary, full_report(summary, src)
     return out
 

@@ -148,6 +148,15 @@ CATALOG: dict[str, Metric] = {
         )
     },
 }
+# "Vs the previous week" (JA-55, D8): cada métrica también se lee de su foto en `history/<tabla>`, filtrada por
+# `as_of_date` (ISO). Solo resuelven las de tablas "foto semanal" (spec 07 §2).
+CATALOG.update(
+    {
+        f"prev.{key}": Metric(f"history/{m.table}", m.column, m.agg, m.fmt, (*m.filters, "as_of_date"), m.order, m.path)
+        for key, m in CATALOG.items()
+        if not key.startswith("full.")
+    }
+)
 
 
 class CatalogError(ValueError):
@@ -174,6 +183,8 @@ def resolve(key: str, where: Where, tables: Mapping[str, pl.DataFrame]) -> Any:
     if m.table not in tables:
         raise CatalogError(f"'{key}': la corrida no tiene la tabla {m.table}")
     frame = tables[m.table]
+    if m.table.startswith("history/"):
+        frame = frame.with_columns(pl.col("as_of_date").cast(pl.String))
     for column, value in where.items():
         frame = frame.filter(pl.col(column).is_in(value) if isinstance(value, list) else pl.col(column) == value)
     values = frame.sort(m.order)[m.column] if m.order else frame[m.column]

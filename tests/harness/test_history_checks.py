@@ -17,20 +17,6 @@ from ja.harness.history_checks import check_history, check_window
 runner = CliRunner()
 
 
-@pytest.fixture(scope="module")
-def runs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
-    root = tmp_path_factory.mktemp("seq")
-    seq = runner.invoke(app, ["run", "configs/eventos.json", "--out", str(root / "seq"), "--seq", "harness/seq.json"])
-    assert seq.exit_code == 0 and "[3/3 · 2026-07-31]" in seq.output, seq.output
-    assert (
-        runner.invoke(
-            app, ["run", "configs/eventos.json", "--out", str(root / "base"), "--now", "2026-07-31"]
-        ).exit_code
-        == 0
-    )
-    return root / "base", root / "seq"
-
-
 def _copy(run: Path, tmp_path: Path) -> Path:
     shutil.copytree(run, tmp_path / "run")
     return tmp_path / "run"
