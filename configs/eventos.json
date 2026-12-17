@@ -9,16 +9,16 @@
   "segments": { "channel": "channel", "device": "device_type" },
   "nodes": { "top_n_by_users": null, "case_insensitive": true, "unclassified_values": ["Not Available", "(not set)"] },
   "goals": [
-    { "name": "registration", "label": "Registro", "type": "reaches_node", "primary": true,
+    { "name": "registration", "label": "Registration", "type": "reaches_node", "primary": true,
       "nodes": ["Confirmación"], "attempt_nodes": ["Formulario paso 1"],
       "funnel_nodes": ["Muro de login", "Formulario paso 2"] },
-    { "name": "return_30d", "label": "Vuelve en 30 días", "type": "return", "days": 30,
+    { "name": "return_30d", "label": "Comes back within 30 days", "type": "return", "days": 30,
       "extra_segments": ["achieved_primary_goal"] }
   ],
   "funnels": [
     { "name": "registro", "entry": "Formulario paso 1", "complete": "Confirmación", "interrupt": "Muro de login" }
   ],
-  "other_terminals": { "Salió a otra sección": ["Portada general", "Cuenta"] },
+  "other_terminals": { "Left for another section": ["Portada general", "Cuenta"] },
   "path_grouping": {
     "map": { "Tema: Salud": "Página de tema", "Tema: Dinero": "Página de tema", "Tema: Ocio": "Página de tema" },
     "max_steps": 6

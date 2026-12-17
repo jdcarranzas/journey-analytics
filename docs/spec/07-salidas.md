@@ -143,6 +143,21 @@ desconocidas = error); `header.updated` = `data_end` de la corrida.
 
   `tone` ∈ {`bad`, `warn`, `mute`, `ok`} elige el color de la etiqueta.
 
+- **Legibilidad** (JA-47a):
+  - **Etiquetas:** ningún nombre de columna ni id de chequeo llega a la pantalla. Un solo mapa en `ja.reports.labels`:
+    - grupos como "Channel: Direct", "Visit: new" o "Reached the goal: no" (los flags 0/1 como no/yes);
+    - los segmentos de la config con su nombre legible;
+    - cada chequeo de la data card con su nombre ("Days without data").
+  - **Conteos:** enteros ("1", no "1.0"), con plural correcto ("1 day", "2 days").
+  - **`pairs`:** un valor con intervalo ("10.0% · 95% CI 8.5–11.7%") muestra el intervalo en una segunda línea chica.
+  - **`chart`:** rotula 0 y el máximo del eje vertical, y su leyenda distingue las series por trazo (continuo o
+    punteado).
+  - **`bars` en tarjetas angostas:**
+    - bajo 560 px la barra baja a su propia línea;
+    - bajo 380 px el nombre, el número y la barra van uno debajo del otro.
+
+    Nada se encima en anchos ≥ 360 px.
+
 ### 4.3 Páginas por etapa
 
 Etapa `reports` de `ja run`, después de Paths, con su tiempo en `run.json` → `timings_secs.reports`. Lee todas las tablas

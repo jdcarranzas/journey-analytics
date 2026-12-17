@@ -33,21 +33,21 @@ portafolio tal cual.
 Revisión hecha con capturas en Chrome a 1300 px de ancho de las tres páginas de `eventos` (2026-12-16).
 
 **Criterios de aceptación**
-- [ ] **Friction, "Where people get stuck":** la etiqueta ("Possible friction", "Exploring") se encima con el número cuando el nombre
+- [x] **Friction, "Where people get stuck":** la etiqueta ("Possible friction", "Exploring") se encima con el número cuando el nombre
       de la página es largo. La etiqueta va en su propia línea o columna y el número en otra; nada se superpone a ningún ancho
       ≥ 360 px.
-- [ ] **Paths, "Pages that help":** la columna "Removal effect" parte el intervalo en tres líneas. El intervalo va en una segunda
+- [x] **Paths, "Pages that help":** la columna "Removal effect" parte el intervalo en tres líneas. El intervalo va en una segunda
       línea chica, o la tarjeta pasa a ancho completo.
-- [ ] **Etiquetas de grupo legibles:** nada de nombres de columna en pantalla (`achieved_primary_goal · 0`). Un mapa único de
+- [x] **Etiquetas de grupo legibles:** nada de nombres de columna en pantalla (`achieved_primary_goal · 0`). Un mapa único de
       etiquetas en `ja.reports` (p. ej. "Reached the goal: no / yes", "Visit: new / returning", "Device: Mobile"), con test que
       falla si una etiqueta sale cruda.
-- [ ] **Configs sintéticas con `label` en inglés** para metas y vistas ("Registration", "Comes back within 30 days"), para no
+- [x] **Configs sintéticas con `label` en inglés** para metas y vistas ("Registration", "Comes back within 30 days"), para no
       mezclar idiomas en una misma frase. Los nombres de página de los datos no cambian.
-- [ ] **Conteos como enteros** ("1", no "1.0") en la data card y en las páginas; plurales correctos ("1 day", "2 days";
+- [x] **Conteos como enteros** ("1", no "1.0") en la data card y en las páginas; plurales correctos ("1 day", "2 days";
       "1 page", sin "(s)").
-- [ ] **Gráfico de tráfico** con mínimo y máximo del eje vertical rotulados, y leyenda que distinga sesiones y nivel esperado.
-- [ ] **Capturas en el PR:** las 12 páginas (4 journeys × 3 etapas) a 1300 px y una a 390 px (móvil). Las capturas no se versionan.
-- [ ] El JSON de las páginas cambia solo en textos y etiquetas; las tablas siguen `ALL IDENTICAL`; `rebuild-check` en verde.
+- [x] **Gráfico de tráfico** con mínimo y máximo del eje vertical rotulados, y leyenda que distinga sesiones y nivel esperado.
+- [x] **Capturas en el PR:** las 12 páginas (4 journeys × 3 etapas) a 1300 px y una a 390 px (móvil). Las capturas no se versionan.
+- [x] El JSON de las páginas cambia solo en textos y etiquetas; las tablas siguen `ALL IDENTICAL`; `rebuild-check` en verde.
 
 **Spec:** 07 §4. **Depende de:** tanda 06.
 

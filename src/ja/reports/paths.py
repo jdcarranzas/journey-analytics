@@ -19,6 +19,7 @@ from ja.config.models import GoalConfig
 from ja.friction.groups import ALL
 from ja.reports.catalog import Scalar
 from ja.reports.fmt import fmt
+from ja.reports.labels import group_label
 from ja.reports.model import Block, Card, Element, Kpi, Ref, Report, Sentence
 from ja.reports.page import FOOT, Source
 
@@ -149,7 +150,7 @@ def _returns(src: Source) -> Card | None:
     for segment, value in groups.sort(pl.col("segment") != ALL, "segment", "segment_value").iter_rows():
         ref = src.ref("paths.base_rate", segment=segment, segment_value=value, goal=goal.name)
         refs.append(ref)
-        label = "All sessions" if segment == ALL else f"{segment} · {value}"
+        label = "All sessions" if segment == ALL else group_label(segment, value)
         rows.append({"label": label, "value": ref.value, "display": fmt(ref.value, "pct")})
     return Card(key="paths.base_rate", title="Second outcome: coming back",
                 subtitle=f"{goal.label}: share of sessions, by group",

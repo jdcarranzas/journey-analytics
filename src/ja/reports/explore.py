@@ -14,7 +14,8 @@ from __future__ import annotations
 import polars as pl
 
 from ja.reports.catalog import Scalar
-from ja.reports.fmt import Kind, fmt
+from ja.reports.fmt import Kind, fmt, plural
+from ja.reports.labels import check_label, segment_name
 from ja.reports.model import Block, Card, Element, Kpi, Ref, Report, Sentence
 from ja.reports.page import FOOT, Source
 
@@ -55,7 +56,7 @@ def _kpis(src: Source) -> list[Kpi]:
             value=sessions.value,
             display=fmt(sessions.value, "int"),
             sub=f"{fmt(per_day.value, 'num')} a day; {fmt(unusual.value, 'int')} unusual and "
-            f"{fmt(missing.value, 'int')} missing day(s) vs the expected level",
+            f"{plural(missing.value, 'missing day')} vs the expected level",
             refs=[sessions, per_day, unusual, missing],
         ),
         Kpi(
@@ -127,7 +128,8 @@ def _health(src: Source) -> Card:
     for check, unit, status in card.select("check", "unit", "status").iter_rows():
         ref = src.ref("explore.check_value", check=check)
         refs.append(ref)
-        rows.append({"label": check, "status": status, "display": fmt(ref.value, UNITS.get(unit, "num"))})
+        kind = UNITS.get(unit) or ("int" if float(ref.value).is_integer() else "num")
+        rows.append({"label": check_label(check), "status": status, "display": fmt(ref.value, kind)})
     status = "fail" if fails else "warn" if rows else "ok"
     headline = (
         "Data OK" if not rows else f"{len(rows)} checks to review" + (f" ({fails} at fail level)" if fails else "")
@@ -162,7 +164,7 @@ def _who(src: Source) -> Card:
             for v, c in zip(values, counts.value, strict=True)
         ]
         elements += [
-            Element(type="text", data={"text": f"Sessions by {segment}"}),
+            Element(type="text", data={"text": f"Sessions by {segment_name(segment).lower()}"}),
             Element(type="bars", data={"rows": rows}, refs=[counts]),
         ]
     return Card(

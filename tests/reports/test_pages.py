@@ -41,6 +41,23 @@ def test_page_validates_rebuilds_and_traces(report_runs: dict[str, Run], name: s
     assert all(ok for _, ok, _ in rebuild_check(run.out / "reports"))
 
 
+RAW = re.compile(r"\b[a-z0-9]+_[a-z0-9_]+\b|\(s\)")  # nombre de columna o de chequeo, plural "(s)"
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
+@pytest.mark.parametrize("stage", STAGES)
+def test_no_raw_labels_on_screen(report_runs: dict[str, Run], name: str, stage: str) -> None:
+    """JA-47a: lo que se ve en la página (sin el JSON embebido) no trae ids de columna ni de chequeo."""
+    html = (report_runs[name].out / "reports" / f"{stage}.html").read_text(encoding="utf-8")
+    visible = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S))
+    assert RAW.findall(visible) == []
+    report = page(report_runs[name], stage)
+    health = [
+        r for b in report.blocks for c in b.cards for e in c.elements if e.type == "health" for r in e.data["rows"]
+    ]
+    assert [r["display"] for r in health if r["display"].endswith(".0")] == []  # conteos como enteros
+
+
 @pytest.mark.parametrize("name", JOURNEYS)
 @pytest.mark.parametrize("stage", STAGES)
 def test_no_causal_language(report_runs: dict[str, Run], name: str, stage: str) -> None:
@@ -51,7 +68,7 @@ def test_no_causal_language(report_runs: dict[str, Run], name: str, stage: str) 
 def test_explore_page_by_journey(report_runs: dict[str, Run]) -> None:
     eventos = page(report_runs["eventos"], "explore")
     assert eventos.header.context[1] == "7,892 sessions from 5,621 users"
-    assert eventos.header.context[3] == "Success: Registro (reaching Confirmación)"
+    assert eventos.header.context[3] == "Success: Registration (reaching Confirmación)"
     assert [k.display for k in eventos.kpis] == ["7,892", "10", "10"]
     health = eventos.blocks[1].cards[0].elements[0].data
     assert (health["status"], health["headline"]) == ("fail", "10 checks to review (1 at fail level)")
@@ -64,7 +81,7 @@ def test_explore_page_by_journey(report_runs: dict[str, Run]) -> None:
 
 def test_friction_page_by_journey(report_runs: dict[str, Run]) -> None:
     eventos = page(report_runs["eventos"], "friction")
-    assert (eventos.kpis[0].label, eventos.kpis[0].display) == ("Reach Registro", "4.5%")
+    assert (eventos.kpis[0].label, eventos.kpis[0].display) == ("Reach Registration", "4.5%")
     assert eventos.kpis[0].sub.startswith("95% CI 4.1–5.0%; by segment from")
     stuck = {r["label"]: r["tag"] for r in eventos.blocks[1].cards[0].elements[0].data["rows"]}
     assert stuck["Comparador"] == "Possible friction" and stuck["Galería"] == "Exploring"  # verdad plantada
@@ -82,10 +99,10 @@ def test_paths_page_by_journey(report_runs: dict[str, Run]) -> None:
     pages = eventos.blocks[1].cards[0].elements[0].data["rows"]
     assert pages[0]["label"] == "Guía de requisitos"  # mayor crédito por alcance (verdad plantada)
     second = eventos.blocks[1].cards[1].elements[0].data["rows"]
-    assert [r["label"] for r in second] == ["All sessions", "achieved_primary_goal · 0", "visit_type · new",
-                                            "visit_type · returning"]  # fmt: skip
+    assert [r["label"] for r in second] == ["All sessions", "Reached the goal: no", "Visit: new",
+                                            "Visit: returning"]  # fmt: skip
     portada = page(report_runs["portada"], "paths")
-    assert portada.header.context[-1] == "Routes and pages measured against: Vuelve en 30 días"  # D9
+    assert portada.header.context[-1] == "Routes and pages measured against: Comes back within 30 days"  # D9
     assert "come back within 30 days" in portada.see[0].text
 
 
