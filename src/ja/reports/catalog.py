@@ -105,6 +105,35 @@ CATALOG: dict[str, Metric] = {
     "paths.removal_effect": Metric("attribution", "removal_effect", "value", "pct", _PAGE),
     "paths.re_low": Metric("attribution", "re_low", "value", "pct", _PAGE),
     "paths.re_high": Metric("attribution", "re_high", "value", "pct", _PAGE),
+    # Reporte completo: una sección por tabla (las filas de la tabla, por grupo)
+    **{
+        f"full.{table}": Metric(table, "journey_id", "count", "int", ("goal", *_GROUP))
+        for table in (
+            "eda_data_card",
+            "eda_findings",
+            "eda_daily",
+            "eda_state_stability",
+            "eda_state_weekly",
+            "eda_navigation_drift",
+            "node_ranking",
+            "outcome_summary",
+            "step_metrics",
+            "funnel_summary",
+            "intent_validation",
+            "engagement_depth",
+            "engagement_by_position",
+            "edges",
+            "friction_pairs",
+            "loops",
+            "link_gaps",
+            "markov_absorption",
+            "markov_path_states",
+            "path_summary",
+            "path_entropy",
+            "attribution",
+            "page_value",
+        )
+    },
 }
 
 

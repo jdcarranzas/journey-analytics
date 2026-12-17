@@ -116,19 +116,19 @@ def _health(data: dict[str, Any]) -> str:
 
 
 def _table(data: dict[str, Any]) -> str:
+    """Tabla de datos: las celdas numéricas (la mayoría) sin clase, a la derecha; solo las de texto llevan `t`."""
     numeric: list[bool] = data.get("numeric", [False] * len(data["columns"]))
     low: list[bool] = data.get("low", [False] * len(data["rows"]))
+    tags = ["<td>" if n else '<td class="t">' for n in numeric]
     head = "".join(
-        f"<th{' class="n"' if n else ''}>{_t(c)}</th>" for c, n in zip(data["columns"], numeric, strict=True)
+        f"<th{'' if n else ' class="t"'}>{_t(c)}</th>" for c, n in zip(data["columns"], numeric, strict=True)
     )
     rows = "".join(
-        f"<tr{' class="low"' if lo else ''}>"
-        + "".join(f"<td{' class="n"' if n else ''}>{_t(c)}</td>" for c, n in zip(row, numeric, strict=True))
-        + "</tr>"
+        f"<tr{' class="low"' if lo else ''}>" + "".join(f"{t}{_t(c)}</td>" for t, c in zip(tags, row, strict=True))
         for row, lo in zip(data["rows"], low, strict=True)
     )
     note = '<p class="tag-desc">Muted rows: low confidence (small volume).</p>' if any(low) else ""
-    return f"<table><tr>{head}</tr>{rows}</table>{note}"
+    return f'<table class="grid"><tr>{head}</tr>{rows}</table>{note}'
 
 
 def _element(element: Element, title: str) -> str:

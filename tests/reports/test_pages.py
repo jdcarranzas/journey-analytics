@@ -6,8 +6,9 @@ import re
 
 import pytest
 
+from ja.reports.full import FULL_TABLES
 from ja.reports.model import QUESTIONS, Report, load_report, trace
-from ja.reports.render import rebuild_check
+from ja.reports.render import embedded_report, rebuild_check, render
 from tests.explore.test_findings import CAUSAL
 from tests.reports.conftest import JOURNEYS, Run
 
@@ -86,3 +87,34 @@ def test_paths_page_by_journey(report_runs: dict[str, Run]) -> None:
     portada = page(report_runs["portada"], "paths")
     assert portada.header.context[-1] == "Routes and pages measured against: Vuelve en 30 días"  # D9
     assert "come back within 30 days" in portada.see[0].text
+
+
+MAX_FULL_BYTES = 2_000_000
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
+@pytest.mark.parametrize("stage", STAGES)
+def test_full_report(report_runs: dict[str, Run], name: str, stage: str) -> None:
+    run = report_runs[name]
+    path = run.out / "reports" / f"{stage}_full.html"
+    assert path.stat().st_size < MAX_FULL_BYTES
+    full, summary = embedded_report(path.read_text(encoding="utf-8")), page(run, stage)
+    assert full.header.page == "full" and full.blocks[: len(summary.blocks)] == summary.blocks
+    assert (full.kpis, full.see) == (summary.kpis, summary.see)
+    sections = full.blocks[len(summary.blocks) :]
+    tables = [s.cards[0].key.removeprefix("full.") for s in sections]
+    assert tables == [t for t in FULL_TABLES[stage] if t in run.tables]  # sin secciones vacías
+    for section in sections:
+        titles = [c.title for c in section.cards]
+        grouped = "segment" in run.tables[section.cards[0].key.removeprefix("full.")].columns
+        assert not grouped or titles[0].endswith("All sessions"), titles  # ALL primero (D8)
+        assert all(c.elements[0].data["rows"] for c in section.cards)
+
+
+def test_full_report_marks_low_confidence_and_skips_missing_tables(report_runs: dict[str, Run]) -> None:
+    eventos = embedded_report((report_runs["eventos"].out / "reports" / "paths_full.html").read_text(encoding="utf-8"))
+    routes = [c for b in eventos.blocks for c in b.cards if c.key == "full.path_summary"]
+    assert any(any(c.elements[0].data["low"]) for c in routes)
+    assert 'class="low"' in render(eventos)
+    portada = (report_runs["portada"].out / "reports" / "friction_full.html").read_text(encoding="utf-8")
+    assert "funnel_summary" not in portada and "intent_validation" not in portada  # sin meta ni embudos

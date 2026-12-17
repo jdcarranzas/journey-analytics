@@ -59,12 +59,14 @@ h1{{font-size:30px}} h2{{font-size:22px;margin-top:32px}} h3{{font-size:18px}}
 .kpi .value{{font:600 28px/1.2 var(--f-data)}} .kpi .sub{{color:var(--ink);font-size:13px}}
 .see ol{{margin:8px 0 0;padding-left:22px}} .tag-desc{{font:12px var(--f-data);color:var(--muted)}}
 .block{{display:grid;gap:16px;margin-top:16px}} .block.pair{{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}
-.card{{border:1px solid var(--line);border-radius:8px;padding:16px}}
+.card{{border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}}
 .card .sub{{font-size:13px;margin-bottom:8px}}
 table{{border-collapse:collapse;width:100%;font-size:13px}}
 th,td{{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}}
 td.n,th.n{{text-align:right;font-family:var(--f-data)}}
 tr.low td{{color:var(--muted)}}
+.grid td,.grid th{{text-align:right;font-family:var(--f-data);white-space:nowrap}}
+.grid .t{{text-align:left;font-family:var(--f-text)}}
 .bar{{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:8px;align-items:center;margin:4px 0}}
 .bar .track{{background:var(--surface);height:10px;border-radius:5px;overflow:hidden}}
 .bar .fill{{background:var(--accent);height:100%}}

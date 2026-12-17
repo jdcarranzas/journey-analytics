@@ -146,8 +146,8 @@ desconocidas = error); `header.updated` = `data_end` de la corrida.
 ### 4.3 Páginas por etapa
 
 Etapa `reports` de `ja run`, después de Paths, con su tiempo en `run.json` → `timings_secs.reports`. Lee todas las tablas
-de la corrida (también las que `persist = core` no guarda) y **no recalcula nada**. Escribe `<out>/reports/<stage>.json`
-y `<stage>.html`, y borra las páginas viejas.
+de la corrida (también las que `persist = core` no guarda) y **no recalcula nada**. Escribe `<out>/reports/<stage>.json`,
+`<stage>.html` y `<stage>_full.html`, y borra las páginas viejas.
 
 - **Explore** (`ja.reports.explore`). Encabezado: ventana, sesiones y usuarios, dónde empiezan las sesiones y qué
   significa éxito. KPIs: sesiones de la ventana (por día, días inusuales y faltantes contra el nivel esperado), chequeos a
@@ -175,6 +175,16 @@ y `<stage>.html`, y borra las páginas viejas.
   "no interval" sin bootstrap); (3) el retorno por grupo: `base_rate` de la primera meta `return` en `ALL`,
   `visit_type` y `achieved_primary_goal`. "What we see": hasta 3 rutas `worse` o `better` por volumen, con su IC contra
   el promedio.
+- **Reporte completo** (`ja.reports.full`, `<stage>_full.html`): el mismo `ja-report/1` con `page = full`: la página
+  resumida arriba y luego una sección por tabla de la etapa, en este orden: Explore `eda_data_card, eda_findings,
+  eda_daily, eda_state_stability, eda_state_weekly, eda_navigation_drift, node_ranking`; Friction `outcome_summary,
+  step_metrics, funnel_summary, intent_validation, engagement_depth, engagement_by_position, edges, friction_pairs,
+  loops, link_gaps, markov_absorption, markov_path_states`; Paths `path_summary, path_entropy, attribution, page_value`.
+  Sin las tablas por sesión ni por paso (D8). Una tarjeta por grupo: por meta y luego `ALL` primero y cada segmento;
+  las filas `low_confidence` van en tenue. Cada grupo muestra hasta 50 filas en el orden de la tabla, con una nota
+  cuando hay más (la tabla entera está en `tables/`). Una tabla que la corrida no tiene no aparece. El JSON va solo
+  embebido en el HTML. Las celdas usan `fmt(…, "raw")`: el valor guardado con 4 cifras significativas (las tasas, como
+  fracción). Tope: < 2 MB por archivo en los sintéticos (test).
 
 ### 4.4 Catálogo de métricas (`ja.reports.catalog`)
 
@@ -213,5 +223,6 @@ catálogo es error.
 | `paths.route_rate`, `paths.route_ci_low`, `paths.route_ci_high`, `paths.route_sessions` | `path_summary` · `goal_rate`, `ci_*`, `sessions` | `value` | grupo, `goal`, `path_key` | pct / int |
 | `paths.content_share`, `paths.last_touch_content`, `paths.removal_effect`, `paths.re_low`, `paths.re_high` | `attribution` · misma columna | `value` | grupo, `goal`, `state` | pct |
 | `paths.per_reach` | `attribution` · `removal_effect_per_reach` | `value` | grupo, `goal`, `state` | pasos (×) |
+| `full.<tabla>` | cada tabla del reporte completo · `journey_id` | `count` (filas) | `goal`, grupo | int |
 
 "grupo" = `segment`, `segment_value`.

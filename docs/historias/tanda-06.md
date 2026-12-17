@@ -149,12 +149,12 @@ con el análisis.
 **Como** analista, **quiero** todas las vistas de una etapa en un archivo, **para** ir más allá de las tres tarjetas.
 
 **Criterios de aceptación**
-- [ ] `<stage>_full.html` por etapa: la página resumida arriba y luego una sección por tabla de la etapa, según D8
+- [x] `<stage>_full.html` por etapa: la página resumida arriba y luego una sección por tabla de la etapa, según D8
       (`ALL` primero, luego cada segmento, con las filas `low_confidence` marcadas).
-- [ ] Mismo renderer y mismos tokens que la resumida; también se genera desde un JSON (`ja-report/1` con más bloques).
-- [ ] Un journey sin meta no muestra secciones vacías: si una tabla no existe (p. ej. `funnel_summary`), su sección no
+- [x] Mismo renderer y mismos tokens que la resumida; también se genera desde un JSON (`ja-report/1` con más bloques).
+- [x] Un journey sin meta no muestra secciones vacías: si una tabla no existe (p. ej. `funnel_summary`), su sección no
       aparece.
-- [ ] Tamaño: cada reporte completo de los sintéticos pesa menos de 2 MB (tope en el test).
+- [x] Tamaño: cada reporte completo de los sintéticos pesa menos de 2 MB (tope en el test).
 
 **Spec:** 07 §4. **Depende de:** JA-45.
 

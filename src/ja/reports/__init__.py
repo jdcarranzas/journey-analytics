@@ -1,7 +1,7 @@
 """Reportes (spec 07 §4): por etapa, una página resumida HTML y su modelo JSON `ja-report/1`.
 
 Etapa `reports` de `ja run`: lee las tablas ya calculadas, no recalcula nada, y escribe `<out>/reports/<stage>.json` y
-`<stage>.html`. El HTML sale solo del JSON (`ja.reports.render`).
+`<stage>.html`, y el reporte completo `<stage>_full.html`. El HTML sale solo del JSON (`ja.reports.render`).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import polars as pl
 from ja.config import Journey
 from ja.reports.explore import explore_page
 from ja.reports.friction import friction_page
+from ja.reports.full import full_report
 from ja.reports.model import Report
 from ja.reports.page import Source
 from ja.reports.paths import paths_page
@@ -32,8 +33,13 @@ PAGES: dict[str, Callable[[Source], Report | None]] = {
 
 def build_reports(tables: Mapping[str, pl.DataFrame], journey: Journey, updated: str) -> dict[str, Report]:
     src = Source(tables, journey, updated)
-    pages = {stage: page(src) for stage, page in PAGES.items()}
-    return {stage: report for stage, report in pages.items() if report is not None}
+    """Por etapa, su página resumida (`<stage>`) y su reporte completo (`<stage>_full`)."""
+    out: dict[str, Report] = {}
+    for stage, page in PAGES.items():
+        summary = page(src)
+        if summary is not None:
+            out[stage], out[f"{stage}_full"] = summary, full_report(summary, src)
+    return out
 
 
 def write_reports(reports: Mapping[str, Report], out_dir: Path) -> None:
@@ -42,8 +48,9 @@ def write_reports(reports: Mapping[str, Report], out_dir: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     for stale in [*target.glob("*.json"), *target.glob("*.html")]:
         stale.unlink()
-    for stage, report in reports.items():
-        data = report.model_dump(mode="json", by_alias=True)
-        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-        (target / f"{stage}.json").write_text(text, encoding="utf-8", newline="\n")
-        (target / f"{stage}.html").write_text(render(report), encoding="utf-8", newline="\n")
+    for name, report in reports.items():
+        if report.header.page == "summary":  # el completo lleva su JSON solo embebido en el HTML (D8)
+            data = report.model_dump(mode="json", by_alias=True)
+            text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+            (target / f"{name}.json").write_text(text, encoding="utf-8", newline="\n")
+        (target / f"{name}.html").write_text(render(report), encoding="utf-8", newline="\n")
