@@ -56,7 +56,9 @@ tiempo en `run.json` → `timings_secs.history`. `tables/` sigue siendo la foto 
   fecha de la **misma semana** (lunes a domingo de `as_of_date`, D6) **reemplaza** la foto entera de esa semana. Las
   filas quedan en orden de `as_of_date`. Si una tabla gana columnas, las semanas viejas las llevan nulas.
 - **Merge por sesión** (`events_scored`, `session_scores`): sesiones nuevas se agregan, las recientes se re-puntúan, cada sesión
-  aparece una sola vez; `as_of_date` = la corrida que la puntuó.
+  aparece una sola vez; `as_of_date` = la corrida que la puntuó. Las dos tablas traen las sesiones que empiezan en la
+  ventana de la corrida (D7 de la tanda 07): esas reemplazan todas sus filas, por `user_id` + `session_id`; las sesiones
+  más viejas conservan las suyas. Llevan también `window_start` y `window_days` de esa corrida.
 - **Base:** se sobreescribe.
 - Una corrida muestreada o con `output.history = false` no escribe historial.
 - Ninguna tabla temporal queda en la salida al terminar: cada archivo se escribe a un temporal (`.<tabla>.parquet.tmp`)

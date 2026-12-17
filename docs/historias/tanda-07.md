@@ -156,10 +156,10 @@ los números semana a semana.
 tableros con toda la historia.
 
 **Criterios de aceptación**
-- [ ] `events_scored` y `session_scores` en `history/` con merge por sesión (spec 07 §2): las sesiones nuevas se agregan,
+- [x] `events_scored` y `session_scores` en `history/` con merge por sesión (spec 07 §2): las sesiones nuevas se agregan,
       las recientes se re-puntúan (D7) y cada sesión aparece una sola vez; `as_of_date` = la corrida que la puntuó.
-- [ ] La base (`sessions`, `runs`, `node_ranking`) no va al historial: se sobreescribe en `tables/`.
-- [ ] Tests: una sesión re-puntuada cambia su `as_of_date` y no se duplica; una sesión fuera de lo re-puntuado conserva
+- [x] La base (`sessions`, `runs`, `node_ranking`) no va al historial: se sobreescribe en `tables/`.
+- [x] Tests: una sesión re-puntuada cambia su `as_of_date` y no se duplica; una sesión fuera de lo re-puntuado conserva
       su fila.
 
 **Spec:** 07 §2. **Depende de:** JA-52.
