@@ -33,6 +33,8 @@ class Metric:
 
 
 _GROUP = ("segment", "segment_value")
+_ROUTE = (*_GROUP, "goal", "path_key")
+_PAGE = (*_GROUP, "goal", "state")
 
 
 def _fact(path: str, fmt: Kind | Literal["text"]) -> Metric:
@@ -88,6 +90,21 @@ CATALOG: dict[str, Metric] = {
     "friction.funnel_completed": Metric("funnel_summary", "completed_rate", "value", "pct", (*_GROUP, "funnel")),
     "friction.funnel_started": Metric("funnel_summary", "sessions_entry", "value", "int", (*_GROUP, "funnel")),
     "friction.edge_prob": Metric("edges", "prob", "value", "pct", (*_GROUP, "src", "dst")),
+    # Paths
+    "paths.routes": Metric(
+        "path_summary", "path_key", "count", "int", (*_GROUP, "goal", "volume_rank", "eligible", "efficiency_tier")
+    ),
+    "paths.base_rate": Metric("path_summary", "base_rate", "max", "pct", (*_GROUP, "goal")),  # igual en todo el grupo
+    "paths.route_rate": Metric("path_summary", "goal_rate", "value", "pct", _ROUTE),
+    "paths.route_ci_low": Metric("path_summary", "ci_low", "value", "pct", _ROUTE),
+    "paths.route_ci_high": Metric("path_summary", "ci_high", "value", "pct", _ROUTE),
+    "paths.route_sessions": Metric("path_summary", "sessions", "value", "int", _ROUTE),
+    "paths.content_share": Metric("attribution", "content_share", "value", "pct", _PAGE),
+    "paths.last_touch_content": Metric("attribution", "last_touch_content", "value", "pct", _PAGE),
+    "paths.per_reach": Metric("attribution", "removal_effect_per_reach", "value", "steps", _PAGE),
+    "paths.removal_effect": Metric("attribution", "removal_effect", "value", "pct", _PAGE),
+    "paths.re_low": Metric("attribution", "re_low", "value", "pct", _PAGE),
+    "paths.re_high": Metric("attribution", "re_high", "value", "pct", _PAGE),
 }
 
 

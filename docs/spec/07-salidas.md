@@ -167,6 +167,14 @@ y `<stage>.html`, y borra las páginas viejas.
   dónde van después del inicio (`edges` desde `sessions.start_at`, o desde la página con más entradas). "What we see":
   hasta 2 páginas con costo (cuánto se vuelve contra `base_friction` y el costo en puntos de meta, o en pasos, con IC) y
   los grupos cuyo intervalo queda entero sobre o bajo el de `ALL`.
+- **Paths** (`ja.reports.paths`), sobre la meta de la página (D9: la primaria; si no, la primera `return`; sin metas no
+  hay página) y en `ALL`. KPI común: "X of N" = rutas `worse` entre las 5 de mayor `volume_rank` que son elegibles,
+  contra `base_rate`. Tarjetas: (1) las 8 rutas elegibles más transitadas, con tasa, IC, sesiones y etiqueta
+  `better` (`ok`) / `similar` (`mute`) / `worse` (`bad`); (2) hasta 6 páginas de contenido por
+  `removal_effect_per_reach`, con `content_share`, `last_touch_content` y `removal_effect` con `re_low`–`re_high` (o
+  "no interval" sin bootstrap); (3) el retorno por grupo: `base_rate` de la primera meta `return` en `ALL`,
+  `visit_type` y `achieved_primary_goal`. "What we see": hasta 3 rutas `worse` o `better` por volumen, con su IC contra
+  el promedio.
 
 ### 4.4 Catálogo de métricas (`ja.reports.catalog`)
 
@@ -199,5 +207,11 @@ catálogo es error.
 | `friction.p_goal` | `step_metrics` · `p_goal` | `value` | grupo, `state` | pct |
 | `friction.funnel_completed`, `friction.funnel_started` | `funnel_summary` · `completed_rate`, `sessions_entry` | `value` | grupo, `funnel` | pct / int |
 | `friction.edge_prob` | `edges` · `prob` | `value` | grupo, `src`, `dst` | pct |
+
+| `paths.routes` | `path_summary` · `path_key` | `count` | grupo, `goal`, `volume_rank`, `eligible`, `efficiency_tier` | int |
+| `paths.base_rate` | `path_summary` · `base_rate` | `max` (es igual en todo el grupo) | grupo, `goal` | pct |
+| `paths.route_rate`, `paths.route_ci_low`, `paths.route_ci_high`, `paths.route_sessions` | `path_summary` · `goal_rate`, `ci_*`, `sessions` | `value` | grupo, `goal`, `path_key` | pct / int |
+| `paths.content_share`, `paths.last_touch_content`, `paths.removal_effect`, `paths.re_low`, `paths.re_high` | `attribution` · misma columna | `value` | grupo, `goal`, `state` | pct |
+| `paths.per_reach` | `attribution` · `removal_effect_per_reach` | `value` | grupo, `goal`, `state` | pasos (×) |
 
 "grupo" = `segment`, `segment_value`.

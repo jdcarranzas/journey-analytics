@@ -17,16 +17,23 @@ from ja.reports.explore import explore_page
 from ja.reports.friction import friction_page
 from ja.reports.model import Report
 from ja.reports.page import Source
+from ja.reports.paths import paths_page
 from ja.reports.render import render
 
 __all__ = ["PAGES", "build_reports", "write_reports"]
 
-PAGES: dict[str, Callable[[Source], Report]] = {"explore": explore_page, "friction": friction_page}
+# Una página que no aplica (p. ej. Paths sin metas) devuelve None y no se escribe.
+PAGES: dict[str, Callable[[Source], Report | None]] = {
+    "explore": explore_page,
+    "friction": friction_page,
+    "paths": paths_page,
+}
 
 
 def build_reports(tables: Mapping[str, pl.DataFrame], journey: Journey, updated: str) -> dict[str, Report]:
     src = Source(tables, journey, updated)
-    return {stage: page(src) for stage, page in PAGES.items()}
+    pages = {stage: page(src) for stage, page in PAGES.items()}
+    return {stage: report for stage, report in pages.items() if report is not None}
 
 
 def write_reports(reports: Mapping[str, Report], out_dir: Path) -> None:
