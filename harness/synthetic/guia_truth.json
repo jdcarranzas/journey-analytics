@@ -1,43 +1,43 @@
 {
   "journey_id": "guia",
-  "generator_version": 4,
+  "generator_version": 5,
   "seed": 20261210,
   "base_date": "2026-03-01",
   "n_days": 153,
   "scale": 1.0,
-  "rows": 34052,
+  "rows": 33972,
   "clean": {
-    "rows": 33890,
-    "sessions": 12692,
-    "users": 9280,
+    "rows": 33811,
+    "sessions": 12684,
+    "users": 9277,
     "sessions_without_start_node": 0,
-    "same_second_rows": 1104,
-    "same_second_same_state_rows": 905
+    "same_second_rows": 1031,
+    "same_second_same_state_rows": 844
   },
   "quality": {
-    "identical_duplicate_rows": 102,
+    "identical_duplicate_rows": 101,
     "null_user_rows": 17,
     "null_session_rows": 14,
     "null_timestamp_rows": 10,
     "unparseable_timestamp_rows": 7,
     "future_timestamp_rows": 12,
     "blank_state_rows": 68,
-    "placeholder_state_rows": 136,
-    "whitespace_state_rows": 102,
-    "case_variant_rows": 102,
+    "placeholder_state_rows": 135,
+    "whitespace_state_rows": 101,
+    "case_variant_rows": 101,
     "negative_dwell_rows": 17,
     "dwell_over_1_day_rows": 20,
     "event_id_in_multiple_sessions_rows": 7,
     "sessions_with_multiple_users": [
       {
-        "visit_id": "v5116d0f33183",
+        "visit_id": "v30bf80833043",
         "users": [
-          "u7b9dc800dda7",
-          "u7d8b5f54ebb8"
+          "ub2673ee99631",
+          "u3891d13311f4"
         ]
       }
     ],
-    "same_second_same_state_rows": 898,
+    "same_second_same_state_rows": 835,
     "extra_columns": [
       "browser_language",
       "screen_resolution"
@@ -48,12 +48,12 @@
       "id": "friction_with_cost",
       "page": "Glosario",
       "expect": "friction_reading = friction ('Posible fricción')",
-      "mechanism": "tras volver al origen, la sesión sale 3× más y el embudo baja a 0.3×",
+      "mechanism": "tras volver al origen, la sesión sale 10× más y el embudo baja a 0.3×",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1352,
-        "bounce_backs": 605,
-        "bounce_back_rate": 0.447485
+        "arrivals": 1375,
+        "bounce_backs": 610,
+        "bounce_back_rate": 0.443636
       }
     },
     {
@@ -63,9 +63,9 @@
       "mechanism": "vuelve al origen sin cambiar el resto de la sesión",
       "planted_p_back": 0.45,
       "observed": {
-        "arrivals": 1219,
-        "bounce_backs": 537,
-        "bounce_back_rate": 0.440525
+        "arrivals": 1211,
+        "bounce_backs": 547,
+        "bounce_back_rate": 0.451693
       }
     },
     {
@@ -75,7 +75,7 @@
       "dst": "Asistente",
       "expect": "is_drift_week = true esa semana (link nuevo src → dst)",
       "observed": {
-        "transitions_that_week": 62,
+        "transitions_that_week": 63,
         "median_other_weeks": 0
       }
     },
@@ -86,9 +86,47 @@
       ],
       "expect": "la fila exacta de la ruta en path_summary (ALL, primera meta return) es elegible y efficiency_tier = worse",
       "observed": {
-        "sessions": 1847,
-        "return_30d_rate": 0.075799,
-        "overall_return_30d_rate": 0.253703
+        "sessions": 1825,
+        "return_30d_rate": 0.075616,
+        "overall_return_30d_rate": 0.251261
+      }
+    },
+    {
+      "id": "framework_entry",
+      "pages": [
+        "Serie: Comparar",
+        "Serie: Siguientes pasos"
+      ],
+      "baseline_page": "Serie: Fundamentos",
+      "next_action": "Asesoría",
+      "factor": 2.5,
+      "expect": "en framework_summary (ALL, next_action_by_entry_stage) el IC de la etapa de la primera página avanzada queda entero sobre el IC de la etapa de baseline_page",
+      "observed": {
+        "advanced": {
+          "sessions": 542,
+          "next_action_rate": 0.45203
+        },
+        "baseline": {
+          "sessions": 1875,
+          "next_action_rate": 0.088533
+        }
+      }
+    },
+    {
+      "id": "framework_hybrid",
+      "assistant": "Asistente",
+      "next_action": "Asesoría",
+      "factor": 2.5,
+      "expect": "en framework_summary (ALL, next_action_by_assist_mode) el IC de hybrid queda entero sobre el de content",
+      "observed": {
+        "with_assistant": {
+          "sessions": 1472,
+          "next_action_rate": 0.362092
+        },
+        "without_assistant": {
+          "sessions": 11212,
+          "next_action_rate": 0.076525
+        }
       }
     },
     {
@@ -96,8 +134,8 @@
       "date": "2026-06-17",
       "expect": "día inusual (is_anomalous) por pico de tráfico",
       "observed": {
-        "sessions": 211,
-        "median_daily_sessions": 84
+        "sessions": 209,
+        "median_daily_sessions": 83
       }
     },
     {

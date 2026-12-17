@@ -124,7 +124,7 @@ def test_page_names_are_generic() -> None:
 PARQUET_SHA256 = {
     "articulos": "466fa815b5d73b726616ac5a80bb6e9171d2e71b330e5bb74d4c2f052e7644c0",
     "eventos": "bd9d6696341c8ce6e890c4f041cb8f4d86412b85a50a4fd90b75e969bc34ccdc",
-    "guia": "1184b33f114c6a650f3427e9de6fbad9d380e40b484a5dc4c536b3d437c998dd",
+    "guia": "e1b3154a26667a1d798239426b77ae678bd67a433d61f013f26516afe8bc02c5",
     "portada": "25844c6da9f78a752924cc462b39758d7e4a8a9c0379f110d4366be38ebb8671",
 }
 
@@ -155,10 +155,8 @@ def test_missing_day_loses_its_visits(explored_days: dict[str, pl.DataFrame]) ->
         anomalous = set(daily.filter(pl.col("is_anomalous"))["date"].to_list())
         assert date(2026, 5, 12) in set(daily.filter(pl.col("is_missing"))["date"].to_list())
         assert date(2026, 5, 13) not in anomalous, name  # antes las visitas del día faltante se corrían a este día
-        # guia: el 2026-07-17 tiene sesiones algo más largas (hits z 3.89, sesiones z 1.99). Es azar del generador, no
-        # un efecto: queda a la vista (ver el PR de JA-16a).
-        extra = {date(2026, 7, 17)} if name == "guia" else set()
-        assert anomalous == {date(2026, 6, 17), *extra}, name
+        # Hasta el generador v4, guia tenía además el 2026-07-17 por azar (JA-16a); con el v5 ya no.
+        assert anomalous == {date(2026, 6, 17)}, name
 
 
 @pytest.fixture(scope="module")

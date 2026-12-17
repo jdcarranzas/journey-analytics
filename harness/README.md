@@ -29,6 +29,9 @@ uv run ja synth --seed 7 --base-date 2025-01-06 --out out/synth   # otra semilla
   que depende un efecto quedaría en `other_label`.
 - **Costo detectable en portada** (generador v4): tras volver desde Comparador, la sesión sale 12× más (3× en los otros
   journeys, que tienen sesiones más largas); Comparador recibe más llegadas y su avance va sobre todo a Noticias.
+- **Marco de etapas en guia** (generador v5, JA-50): la acción siguiente (Asesoría) pesa 2.5× en la sesión que entra
+  por una etapa avanzada (Serie: Comparar o Siguientes pasos) y 2.5× después del asistente. Glosario sale 10× más tras
+  volver, para que su costo quede claro con el nuevo azar. Los otros 3 parquet son iguales (test de hash).
 
 ## Correr y comparar
 
@@ -43,6 +46,7 @@ uv run ja verify builder out/eventos                                      # RESU
 uv run ja verify friction out/eventos                                     # RESULT: 0 DIFFERENCES
 uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
 uv run ja verify paths out/eventos                                        # RESULT: 0 DIFFERENCES
+uv run ja verify framework out/guia                                       # RESULT: 0 DIFFERENCES (journeys con marco)
 uv run ja verify truth out/eventos                                        # RESULT: 23/23 recovered · 0 masked · 0 weak · 0 missed
 just regression                                                           # verificadores + rebuild-check + golden + determinismo (tablas y páginas), 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
@@ -114,6 +118,18 @@ Segunda implementación de las rutas y del crédito (`ja.harness.verifiers.paths
 Exige **0 diferencias** (1e-9) contra `path_summary` y `attribution`. Los tests mutan una celda de cada tabla (`sessions`,
 `goal_rate`, `efficiency_tier`, `removal_effect`) y quitan una ruta, y exigen que lo detecte.
 
+## Verificador independiente del marco (`ja verify framework <dir>`)
+
+Segunda implementación del marco de etapas (`ja.harness.verifiers.framework`), en Python puro y sin código de
+`ja.framework`. Desde los pasos de `runs` con su `dwell_run` y la config de `run.json`:
+
+- por sesión, en toda la historia: `entry_group`, `entry_stage`, `max_stage`, `stage_gain`, `stage_moves_back`,
+  `read_pages`, `reached_next_action`, `next_action_step`, `consumer_state`, `assist_mode` y `journey_type`;
+- en `ALL`, sobre la ventana: cada fila de `framework_summary` y la de `framework_returns`, con su propio Wilson.
+
+Exige **0 diferencias** (1e-9). Un journey sin marco da 0 diferencias sin mirar nada. Los tests cambian un tipo de
+journey, un retroceso, una tasa y un conteo de `framework_returns`, y exigen que lo detecte.
+
 ## Verdad plantada (`ja verify truth <dir>`)
 
 Compara las tablas de Explore, Friction y Paths de una corrida con `<fuente>_truth.json` (`ja.harness.verifiers.truth`) y lista cada efecto:
@@ -129,18 +145,21 @@ Compara las tablas de Explore, Friction y Paths de una corrida con `<fuente>_tru
 | `goal_booster` (solo eventos) | `step_metrics.p_goal` de la página plantada es el mayor entre las páginas de contenido en `ALL` |
 | `goal_booster_credit` (solo eventos) | `attribution.removal_effect_per_reach` de la página plantada es el mayor entre las de contenido (`ALL`, meta primaria) |
 | `worse_route` (los 4) | la fila exacta de la ruta plantada en `path_summary` (`ALL`; meta primaria, o la primera `return`) es elegible y `worse` |
+| `framework_entry` (solo guia) | en `framework_summary` (`ALL`, `next_action_by_entry_stage`) el IC de la etapa avanzada queda entero sobre el de la primera etapa |
+| `framework_hybrid` (solo guia) | en `framework_summary` (`ALL`, `next_action_by_assist_mode`) el IC de `hybrid` queda entero sobre el de `content` |
 
 Estados:
 
 - `recovered`;
 - `masked`: no se puede ver con la config, por ejemplo una deriva hacia una página que el tope de nodos agrupa en
   `other_label`;
-- `weak`: la página con costo sale `friction_small`, con un costo significativo pero menor al mínimo de la spec;
+- `weak`: la página con costo sale `friction_small`, con un costo significativo pero menor al mínimo de la spec; en
+  el marco, la tasa queda por encima pero los IC se tocan;
 - `missed`.
 
 Código de salida 1 solo si algo sale `missed`.
 
-Resultado actual: **86/86** recuperados. Con el generador v3, la página con costo de portada (Comparador) salía `weak`
+Resultado actual: **88/88** recuperados (guia suma los 2 del marco). Con el generador v3, la página con costo de portada (Comparador) salía `weak`
 (−0.37 pasos contra un mínimo de 0.5); el v4 (JA-24a) planta un costo claro: −0.86 pasos, IC −1.07 a −0.66. Antes del
 generador v3, la deriva de `articulos` salía `masked`.
 
@@ -164,6 +183,7 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | verify friction | `RESULT: 0 DIFFERENCES` |
 | verify markov | `RESULT: 0 DIFFERENCES` |
 | verify paths | `RESULT: 0 DIFFERENCES` |
+| verify framework (guia) | `RESULT: 0 DIFFERENCES` |
 | verify truth | ningún efecto `missed` |
 | rebuild-check | cada página (resumida y completa) sale de su JSON → `ALL IDENTICAL` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` (tablas) |

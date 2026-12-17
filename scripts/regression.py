@@ -21,6 +21,7 @@ from ja.harness.compare import compare, write_golden
 from ja.harness.reports import compare_reports
 from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
+from ja.harness.verifiers.framework import verify_framework
 from ja.harness.verifiers.friction import verify_friction
 from ja.harness.verifiers.markov import verify_markov
 from ja.harness.verifiers.paths import verify_paths
@@ -86,6 +87,7 @@ def main() -> int:
                 "friction": verify_friction,
                 "markov": verify_markov,
                 "paths": verify_paths,
+                **({"framework": verify_framework} if journey == "guia" else {}),  # el único con marco
             }
             for name, verify in verifiers.items():
                 ok, report = verify(first)

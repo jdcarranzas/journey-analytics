@@ -16,7 +16,9 @@ sale `friction_reading = friction` y la página sin costo sale `navigation`. Mar
 (`goal_booster`) tiene el mayor `p_goal` entre las de contenido. Paths (`path_summary` y `attribution` en `ALL`): la
 ruta plantada (`worse_route`) es elegible y `worse` para la meta primaria, o para la primera `return` si no hay
 primaria (D7 de la tanda 05); y la página que sube la meta tiene el mayor `removal_effect_per_reach` entre las de
-contenido (D1).
+contenido (D1). Marco (`framework_summary` en `ALL`, JA-50): quien entra por una etapa avanzada llega más a la acción
+siguiente que quien entra por la primera, y `hybrid` más que `content`, con el IC entero por encima (`weak` si solo
+la tasa queda por encima).
 """
 
 from __future__ import annotations
@@ -143,6 +145,31 @@ def booster_credit_effect(effect: Row, credit: dict[str, Row]) -> Effect:
     return Effect("goal_booster_credit", "recovered" if top == page else "missed", detail)
 
 
+def framework_effects(effects: dict[str, Row], config: Row, summary: dict[tuple[str, str], Row]) -> list[Effect]:
+    """Marco (JA-50, `framework_summary` en `ALL`): el IC de la categoría plantada queda entero sobre el de la base."""
+    fw: Row = config.get("framework") or {}
+    stages: dict[str, list[str]] = fw.get("stages") or {}
+    stage_of = {node: stage for stage, nodes in stages.items() for node in nodes}
+    pairs: list[tuple[str, str, str, str]] = []  # (efecto, vista, alta, base)
+    if "framework_entry" in effects:
+        e = effects["framework_entry"]
+        pairs.append(("framework_entry", "next_action_by_entry_stage", stage_of.get(e["pages"][0], "?"),
+                      stage_of.get(e["baseline_page"], "?")))  # fmt: skip
+    if "framework_hybrid" in effects:
+        pairs.append(("framework_hybrid", "next_action_by_assist_mode", "hybrid", "content"))
+    out: list[Effect] = []
+    for effect, view, high, base in pairs:
+        hi, lo = summary.get((view, high)), summary.get((view, base))
+        if hi is None or lo is None or hi["share"] is None or lo["share"] is None:
+            out.append(Effect(effect, "missed", f"{view}: falta {high} o {base}"))
+            continue
+        detail = (f"{view}: {high} {hi['share']:.3f} [{hi['ci_low']:.3f}–{hi['ci_high']:.3f}] vs {base} "
+                  f"{lo['share']:.3f} [{lo['ci_low']:.3f}–{lo['ci_high']:.3f}]")  # fmt: skip
+        status = "recovered" if hi["ci_low"] > lo["ci_high"] else "weak" if hi["share"] > lo["share"] else "missed"
+        out.append(Effect(effect, status, detail))
+    return out
+
+
 def paths_goal(config: Row) -> str | None:
     """La meta de la ruta plantada: la primaria, o la primera `return` si no hay."""
     goals: list[Row] = config.get("goals") or []
@@ -176,6 +203,10 @@ def truth_effects(run_dir: str | Path, truth_file: str | Path | None = None) -> 
         rows = _rows(tables, "attribution")
         credit = {r["state"]: r for r in rows if r["segment"] == "ALL" and r["goal"] == goal}
         out.append(booster_credit_effect(effects["goal_booster"], credit))
+    if "framework_entry" in effects or "framework_hybrid" in effects:
+        rows = _rows(tables, "framework_summary")
+        summary = {(r["view"], r["category"]): r for r in rows if r["segment"] == "ALL"}
+        out += framework_effects(effects, info["config"], summary)
     return out
 
 

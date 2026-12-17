@@ -35,6 +35,8 @@ CORE_TABLES = (
     "path_summary",
     "path_entropy",
     "attribution",
+    "framework_summary",
+    "framework_returns",
 )
 DETAIL_TABLES = (
     "events",
@@ -78,7 +80,10 @@ def run_tables(
         "sessions": framework.sessions if framework else result.sessions,
         "runs": result.runs, "node_ranking": result.node_ranking,
         "events": result.events, **explore.tables(), **friction.tables(), **paths.tables(),
-        "segment_coverage": pl.concat([friction.segment_coverage, paths.segment_coverage]),
+        **(framework.tables() if framework else {}),
+        "segment_coverage": pl.concat(
+            [friction.segment_coverage, paths.segment_coverage, *([framework.segment_coverage] if framework else [])]
+        ),
     }  # fmt: skip
     return {name: frame for name, frame in available.items() if frame is not None}
 

@@ -90,6 +90,13 @@ def _adjusted(spec: JourneySpec, page: str, drift_on: bool, frustrated: bool, lo
     return weights
 
 
+def _framework_factor(spec: JourneySpec, advanced: bool, assisted: bool) -> float:
+    fw = spec.framework
+    if fw is None:
+        return 1.0
+    return (fw.entry_factor if advanced else 1.0) * (fw.assistant_factor if assisted else 1.0)
+
+
 def _bounce_for(spec: JourneySpec, page: str) -> BounceEffect | None:
     for effect in (spec.friction, spec.explore):
         if effect is not None and effect.page == page:
@@ -113,6 +120,8 @@ def simulate_path(spec: JourneySpec, sampler: Sampler, day: int) -> Session:
     drift_on = spec.drift is not None and spec.drift.week_offset <= day < spec.drift.week_offset + 7
     low = spec.worse is not None and spec.worse.funnel_factor < 1 and current == spec.worse.route[0]
     frustrated = False
+    fw = spec.framework
+    advanced, assisted = fw is not None and current in fw.advanced_entries, False
     while len(session.steps) < MAX_STEPS:
         prev = session.steps[-1] if session.steps else None
         session.steps.append(current)
@@ -125,7 +134,14 @@ def simulate_path(spec: JourneySpec, sampler: Sampler, day: int) -> Session:
                 current = prev
                 continue
         weights = _adjusted(spec, current, drift_on, frustrated, low)
-        nxt = sampler.pick(weights, (current, drift_on, frustrated, low))
+        key: tuple[object, ...] = (current, drift_on, frustrated, low)
+        if fw is not None:  # sin marco, ni un número al azar de más: los otros parquet no cambian
+            assisted = assisted or current == fw.assistant
+            factor = _framework_factor(spec, advanced, assisted)
+            if factor != 1.0 and fw.next_action in weights:
+                weights[fw.next_action] *= factor
+                key = (*key, factor)
+        nxt = sampler.pick(weights, key)
         if nxt == EXIT:
             break
         current = nxt

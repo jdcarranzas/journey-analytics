@@ -48,6 +48,24 @@ class WorseRoute:
 
 
 @dataclass(frozen=True)
+class FrameworkEffect:
+    """Marco de etapas (v5, solo guia): la acción siguiente (`next_action`) pesa más
+
+    - en toda la sesión que entra por una página de una etapa avanzada (`advanced_entries`), × `entry_factor`;
+    - después de pasar por el asistente (`assistant`), × `assistant_factor`.
+
+    `baseline_entry` es la página de la primera etapa contra la que se compara la entrada avanzada.
+    """
+
+    next_action: str
+    advanced_entries: tuple[str, ...]
+    baseline_entry: str
+    entry_factor: float
+    assistant: str
+    assistant_factor: float
+
+
+@dataclass(frozen=True)
 class JourneySpec:
     name: str
     n_users: int
@@ -64,6 +82,7 @@ class JourneySpec:
     explore: BounceEffect | None = None
     drift: DriftEffect | None = None
     worse: WorseRoute | None = None
+    framework: FrameworkEffect | None = None
     slow_pages: tuple[str, ...] = ()
     protected_from_noise: tuple[str, ...] = ()
     node_cap: int | None = None  # el `nodes.top_n_by_users` de su config: las páginas plantadas deben sobrevivirlo
@@ -76,6 +95,9 @@ class JourneySpec:
             pages += [self.drift.src, self.drift.dst]
         if self.worse is not None:
             pages += list(self.worse.route)
+        if self.framework is not None:
+            fw = self.framework
+            pages += [fw.next_action, fw.assistant, fw.baseline_entry, *fw.advanced_entries]
         return sorted({p for p in pages if p is not None})
 
 
@@ -243,10 +265,18 @@ def _guia() -> JourneySpec:
         n_users=9200,
         entries=entries,
         transitions=transitions,
-        friction=BounceEffect("Glosario", p_back=0.45, costly=True),
+        friction=BounceEffect("Glosario", p_back=0.45, costly=True, exit_factor=10.0),
         explore=BounceEffect("Calculadora", p_back=0.45, costly=False),
         drift=DriftEffect("Inicio guía", "Asistente", weight=40, week_offset=120),
         worse=WorseRoute(("Serie: Noticias",), return_factor=0.3),
+        framework=FrameworkEffect(
+            next_action="Asesoría",
+            advanced_entries=("Serie: Comparar", "Serie: Siguientes pasos"),
+            baseline_entry="Serie: Fundamentos",
+            entry_factor=2.5,
+            assistant="Asistente",
+            assistant_factor=2.5,
+        ),
         slow_pages=series,
         protected_from_noise=(*series, "Asesoría", "Asistente"),
     )
