@@ -14,13 +14,14 @@ import polars as pl
 
 from ja.config import Journey
 from ja.reports.explore import explore_page
+from ja.reports.friction import friction_page
 from ja.reports.model import Report
 from ja.reports.page import Source
 from ja.reports.render import render
 
 __all__ = ["PAGES", "build_reports", "write_reports"]
 
-PAGES: dict[str, Callable[[Source], Report]] = {"explore": explore_page}
+PAGES: dict[str, Callable[[Source], Report]] = {"explore": explore_page, "friction": friction_page}
 
 
 def build_reports(tables: Mapping[str, pl.DataFrame], journey: Journey, updated: str) -> dict[str, Report]:

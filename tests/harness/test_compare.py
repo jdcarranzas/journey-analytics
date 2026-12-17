@@ -60,6 +60,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "loops.parquet",
         "markov_absorption.parquet",
         "markov_path_states.parquet",
+        "outcome_summary.parquet",
         "page_value.parquet",
         "runs.parquet",
         "segment_coverage.parquet",
@@ -74,7 +75,12 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
     assert saved["tables"] == info["tables"]
     assert set(saved["timings_secs"]) == {"config", "builder", "explore", "friction", "paths", "write", "reports"}
     assert saved["run_ts"]
-    assert sorted(p.name for p in (tmp_path / "out" / "reports").iterdir()) == ["explore.html", "explore.json"]
+    assert sorted(p.name for p in (tmp_path / "out" / "reports").iterdir()) == [
+        "explore.html",
+        "explore.json",
+        "friction.html",
+        "friction.json",
+    ]
 
 
 def test_core_persist_skips_events(config_path: Path, tmp_path: Path) -> None:

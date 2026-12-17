@@ -32,6 +32,9 @@ class Metric:
     path: str | None = None  # dentro de una columna JSON (`facts_json`): claves separadas por punto
 
 
+_GROUP = ("segment", "segment_value")
+
+
 def _fact(path: str, fmt: Kind | Literal["text"]) -> Metric:
     return Metric("eda_summary", "facts_json", "value", fmt, path=path)
 
@@ -59,6 +62,32 @@ CATALOG: dict[str, Metric] = {
         "segment_coverage", "sessions", "list", "int", ("analysis", "segment"), order="segment_value"
     ),
     "explore.finding": Metric("eda_findings", "headline", "value", "text", ("finding_id",)),
+    # Friction
+    **{
+        f"friction.{name}_{part}": Metric("outcome_summary", f"{name}_{part}", "value", "pct", _GROUP)
+        for name in ("goal", "multipage")
+        for part in ("rate", "ci_low", "ci_high")
+    },
+    "friction.pages_by_reading": Metric("step_metrics", "state", "count", "int", (*_GROUP, "friction_reading")),
+    "friction.score": Metric("step_metrics", "friction_score", "value", "pct", (*_GROUP, "state")),
+    "friction.ci_low": Metric("step_metrics", "friction_ci_low", "value", "pct", (*_GROUP, "state")),
+    "friction.ci_high": Metric("step_metrics", "friction_ci_high", "value", "pct", (*_GROUP, "state")),
+    "friction.base": Metric("step_metrics", "base_friction", "value", "pct", (*_GROUP, "state")),
+    **{
+        f"friction.cost_{unit}{part}": Metric(
+            "step_metrics",
+            f"friction_cost_{unit}{part}",
+            "value",
+            "num" if unit == "pts" else "steps",
+            (*_GROUP, "state"),
+        )
+        for unit in ("pts", "steps")
+        for part in ("", "_ci_low", "_ci_high")
+    },
+    "friction.p_goal": Metric("step_metrics", "p_goal", "value", "pct", (*_GROUP, "state")),
+    "friction.funnel_completed": Metric("funnel_summary", "completed_rate", "value", "pct", (*_GROUP, "funnel")),
+    "friction.funnel_started": Metric("funnel_summary", "sessions_entry", "value", "int", (*_GROUP, "funnel")),
+    "friction.edge_prob": Metric("edges", "prob", "value", "pct", (*_GROUP, "src", "dst")),
 }
 
 

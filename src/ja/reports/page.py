@@ -8,6 +8,7 @@ import polars as pl
 
 from ja.config import Journey
 from ja.reports.catalog import Scalar, resolve
+from ja.reports.fmt import fmt
 from ja.reports.model import QUESTIONS, Header, Ref, Stage
 
 FOOT = "Built only from this run's tables. Descriptive only: what goes hand in hand, not why."
@@ -35,6 +36,17 @@ class Source:
             context=context,
             updated=self.updated,
         )
+
+    def context(self) -> list[str]:
+        """Encabezado común: ventana, sesiones y usuarios, dónde empiezan las sesiones y qué significa éxito."""
+        start, end = self.ref("explore.window_start"), self.ref("explore.window_end")
+        days, sessions, users = self.ref("explore.window_days"), self.ref("explore.sessions"), self.ref("explore.users")
+        return [
+            f"Window: {fmt(days.value, 'int')} days, {start.value} to {end.value}",
+            f"{fmt(sessions.value, 'int')} sessions from {fmt(users.value, 'int')} users",
+            self.starts(),
+            self.success(),
+        ]
 
     def success(self) -> str:
         """Qué significa éxito en este journey, para el encabezado."""
