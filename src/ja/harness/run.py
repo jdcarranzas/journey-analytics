@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,6 +16,7 @@ from ja import __version__
 from ja.builder import BuildResult, build, resolve_now
 from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
+from ja.framework import FrameworkResult, run_framework
 from ja.friction import FrictionResult, run_friction
 from ja.paths import PathsResult, run_paths
 from ja.reports import build_reports, write_reports
@@ -65,11 +67,16 @@ def _iso(value: datetime | None) -> str | None:
 
 
 def run_tables(
-    result: BuildResult, explore: ExploreResult, friction: FrictionResult, paths: PathsResult
+    result: BuildResult,
+    explore: ExploreResult,
+    friction: FrictionResult,
+    paths: PathsResult,
+    framework: FrameworkResult | None = None,
 ) -> dict[str, pl.DataFrame]:
     """Todas las tablas de la corrida, también las que `output.persist` no guarda: los reportes leen de aquí."""
     available: dict[str, pl.DataFrame | None] = {
-        "sessions": result.sessions, "runs": result.runs, "node_ranking": result.node_ranking,
+        "sessions": framework.sessions if framework else result.sessions,
+        "runs": result.runs, "node_ranking": result.node_ranking,
         "events": result.events, **explore.tables(), **friction.tables(), **paths.tables(),
         "segment_coverage": pl.concat([friction.segment_coverage, paths.segment_coverage]),
     }  # fmt: skip
@@ -91,6 +98,13 @@ def write_tables(tables: dict[str, pl.DataFrame], tables_dir: Path) -> dict[str,
     return tables
 
 
+def _timed[T](timings: dict[str, float], name: str, stage: Callable[..., T], *args: Any) -> T:
+    t0 = time.perf_counter()
+    out = stage(*args)
+    timings[name] = time.perf_counter() - t0
+    return out
+
+
 def run_pipeline(
     config_path: str | Path,
     out_dir: str | Path,
@@ -108,21 +122,16 @@ def run_pipeline(
     result = build(journey, now)
     timings["builder"] = time.perf_counter() - t0
 
-    t0 = time.perf_counter()
-    explore = run_explore(result, journey)
-    timings["explore"] = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    friction = run_friction(result, journey)
-    timings["friction"] = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    paths = run_paths(result, journey)
-    timings["paths"] = time.perf_counter() - t0
+    explore = _timed(timings, "explore", run_explore, result, journey)
+    friction = _timed(timings, "friction", run_friction, result, journey)
+    paths = _timed(timings, "paths", run_paths, result, journey)
+    framework = _timed(timings, "framework", run_framework, result, journey)
+    if framework is None:
+        del timings["framework"]  # sin marco no hay etapa
 
     t0 = time.perf_counter()
     out = Path(out_dir)
-    available = run_tables(result, explore, friction, paths)
+    available = run_tables(result, explore, friction, paths, framework)
     tables = write_tables(collect_tables(available, journey), out / "tables")
     timings["write"] = time.perf_counter() - t0
 

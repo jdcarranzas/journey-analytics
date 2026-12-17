@@ -39,6 +39,27 @@ decisión informada. Es un journey de engagement con este bloque encima. Todo es
 | Estado del consumidor | El estado más lejano: `start_state` si no hubo lectura significativa; el de `states` que contiene la etapa máxima leída; `next_action_state` si llegó a la acción siguiente |
 | Modo de asistencia | `content` (solo contenido) · `assistant` (solo nodos de asistente) · `hybrid` · `none` |
 
+### 2.1 Precisiones (D3 de la tanda 07)
+
+- **Página del marco:** un nodo de `stages` (la escalera) o de `lateral`. La acción siguiente y el asistente no son
+  páginas del marco, pero una visita que toca cualquier nodo del marco (`all_nodes`) está **en el marco**. Las visitas que
+  no tocan ninguno quedan con todas las columnas del marco nulas.
+- **Lectura significativa:** se mide sobre los pasos (`runs`): `dwell_run` ≥ `min_read_secs`. `dwell_run` ya usa el
+  `dwell` reportado como respaldo en el último hit (D04); un paso sin tiempo no es lectura.
+- **Entrada por lateral:** `entry_group` = ese grupo lateral y `entry_stage` = la primera etapa de la escalera que la
+  visita toca después (nula si ninguna).
+- **`stage_gain`:** nulo si falta `entry_stage` o `max_stage`. Puede ser negativo (entra en una etapa alta sin leerla y
+  lee una más baja).
+- **`stage_moves_back`:** sobre la secuencia de pasos de la escalera (sin laterales ni las demás páginas), las veces que
+  la etapa baja.
+- **`read_pages`:** páginas del marco distintas con lectura.
+- **`consumer_state`:** si una etapa está en más de un estado, cuenta el primero en el orden de la config; una etapa que
+  no está en ningún estado da `start_state`.
+- **`assist_mode`:** `content` = lectura sin asistente; `assistant` = asistente sin lectura; `hybrid` = los dos;
+  `none` = ni lectura ni asistente.
+- **Tipos:** `reached_next_action` es 0/1 (`Int8`), como las demás metas; `next_action_step` es el `run_idx` de la
+  primera visita a la acción siguiente.
+
 ## 3. Tipo de journey de la sesión (`journey_type`)
 
 Se evalúa en este orden; gana la primera regla que se cumple:
