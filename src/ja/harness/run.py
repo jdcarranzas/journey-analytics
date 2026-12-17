@@ -19,7 +19,7 @@ from ja.explore import ExploreResult, run_explore
 from ja.explore.base import window_days_range
 from ja.framework import FrameworkResult, run_framework
 from ja.friction import FrictionResult, run_friction
-from ja.harness.history import write_history
+from ja.harness.history import read_history, write_history
 from ja.paths import PathsResult, run_paths
 from ja.reports import build_reports, write_reports
 
@@ -148,7 +148,10 @@ def run_pipeline(
     _timed(timings, "history", write_history, tables, journey, out, data_end.date(), window)
 
     t0 = time.perf_counter()
-    write_reports(build_reports(available, journey, data_end.date().isoformat() if data_end else ""), out)
+    history = read_history(journey, out)
+    write_reports(
+        build_reports({**available, **history}, journey, data_end.date().isoformat() if data_end else ""), out
+    )
     timings["reports"] = time.perf_counter() - t0
 
     window_sessions = result.window_sessions(window_days)

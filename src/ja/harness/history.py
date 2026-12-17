@@ -99,3 +99,11 @@ def write_history(
         write_atomic(merge_sessions(old, new) if name in SESSION_TABLES else add_snapshot(old, new, as_of), path)
         written.append(name)
     return written
+
+
+def read_history(journey: Journey, out: Path) -> dict[str, pl.DataFrame]:
+    """Las fotos semanales de `<out>/history/` como `history/<tabla>`, para "vs the previous week" (JA-55)."""
+    if not keeps_history(journey):
+        return {}
+    paths = [out / "history" / f"{name}.parquet" for name in SNAPSHOT_TABLES]
+    return {f"history/{p.stem}": pl.read_parquet(p) for p in paths if p.exists()}
