@@ -35,6 +35,7 @@ class Metric:
 _GROUP = ("segment", "segment_value")
 _ROUTE = (*_GROUP, "goal", "path_key")
 _PAGE = (*_GROUP, "goal", "state")
+_VIEW = (*_GROUP, "view", "category")
 
 
 def _fact(path: str, fmt: Kind | Literal["text"]) -> Metric:
@@ -105,6 +106,16 @@ CATALOG: dict[str, Metric] = {
     "paths.removal_effect": Metric("attribution", "removal_effect", "value", "pct", _PAGE),
     "paths.re_low": Metric("attribution", "re_low", "value", "pct", _PAGE),
     "paths.re_high": Metric("attribution", "re_high", "value", "pct", _PAGE),
+    # Marco de etapas (JA-51)
+    "framework.share": Metric("framework_summary", "share", "value", "pct", _VIEW),
+    "framework.ci_low": Metric("framework_summary", "ci_low", "value", "pct", _VIEW),
+    "framework.ci_high": Metric("framework_summary", "ci_high", "value", "pct", _VIEW),
+    "framework.sessions": Metric("framework_summary", "sessions", "value", "int", _VIEW),
+    "framework.base": Metric("framework_summary", "base_sessions", "value", "int", _VIEW),
+    "framework.returns_share": Metric("framework_returns", "share", "value", "pct", _GROUP),
+    "framework.returns_ci_low": Metric("framework_returns", "ci_low", "value", "pct", _GROUP),
+    "framework.returns_ci_high": Metric("framework_returns", "ci_high", "value", "pct", _GROUP),
+    "framework.returns_users": Metric("framework_returns", "users", "value", "int", _GROUP),
     # Reporte completo: una sección por tabla (las filas de la tabla, por grupo)
     **{
         f"full.{table}": Metric(table, "journey_id", "count", "int", ("goal", *_GROUP))
@@ -132,6 +143,8 @@ CATALOG: dict[str, Metric] = {
             "path_entropy",
             "attribution",
             "page_value",
+            "framework_summary",
+            "framework_returns",
         )
     },
 }

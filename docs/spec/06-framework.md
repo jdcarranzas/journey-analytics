@@ -7,12 +7,12 @@ decisión informada. Es un journey de engagement con este bloque encima. Todo es
 
 ```json
 "framework": {
-  "stages": { "Entender": ["Serie: Fundamentos"], "Aprender": ["Serie: Opciones"], "Evaluar": ["Serie: Comparar"],
-              "Decidir": ["Serie: Siguientes pasos"] },
-  "lateral": { "Ya soy usuario": ["Serie: Uso diario"], "Noticias": ["Serie: Noticias"] },
-  "states": { "Comprensión": ["Entender", "Aprender"], "Confianza": ["Evaluar", "Decidir"] },
-  "start_state": "Incertidumbre",
-  "next_action_state": "Acción siguiente",
+  "stages": { "Understand": ["Serie: Fundamentos"], "Learn": ["Serie: Opciones"], "Evaluate": ["Serie: Comparar"],
+              "Decide": ["Serie: Siguientes pasos"] },
+  "lateral": { "Already a user": ["Serie: Uso diario"], "News": ["Serie: Noticias"] },
+  "states": { "Understanding": ["Understand", "Learn"], "Confidence": ["Evaluate", "Decide"] },
+  "start_state": "Uncertainty",
+  "next_action_state": "Next step",
   "next_action_nodes": ["Asesoría"],
   "assistant_nodes": ["Asistente"],
   "min_read_secs": 30,

@@ -1236,7 +1236,7 @@
     },
     "framework_summary": {
       "rows": 338,
-      "table_hash": "8b5865646fadb2c3e584c1bc969118c8af006cbf3daff125ab4619d5c640acde",
+      "table_hash": "ff29c47427946d849e8512499703c9d3ea63fcd7b883366e2e86e6b961611127",
       "columns": [
         [
           "journey_id",
@@ -1288,13 +1288,13 @@
         "segment": "fe35f8a2958f70a381ab915bdfb5849d139e28ea66794c72ba19af6b639a2861",
         "segment_value": "7bb6c26252f311f71c86a1fd42b728ccdf1c94988e3e53ca33231e5f8ae2f93b",
         "view": "43c742a46e9e7ee1bfa285d9083395c23d86e51135b08476a2f4cfd0d58ace8b",
-        "category": "c7177ba8d88f43f13f66bbc9a2b3a8ff623b56a6489700f12ebdf5ed65635fe7",
-        "sessions": "7c374e064c1b0a4f855daf7fb1cb9df5a6a0a31b3db89ced9318c45b9940a17d",
-        "base_sessions": "ada2044f79e482238cc1e2754c521539bce70733de14f3b9a8d855c3591da037",
-        "share": "99a69c125872b09e51ba7366269f29396447af7043dad6c00cd0ae43d3068c0e",
-        "ci_low": "ff8bf5d56484df2f54799474de1388b1fd4ab64e25b15f89b817eed2d6ad4403",
-        "ci_high": "87b690c49ed7f5162ed2eef88e88ba69ffd6346d800c08a458d4b7240d1c60ad",
-        "low_confidence": "210e605d844b4e5d942aad3cd03bd2e9a309071ca4f5ddddbd7fe2e15d4ec129"
+        "category": "9e2bba138929014c004e68de132503099927e72597ce8886f5b207d7874b2593",
+        "sessions": "ef8bc72d6215b86e1a3c7d9d6449ccf1b873feff32b909f7e7e854862830b6a0",
+        "base_sessions": "bb9dd88d79a750f35e7675a628b62e8c3d98f508cc7d9c03aa8088ad8f8d8540",
+        "share": "7ac88b6e66e0a9c8e33bccab6d6fa5541ca11b9c03b4ac1e3f75af2e0bef143e",
+        "ci_low": "717a395cb42bbb3c37c46f1afbc315aaece86df54e812e7d440353953019b7e4",
+        "ci_high": "7df5fb1785e0c4bf8432ba667b3ea8e62cf8ecbbb7626cd7fffe9f17a526e69f",
+        "low_confidence": "df53925fd92a5f197e87cdc82d1eb227dba09a51dda9cc0135b26a37538aff0b"
       }
     },
     "friction_pairs": {
@@ -2198,7 +2198,7 @@
     },
     "sessions": {
       "rows": 12684,
-      "table_hash": "0946ecbf8c78192c8acdedff922e8381751a819c4c0988c8b9e506959e13dc78",
+      "table_hash": "4ac4ebaee5ae6f465b1caa7dcbd81b72b2bda4281562e107c10d04a1c08120c3",
       "columns": [
         [
           "journey_id",
@@ -2411,15 +2411,15 @@
         "steps_before_start": "c6e133be4e52d72d3bd815f67a03fdb387dba6a2cec2989e849ea8cc7a8839e3",
         "channel": "289f74de387195d1497866cd3e18573d8bc73f7f07f9bafdc516303feaea1251",
         "device": "ce2b02d7d36ea88601ad0e2147e2b51597df69ee2230b6e89df4cdedc210d84c",
-        "entry_group": "4f6bee0e53a94e4a5d9697d4f2844abac58f5ef0b1f8b408b1d01d1cf9c9f6f5",
-        "entry_stage": "79309991b5019448ec892aa9938994fe57aba71cc144d087b45cd553c98fe5da",
-        "max_stage": "2b535bd93e0209e6ed79afde58915895e1d6446b64348491991f6278a4fc0b1a",
+        "entry_group": "ec1e0cf8f4e03b81f0ef9fc7d0b91bea3769285c474b8ef6d4873ee26ad7dc79",
+        "entry_stage": "f7e4a836b8d9cd08f0986977bffcd26299888df5ad3c5c2b40e4724ad163e4f4",
+        "max_stage": "f736b91a0f762df7467b191a8090b1ca59ca43845fc8fd8fd9284aa366440360",
         "stage_gain": "4908cd0a6d50891b55db9f729f593a61d1baadb0f8b14034371ccc3e48f472d5",
         "stage_moves_back": "5feda85183314176d1d8ba8cf5a38ee443bf3bfbb567f97df2bdd239ef03675e",
         "read_pages": "564f924c75629c3e4e16d8733e36abae05f2112acb381c3b4a68edc336258bd9",
         "reached_next_action": "fd498605e583d4bec6d8a9fe790b056f9839f810209781a574f8dc689c8ad1f3",
         "next_action_step": "ca1cb55ad6ad1ae5cae2e8a2a4e385dbc7bfae65b669e1d9639e3410684cec6f",
-        "consumer_state": "9e8eb7cd7e1ad8b51d0fba8347c4b21f9ccf842ad7652eac110f3a3b95704f04",
+        "consumer_state": "2e141ba83eedc955205c6dfd8399e202909d5a7315d112b51b47ab76d62d34b2",
         "assist_mode": "f7a3136a3a2f44f7f58a7e60bb69098344faf52a3844f8404d010d5b3ccb4e08",
         "journey_type": "646131375591fde462496307b3ab5019dfc74cdcdc3f124671a37d74a8d45d83"
       }
@@ -2783,6 +2783,23 @@
         "blocks.0.cards.0": "d0ce54d1e5169400e823891977facfcd0351a5e2c594acaba5c36496fe79c359",
         "blocks.1.cards.0": "5a4183d8f0d0c09432da9f088e4a40fd12cc773fe4dd6d98d602cb41eae1d943",
         "blocks.1.cards.1": "09fa83d520a8651cac1232ba6cdb782126433f489ff4ad5593fc6e12dfc99035",
+        "foot": "bc48ebdb9d3bf4fe1804467caf8694db8b53bc7ea7c95701f1d0201e4816593b"
+      }
+    },
+    "framework": {
+      "hash": "c61f6b6ce28515af0cf9251d4491c49fded74275efd01975caf592acc9f0c714",
+      "parts": {
+        "header": "b81cc49a34b23580d1a50a628a1945c7481d727106450dabbd314f068cddb271",
+        "kpis.0": "3edeee365ca74b9c2f6793bd6efef0ae43d92387709305e19659b6b10607983f",
+        "kpis.1": "ca507f8ccc5e9fce1fcd2f59ff0a9555e34b441a6c77da75e14f4712a9cf2157",
+        "kpis.2": "d74aa78445b1a6dfff3f9911e22438ddf742d047efbbcf1be6bef2a3506e310e",
+        "see.0": "196b60bf5809158e004a015779673fc49684581a28e6ab929ae3d0be298b3573",
+        "see.1": "202e4d54c71cd56bf06ef35b3cc685490b707fbf2401775eb65a6aedfaa41f87",
+        "see.2": "0e0a122967bf28d6bdc796dfb184bd8f666be9e1adf3dcdd7e8e9ffbd8e6c4cf",
+        "see.3": "dec2a3b09ef72328cceb87bd65d2f4c06e27059af30cf36c8f0ef533d52a1c81",
+        "blocks.0.cards.0": "e680f16add3b552d56dfc8e7c7426eef6f219b0a7a1782bf38fe36e2f749c5e1",
+        "blocks.1.cards.0": "911646007db46fb0cb1399597a3d732516ebb86b8e1caefb68f8b14313e9bd53",
+        "blocks.1.cards.1": "a9326c99041f1c9a119a5999b1262a42fb54981ddb449b7ad1614d2727aaa3eb",
         "foot": "bc48ebdb9d3bf4fe1804467caf8694db8b53bc7ea7c95701f1d0201e4816593b"
       }
     },
