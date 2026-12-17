@@ -17,14 +17,14 @@ Un journey = un archivo `configs/<journey_id>.json`. La config se valida al carg
   "segments": { "channel": "channel", "device": "device_type" },
   "nodes": { "top_n_by_users": null, "case_insensitive": true, "unclassified_values": ["Not Available", "(not set)"] },
   "goals": [
-    { "name": "registration", "label": "Registro", "type": "reaches_node", "primary": true,
+    { "name": "registration", "label": "Registration", "type": "reaches_node", "primary": true,
       "nodes": ["Confirmación"], "attempt_nodes": ["Formulario paso 1"], "funnel_nodes": ["Muro de login"] },
-    { "name": "return_30d", "label": "Vuelve en 30 días", "type": "return", "days": 30 }
+    { "name": "return_30d", "label": "Comes back within 30 days", "type": "return", "days": 30 }
   ],
   "funnels": [
     { "name": "registro", "entry": "Formulario paso 1", "complete": "Confirmación", "interrupt": "Muro de login" }
   ],
-  "other_terminals": { "Salió a otra sección": ["Portada general", "Cuenta"] },
+  "other_terminals": { "Left for another section": ["Portada general", "Cuenta"] },
   "path_grouping": { "map": { "Tema: Salud": "Página de tema", "Tema: Dinero": "Página de tema" }, "max_steps": 6 },
   "analysis": { "window_days": 90 },
   "run": { "sample_pct": null, "seed": 20261210 },

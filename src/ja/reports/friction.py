@@ -14,6 +14,7 @@ import polars as pl
 
 from ja.friction.groups import ALL
 from ja.reports.fmt import fmt
+from ja.reports.labels import group_label
 from ja.reports.model import Block, Card, Element, Kpi, Ref, Report, Sentence
 from ja.reports.page import FOOT, Source
 
@@ -72,7 +73,9 @@ class Outcome:
         ends = self.extremes()
         if ends:
             (s0, v0, r0), (s1, v1, r1) = ends
-            sub += f"; by segment from {fmt(r0.value, 'pct')} ({s0} {v0}) to {fmt(r1.value, 'pct')} ({s1} {v1})"
+            low_end = f"{fmt(r0.value, 'pct')} ({group_label(s0, v0)})"
+            high_end = f"{fmt(r1.value, 'pct')} ({group_label(s1, v1)})"
+            sub += f"; by segment from {low_end} to {high_end}"
             refs += [r0, r1]
         return Kpi(key=f"{self.prefix}_rate", label=self.label, value=rate.value, display=fmt(rate.value, "pct"),
                    sub=sub, refs=refs)  # fmt: skip
@@ -89,7 +92,7 @@ class Outcome:
                 continue
             side = "above" if g_low.value > high.value else "below" if g_high.value < low.value else None
             if side:
-                text = (f"{segment} {value}: {self.label.lower()} {fmt(rate.value, 'pct')} "
+                text = (f"{group_label(segment, value)}: {self.label.lower()} {fmt(rate.value, 'pct')} "
                         f"({fmt((g_low.value, g_high.value), 'ci')}), {side} the whole journey "
                         f"({fmt((low.value, high.value), 'ci')}).")  # fmt: skip
                 out.append(Sentence(text=text, metric=f"{self.prefix}_rate", refs=[rate, g_low, g_high, low, high]))
@@ -101,7 +104,7 @@ class Outcome:
         for segment, value in self.groups:
             rate, low, high = self.refs(segment, value)
             refs += [rate, low, high]
-            label = "All sessions" if segment == ALL else f"{segment} · {value}"
+            label = "All sessions" if segment == ALL else group_label(segment, value)
             display = f"{fmt(rate.value, 'pct')} · {fmt((low.value, high.value), 'ci')}"
             rows.append({"label": label, "value": rate.value, "display": display})
         what = f"Share of sessions that reach {self.goal.label}" if self.goal else "Share of sessions with 2+ pages"

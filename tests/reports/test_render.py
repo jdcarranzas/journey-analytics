@@ -122,3 +122,25 @@ def test_contrast(tokens: dict[str, str]) -> None:
 def test_contrast_by_hand() -> None:
     assert contrast("#000000", "#FFFFFF") == pytest.approx(21.0)
     assert contrast("#777777", "#FFFFFF") == pytest.approx(4.48, abs=0.01)
+
+
+def test_interval_goes_on_a_second_line() -> None:
+    """JA-47a: en una tabla de pares el intervalo va en su propia línea chica, no partido en la columna."""
+    from ja.reports.render import _pairs  # pyright: ignore[reportPrivateUsage]
+
+    html = _pairs(
+        {"names": ["Removal effect"], "rows": [{"label": "Detalle", "displays": ["10.0% · 95% CI 8.5–11.7%"]}]}
+    )
+    assert '<td class="n">10.0%<span class="ci">95% CI 8.5–11.7%</span></td>' in html
+
+
+def test_chart_has_axis_labels_and_legend() -> None:
+    from ja.reports.render import _chart  # pyright: ignore[reportPrivateUsage]
+
+    data = {
+        "x": ["d1", "d2"],
+        "series": [{"name": "Sessions", "values": [10, 250]}, {"name": "Expected", "values": [12, 11]}],
+    }
+    html = _chart(data, "Traffic")
+    assert '<text x="46" y="32" text-anchor="end">250</text>' in html and 'text-anchor="end">0</text>' in html
+    assert '<span class="key s0"></span>Sessions<span class="key s1"></span>Expected' in html

@@ -9,7 +9,7 @@
   "segments": { "channel": "channel", "device": "device_type" },
   "nodes": { "top_n_by_users": 30, "case_insensitive": true, "unclassified_values": ["Not Available", "(not set)"] },
   "goals": [
-    { "name": "return_30d", "label": "Vuelve en 30 días", "type": "return", "days": 30 }
+    { "name": "return_30d", "label": "Comes back within 30 days", "type": "return", "days": 30 }
   ],
   "sessions": { "node_flags": { "used_search": ["Buscador"] } },
   "path_grouping": { "max_steps": 6 },

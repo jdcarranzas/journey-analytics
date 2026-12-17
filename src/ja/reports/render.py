@@ -18,7 +18,7 @@ from ja.reports.style import CSS
 DESCRIPTIVE = "Descriptive only"
 TONES = {"bad", "warn", "mute", "ok"}
 _EMBED = re.compile(r'<script type="application/json" id="ja-report">(.*?)</script>', re.S)
-W, H, PAD = 640, 200, 28
+W, H, PAD, LEFT = 640, 200, 28, 52
 
 
 def _t(value: Any) -> str:
@@ -37,10 +37,10 @@ def _chart(data: dict[str, Any], title: str) -> str:
     series: list[dict[str, Any]] = data["series"]
     numbers = [v for s in series for v in s["values"] if v is not None]
     top = max(numbers, default=1) or 1
-    step = (W - 2 * PAD) / max(len(x) - 1, 1)
+    step = (W - PAD - LEFT) / max(len(x) - 1, 1)
 
     def xy(i: int, v: float) -> tuple[str, str]:
-        return f"{PAD + i * step:.1f}", f"{H - PAD - (H - 2 * PAD) * v / top:.1f}"
+        return f"{LEFT + i * step:.1f}", f"{H - PAD - (H - 2 * PAD) * v / top:.1f}"
 
     lines: list[str] = []
     for k, s in enumerate(series):
@@ -58,8 +58,11 @@ def _chart(data: dict[str, Any], title: str) -> str:
         for i, label in enumerate(x)
         if label in marked
     ]
-    axis = f'<line class="axis" x1="{PAD}" y1="{H - PAD}" x2="{W - PAD}" y2="{H - PAD}"/>'
-    ends = f'<text x="{PAD}" y="{H - 8}">{_t(x[0])}</text>' if x else ""
+    axis = f'<line class="axis" x1="{LEFT}" y1="{H - PAD}" x2="{W - PAD}" y2="{H - PAD}"/>'
+    axis += f'<line class="axis" x1="{LEFT}" y1="{PAD}" x2="{LEFT}" y2="{H - PAD}"/>'
+    axis += f'<text x="{LEFT - 6}" y="{PAD + 4}" text-anchor="end">{top:,.0f}</text>'
+    axis += f'<text x="{LEFT - 6}" y="{H - PAD + 4}" text-anchor="end">0</text>'
+    ends = f'<text x="{LEFT}" y="{H - 8}">{_t(x[0])}</text>' if x else ""
     ends += f'<text x="{W - PAD}" y="{H - 8}" text-anchor="end">{_t(x[-1])}</text>' if x else ""
     svg = (
         f'<svg viewBox="0 0 {W} {H}" role="img" aria-hidden="true"><title>{_t(title)}</title>{axis}'
@@ -73,10 +76,10 @@ def _chart(data: dict[str, Any], title: str) -> str:
         + "</tr>"
         for i, label in enumerate(x)
     )
-    legend = " · ".join(_t(s["name"]) for s in series)
+    legend = "".join(f'<span class="key s{min(k, 1)}"></span>{_t(s["name"])}' for k, s in enumerate(series))
     head = f"<tr><th>{_t(data.get('x_name', ''))}</th>{head}</tr>"
     table = f'<table class="sr-only"><caption>{_t(title)}</caption>{head}{rows}</table>'
-    return f'{svg}<p class="sub">{legend}</p>{table}'
+    return f'{svg}<p class="sub legend">{legend}</p>{table}'
 
 
 def _bars(data: dict[str, Any]) -> str:
@@ -98,11 +101,17 @@ def _pairs(data: dict[str, Any]) -> str:
     head = "".join(f'<th class="n">{_t(n)}</th>' for n in names)
     rows = "".join(
         f"<tr><td>{_t(r['label'])}{_tag(r.get('tag'), r.get('tone'))}</td>"
-        + "".join(f'<td class="n">{_t(d)}</td>' for d in r["displays"])
+        + "".join(f'<td class="n">{_cell(d)}</td>' for d in r["displays"])
         + "</tr>"
         for r in data["rows"]
     )
     return f"<table><tr><th>{_t(data.get('label', ''))}</th>{head}</tr>{rows}</table>"
+
+
+def _cell(display: str) -> str:
+    """Un valor con su intervalo ("10.0% · 95% CI 8.5–11.7%"): el intervalo va en una segunda línea chica."""
+    value, sep, ci = display.partition(" · 95% CI")
+    return _t(value) + (f'<span class="ci">95% CI{_t(ci)}</span>' if sep else "")
 
 
 def _health(data: dict[str, Any]) -> str:

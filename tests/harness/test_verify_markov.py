@@ -56,14 +56,14 @@ def test_detects_each_mutated_cell(eventos: Path, tmp_path: Path, change: pl.Exp
     run = tmp_path / "run"
     shutil.copytree(eventos, run)
     path = run / "tables" / "markov_absorption.parquet"
-    hit = (pl.col("segment") == "ALL") & (pl.col("state") == "Detalle") & (pl.col("terminal") == "Registro")
+    hit = (pl.col("segment") == "ALL") & (pl.col("state") == "Detalle") & (pl.col("terminal") == "Registration")
     frame = pl.read_parquet(path)
     assert frame.filter(hit).height == 1
     column = change.meta.output_name()
     frame.with_columns(pl.when(hit).then(change).otherwise(pl.col(column)).alias(column)).write_parquet(path)
     ok, report = verify_markov(run)
     assert not ok and report[-1] == "RESULT: 1 DIFFERENCES"
-    assert any(line.strip().startswith(f"Detalle → Registro.{column}") for line in report)
+    assert any(line.strip().startswith(f"Detalle → Registration.{column}") for line in report)
     result = CliRunner().invoke(app, ["verify", "markov", str(run)])
     assert result.exit_code == 1
 

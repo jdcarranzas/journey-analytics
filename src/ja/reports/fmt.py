@@ -14,6 +14,13 @@ from __future__ import annotations
 
 from typing import Literal
 
+
+def plural(n: float | None, one: str, many: str | None = None) -> str:
+    """'1 day', '2 days', '7,892 sessions' (n entero)."""
+    word = one if n == 1 else (many or f"{one}s")
+    return f"{fmt(n, 'int')} {word}"
+
+
 Kind = Literal["pct", "percent", "int", "num", "steps", "raw", "ci"]
 NA = "n/a"
 

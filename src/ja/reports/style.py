@@ -59,7 +59,7 @@ h1{{font-size:30px}} h2{{font-size:22px;margin-top:32px}} h3{{font-size:18px}}
 .kpi .value{{font:600 28px/1.2 var(--f-data)}} .kpi .sub{{color:var(--ink);font-size:13px}}
 .see ol{{margin:8px 0 0;padding-left:22px}} .tag-desc{{font:12px var(--f-data);color:var(--muted)}}
 .block{{display:grid;gap:16px;margin-top:16px}} .block.pair{{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}
-.card{{border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}}
+.card{{border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;container-type:inline-size}}
 .card .sub{{font-size:13px;margin-bottom:8px}}
 table{{border-collapse:collapse;width:100%;font-size:13px}}
 th,td{{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}}
@@ -69,13 +69,20 @@ tr.low td{{color:var(--muted)}}
 .grid .t{{text-align:left;font-family:var(--f-text)}}
 .bar{{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:8px;align-items:center;margin:4px 0}}
 .bar .track{{background:var(--surface);height:10px;border-radius:5px;overflow:hidden}}
-.bar .fill{{background:var(--accent);height:100%}}
+.bar .fill{{background:var(--accent);height:100%}} .bar>span:first-child{{min-width:0}}
+@container (max-width:560px){{.bar{{grid-template-columns:minmax(0,1fr) auto}}
+.bar .track{{grid-column:1/-1;grid-row:2}}}}
+@container (max-width:380px){{.bar{{grid-template-columns:1fr}} .bar .track{{grid-row:3}}}}
 .n{{font-family:var(--f-data)}}
-.tag{{font:12px var(--f-data);border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-left:6px}}
+.tag{{font:12px var(--f-data);border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-left:6px;
+  display:inline-block;white-space:nowrap}}
 .bad{{color:var(--bad)}} .warn{{color:var(--warn)}} .mute{{color:var(--mute)}} .ok{{color:var(--accent)}}
 svg{{width:100%;height:auto;display:block}} svg text{{fill:var(--muted);font:11px var(--f-data)}}
 svg .axis{{stroke:var(--line)}} svg .s0{{stroke:var(--accent)}} svg .s1{{stroke:var(--muted);stroke-dasharray:4 3}}
 svg .mark{{fill:var(--warn)}}
+.ci{{display:block;font-size:11px;color:var(--muted);white-space:nowrap}}
+.key{{display:inline-block;width:18px;border-top:2px solid var(--accent);vertical-align:middle;margin:0 6px 0 12px}}
+.key.s1{{border-top:2px dashed var(--muted)}} .legend .key:first-child{{margin-left:0}}
 .sr-only{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 footer{{margin-top:32px;font-size:12px;color:var(--muted)}}
 """.strip()

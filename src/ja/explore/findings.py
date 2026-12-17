@@ -31,6 +31,14 @@ def num(value: float) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
+def _count(n: float, word: str) -> str:
+    return f"{num(n)} {word}" + ("" if n == 1 else "s")
+
+
+def _verb(n: float, one: str, many: str) -> str:
+    return one if n == 1 else many
+
+
 def amount(value: float, unit: str) -> str:
     return f"{num(value)}%" if unit == "pct" else f"{num(value)} {unit}"
 
@@ -89,7 +97,7 @@ def missing_days_rule(x: Inputs) -> list[Finding]:
     dates = x.facts["volume"]["missing_dates"]
     if not dates:
         return []
-    text = f"{num(len(dates))} day(s) in the window have no data: {', '.join(dates)}."
+    text = f"{_count(len(dates), 'day')} in the window {_verb(len(dates), 'has', 'have')} no data: {', '.join(dates)}."
     status = x.card["missing_days"]["status"]
     return [Finding("volume.missing_days", "volume", "data_issue", _severity(status), text, "missing_days",
                     float(len(dates)), "time")]  # fmt: skip
@@ -100,7 +108,8 @@ def anomalous_days_rule(x: Inputs) -> list[Finding]:
     if not days:
         return []
     listed = ", ".join(f"{d['date']} (robust z {num(d['z']) if d['z'] is not None else 'n/a'})" for d in days)
-    text = f"{num(len(days))} day(s) have unusual traffic against the expected level: {listed}."
+    has = _verb(len(days), "has", "have")
+    text = f"{_count(len(days), 'day')} {has} unusual traffic against the expected level: {listed}."
     status = x.card["anomalous_days"]["status"]
     return [Finding("volume.anomalous_days", "volume", "insight", _severity(status), text, "anomalous_days",
                     float(len(days)), "time")]  # fmt: skip
@@ -139,14 +148,20 @@ def stability_rule(x: Inputs) -> list[Finding]:
     out: list[Finding] = []
     nodes = x.facts["nodes"]
     rules = (
-        ("unstable_states", "have gaps, are volatile or shift level week to week"),
-        ("states_appearing_late_or_ending_early", "start late or end early in the window"),
-    )
-    for check, what in rules:
+        ("unstable_states", "has gaps, is volatile or shifts level week to week",
+         "have gaps, are volatile or shift level week to week"),
+        ("states_appearing_late_or_ending_early", "starts late or ends early in the window",
+         "start late or end early in the window"),
+    )  # fmt: skip
+    for check, one, many in rules:
         value, names = nodes[check], nodes[f"{check}_list"]
         if not value:
             continue
-        text = f"{num(value)} page(s) {what}: {', '.join(names)}. Their trends may reflect tracking, not visitors."
+        trend = _verb(value, "Its trend", "Their trends")
+        text = (
+            f"{_count(value, 'page')} {_verb(value, one, many)}: {', '.join(names)}. "
+            f"{trend} may reflect tracking, not visitors."
+        )
         status = x.card[check]["status"]
         out.append(Finding(f"stability.{check}", "stability", "caveat", _severity(status), text, check, value,
                            "stability"))  # fmt: skip
