@@ -59,13 +59,13 @@ Revisión hecha con capturas en Chrome a 1300 px de ancho de las tres páginas d
 **para** medir si la gente avanza de la incertidumbre a una decisión.
 
 **Criterios de aceptación**
-- [ ] Paquete `ja.framework`. En journeys con `framework`, `sessions` suma `entry_group, entry_stage, max_stage,
+- [x] Paquete `ja.framework`. En journeys con `framework`, `sessions` suma `entry_group, entry_stage, max_stage,
       stage_gain, stage_moves_back, read_pages, reached_next_action, next_action_step, consumer_state, assist_mode`
       (spec 06 §2 y §4), con las precisiones de D3.
-- [ ] Lectura significativa con el tiempo en página del Builder (`secs_to_next`, y el `dwell` reportado solo como
+- [x] Lectura significativa con el tiempo en página del Builder (`secs_to_next`, y el `dwell` reportado solo como
       respaldo, D04); la última página de la visita sin `dwell` no cuenta como lectura.
-- [ ] Sin `framework`, `sessions` no cambia (golden `ALL IDENTICAL` en eventos, portada y articulos).
-- [ ] Tests a mano: una visita que entra por lateral, una que salta dos etapas, una que retrocede, una que empieza en la
+- [x] Sin `framework`, `sessions` no cambia (golden `ALL IDENTICAL` en eventos, portada y articulos).
+- [x] Tests a mano: una visita que entra por lateral, una que salta dos etapas, una que retrocede, una que empieza en la
       acción siguiente (spec 06 §5) y una sin lectura.
 
 **Spec:** 06 §1, §2, §4. **Depende de:** JA-47a.

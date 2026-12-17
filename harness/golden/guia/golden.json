@@ -2082,7 +2082,7 @@
     },
     "sessions": {
       "rows": 12692,
-      "table_hash": "045f954b4684dc1e15f8ddc377531ee8b004ba1dcf2706ad0624489246e4f653",
+      "table_hash": "a212e1c677101c37f52e4f295e1f4642d7d1664c0d40d7d1c3a19577872eb891",
       "columns": [
         [
           "journey_id",
@@ -2215,6 +2215,46 @@
         [
           "device",
           "String"
+        ],
+        [
+          "entry_group",
+          "String"
+        ],
+        [
+          "entry_stage",
+          "String"
+        ],
+        [
+          "max_stage",
+          "String"
+        ],
+        [
+          "stage_gain",
+          "Int64"
+        ],
+        [
+          "stage_moves_back",
+          "Int64"
+        ],
+        [
+          "read_pages",
+          "Int64"
+        ],
+        [
+          "reached_next_action",
+          "Int8"
+        ],
+        [
+          "next_action_step",
+          "Int64"
+        ],
+        [
+          "consumer_state",
+          "String"
+        ],
+        [
+          "assist_mode",
+          "String"
         ]
       ],
       "column_hashes": {
@@ -2250,7 +2290,17 @@
         "pre_start_node": "e496d1a3c56af08f07ba56c0f713815f05eb33c920b69c766d700b86ec464b7f",
         "steps_before_start": "9ef585ec090d4d533489076630d62e6652e2efec56a880e251e4e02aaa0101ef",
         "channel": "2eff70daf941ee6c135691dc9ce93169c7fdac0e1b9edfb2b58292cba9d51acf",
-        "device": "78b1d60a0e2ddb692d99341fffe4dbc6117e864fa7da9611e4c4721c7b0b22de"
+        "device": "78b1d60a0e2ddb692d99341fffe4dbc6117e864fa7da9611e4c4721c7b0b22de",
+        "entry_group": "6166dfc2b98f58c25c882d1e42d29f34dbb001060018602703d0850713bde40e",
+        "entry_stage": "14383deb080cc4859015a3336d8b7c30707630b627477bad8075e2a166820f63",
+        "max_stage": "19983cccc13aa5c35a6efd1b43f7c3381ae424b05b33ad8ca48074df32f4db82",
+        "stage_gain": "077cf2d990a59fada460709a913a96b36ffe3504532b88ae2d6353c5895e2e6f",
+        "stage_moves_back": "c899cd2bffec62c6eb944b679ca954a20a014eb29864c226fec9509b59bbb9a2",
+        "read_pages": "47f7d3ebe6e3d49a1c0be78b9d10c561567710c290d0c8d9d2371015be9d849f",
+        "reached_next_action": "80cc101479ecf1290dadd3cea51c2b6ec79ae30b60fbb7f3467d4a3642185b3b",
+        "next_action_step": "9b07c4eda73056a9a074637e3235be192e19efbe945a9a73c258202e0f4e3b7f",
+        "consumer_state": "87df272c6f64550f021e355537f8978b4a5cce882395abd4098f9e83301b635d",
+        "assist_mode": "1afeec07ca5ee55471bf0be78eec63e17f3329e5c4c497b270324fcec87b9e69"
       }
     },
     "step_metrics": {

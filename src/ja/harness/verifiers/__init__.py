@@ -13,6 +13,11 @@ from ja.harness.verifiers.quality import truth_problems
 Row = dict[str, Any]
 EXAMPLES = 5
 SKIP = {"journey_id", "user_id", "session_id"}
+# Columnas del marco de etapas: las recalcula su propio verificador (`ja verify framework`, JA-50), no el del Builder.
+FRAMEWORK_COLUMNS = {
+    "entry_group", "entry_stage", "max_stage", "stage_gain", "stage_moves_back", "read_pages",
+    "reached_next_action", "next_action_step", "consumer_state", "assist_mode", "journey_type",
+}  # fmt: skip
 EVENT_COLUMNS = ("hit_id", "prev_state", "next_state", "secs_to_next", "is_entry", "same_ts_as_prev")
 
 
@@ -72,7 +77,9 @@ def verify_builder(run_dir: str | Path, truth: str | Path | None = None) -> tupl
     actual_sessions = {(s["user_id"], s["session_id"]): s for s in session_rows}
     report = diff_table("events", expected_events(group_hits(events)), actual_events, list(EVENT_COLUMNS))
     report += diff_table("runs", runs, actual_runs, [c for c in next(iter(actual_runs.values())) if c not in SKIP])
-    report += diff_table("sessions", sessions, actual_sessions, [c for c in session_rows[0] if c not in SKIP])
+    report += diff_table(
+        "sessions", sessions, actual_sessions, [c for c in session_rows[0] if c not in SKIP | FRAMEWORK_COLUMNS]
+    )
     truth_file = Path(truth) if truth else truth_path(config)
     if truth_file.is_file():
         truth_data = json.loads(truth_file.read_text(encoding="utf-8"))
