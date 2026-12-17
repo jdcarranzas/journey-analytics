@@ -163,6 +163,24 @@ Resultado actual: **88/88** recuperados (guia suma los 2 del marco). Con el gene
 (−0.37 pasos contra un mínimo de 0.5); el v4 (JA-24a) planta un costo claro: −0.86 pasos, IC −1.07 a −0.66. Antes del
 generador v3, la deriva de `articulos` salía `masked`.
 
+## Historial: `--seq`, `check-history` y `check-window`
+
+```bash
+uv run ja run configs/eventos.json --out out/seq --seq harness/seq.json   # 3 corridas: 2026-07-24, 07-31, 07-31
+uv run ja run configs/eventos.json --out out/base --now 2026-07-31         # la última fecha, sola
+uv run ja check-history out/base out/seq --weeks 2                         # RESULT: OK
+uv run ja check-window out/base                                            # RESULT: OK
+```
+
+- `check-history`: `tables/` iguales en las dos; una foto por semana (lunes a domingo) en cada tabla "foto semanal", la
+  más reciente igual a la de la corrida sola; en `events_scored` y `session_scores`, ninguna sesión con filas de dos
+  corridas ni repetida, y las sesiones re-puntuadas con las filas de la corrida sola; nada sobrante en `history/`.
+- `check-window`: con `run.json`, las tablas de Explore, Friction, Paths y del marco cuentan solo las sesiones que
+  empiezan en la ventana, y `sessions` guarda también las anteriores.
+- Los tests rompen el historial a propósito (una segunda foto en la misma semana, una sesión repetida, un temporal,
+  filas re-puntuadas que no son las de la última corrida) y la ventana (una sesión vieja en `session_scores`, un conteo
+  de `outcome_summary`), y exigen que se detecte.
+
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
 Un hash por columna y por tabla (esquema + contenido ordenado por llave) y las filas de cada tabla; no se versionan parquet de
@@ -184,6 +202,8 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | verify markov | `RESULT: 0 DIFFERENCES` |
 | verify paths | `RESULT: 0 DIFFERENCES` |
 | verify framework (guia) | `RESULT: 0 DIFFERENCES` |
+| check-window | `RESULT: OK` |
+| seq + check-history (eventos) | `harness/seq.json` en `<out>/seq/eventos` (carpeta limpia) contra la corrida del golden → `RESULT: OK`, 2 fotos |
 | verify truth | ningún efecto `missed` |
 | rebuild-check | cada página (resumida y completa) sale de su JSON → `ALL IDENTICAL` |
 | golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` (tablas) |

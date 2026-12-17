@@ -84,9 +84,9 @@ cuentan en `metrics.extra.json`.
 | `ja compare-reports a b` | Compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de gráficos), sin importar el estilo, pieza por pieza (`header`, `kpis.N`, `see.N`, `blocks.B.cards.C`, `foot`); cada lado es una corrida (`reports/*.json`) o un golden (hashes). `RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`, con hasta 5 valores cambiados entre dos corridas |
 | `ja verify builder <dir>` / `ja verify friction <dir>` / `ja verify markov <dir>` / `ja verify paths <dir>` / `ja verify framework <dir>` / `ja verify truth <dir>` | Verificadores independientes del Builder, de la fricción, del Markov, de Paths y del marco (§4) / verdad plantada (§2.1) |
 | `ja rebuild-check <dir>` | Reconstruye cada página HTML de la carpeta solo desde su JSON embebido y exige el mismo HTML byte por byte (`RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`) |
-| `ja check-history <base> <seq>` | Verifica el historial: fotos por `as_of_date`, reemplazo al re-correr, merge por sesión sin duplicados, sin tablas temporales |
-| `ja check-window <dir>` | Verifica la ventana: solo sesiones dentro de `window_days`, el Builder con toda la historia |
-| `--seq <archivo.json>` | Lista de sobreescrituras corridas una tras otra sobre la misma salida, p. ej. `[{"source":{"date_end":"2026-05-01"}},{},{}]` = una semana anterior, la actual, la actual otra vez |
+| `ja check-history <base> <seq> [--weeks N]` | Verifica el historial (JA-54) de `<seq>`, una salida de `--seq`, contra `<base>`, una corrida sola de la última fecha: `tables/` iguales; por tabla "foto semanal", una foto por semana lunes–domingo (y `N` fotos), la más reciente igual a la de `<base>`; en las tablas por sesión, ninguna sesión con filas de dos corridas ni repetida, y las filas de las sesiones re-puntuadas iguales a las de `<base>`; ningún archivo sobrante en `history/`. `RESULT: OK` o `RESULT: N PROBLEM(S)` |
+| `ja check-window <dir>` | Verifica la ventana (JA-54) con `run.json` (`data_end`, `window_days`): `sessions` guarda las sesiones de antes de la ventana; `window_sessions`, las sesiones de Friction (`events_scored`, `session_scores`, `outcome_summary`), de Explore (`eda_session_profile`; `eda_daily` empieza el primer día de la ventana: Explore mira todo el tráfico, también las visitas que no empiezan en `start_at`), del marco (`in_framework`) y de Paths (por meta, las sesiones observables) salen solo de la ventana. `RESULT: OK` o los problemas |
+| `ja run … --seq <archivo.json>` | Lista de sobreescrituras corridas una tras otra sobre la misma salida (cada una sobre `--set` y `--now`); `harness/seq.json` = `run.now` de la semana anterior, la actual y la actual otra vez |
 
 ## 4. Verificadores independientes
 
@@ -125,7 +125,7 @@ recalcula sobre las mismas entradas y exige **0 diferencias**:
 | unit | cada push | pytest (incluye verificadores y verdad plantada en datos chicos) |
 | golden | cada PR | corre los 4 journeys sintéticos y compara contra `harness/golden/` |
 | determinism | cada PR | corre dos veces y compara |
-| history | cada PR | `--seq` de 3 corridas + `check-history` |
+| history | cada PR (dentro de `regression`) | `--seq` de 3 corridas + `check-history --weeks 2` en `eventos` (D10 de la tanda 07) y `check-window` en los 4 journeys; el tiempo de la secuencia va a `metrics.extra.json` → `stage_secs_seq` |
 | reports | cada PR (dentro de `regression`) | `rebuild-check` de las páginas y `compare-reports` contra el golden y entre las dos corridas de determinismo |
 | truth | cada PR (dentro de `regression`) | `ja verify truth` en los 4 journeys; escribe `metrics.extra.json` con la verdad plantada recuperada y los tiempos por etapa |
 | benchmark | manual / semanal | tiempos por etapa; se publican en `portfolio-metrics.json` |
