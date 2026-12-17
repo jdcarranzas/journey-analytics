@@ -11,7 +11,7 @@ from ja.reports.render import rebuild_check
 from tests.explore.test_findings import CAUSAL
 from tests.reports.conftest import JOURNEYS, Run
 
-STAGES = ("explore", "friction")
+STAGES = ("explore", "friction", "paths")
 
 
 def page(run: Run, stage: str) -> Report:
@@ -71,3 +71,18 @@ def test_friction_page_by_journey(report_runs: dict[str, Run]) -> None:
     portada = page(report_runs["portada"], "friction")
     assert portada.kpis[0].label == "Go past the first page"
     assert portada.blocks[1].cards[1].subtitle == "Where people go next from Portada"
+
+
+def test_paths_page_by_journey(report_runs: dict[str, Run]) -> None:
+    eventos = page(report_runs["eventos"], "paths")
+    assert eventos.kpis[0].display == "4 of 5"
+    routes = {r["label"]: r["tag"] for r in eventos.blocks[0].cards[0].elements[0].data["rows"]}
+    assert routes["Buscador › Resultados"] == "worse"  # ruta plantada
+    pages = eventos.blocks[1].cards[0].elements[0].data["rows"]
+    assert pages[0]["label"] == "Guía de requisitos"  # mayor crédito por alcance (verdad plantada)
+    second = eventos.blocks[1].cards[1].elements[0].data["rows"]
+    assert [r["label"] for r in second] == ["All sessions", "achieved_primary_goal · 0", "visit_type · new",
+                                            "visit_type · returning"]  # fmt: skip
+    portada = page(report_runs["portada"], "paths")
+    assert portada.header.context[-1] == "Routes and pages measured against: Vuelve en 30 días"  # D9
+    assert "come back within 30 days" in portada.see[0].text

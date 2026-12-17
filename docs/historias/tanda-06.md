@@ -129,15 +129,15 @@ con el análisis.
 **Como** analista, **quiero** ver qué rutas y páginas van de la mano con el éxito, **para** saber qué probar.
 
 **Criterios de aceptación**
-- [ ] Pregunta: "Which routes and pages go hand in hand with success?".
-- [ ] KPI común: "X of the 5 most used routes perform worse than average" (`volume_rank`, `efficiency_tier`), de la meta
+- [x] Pregunta: "Which routes and pages go hand in hand with success?".
+- [x] KPI común: "X of the 5 most used routes perform worse than average" (`volume_rank`, `efficiency_tier`), de la meta
       principal de la página (D9).
-- [ ] Tarjeta 1: rutas que rinden mejor o peor, con volumen y etiqueta (`better` / `similar` / `worse`), solo elegibles.
-- [ ] Tarjeta 2: páginas que ayudan, con el crédito de contenido junto a "solo la última página" (`last_touch_content`) y el
+- [x] Tarjeta 1: rutas que rinden mejor o peor, con volumen y etiqueta (`better` / `similar` / `worse`), solo elegibles.
+- [x] Tarjeta 2: páginas que ayudan, con el crédito de contenido junto a "solo la última página" (`last_touch_content`) y el
       crédito por alcance (`removal_effect_per_reach`, D1 de la tanda 05), con `re_low`–`re_high` donde hay bootstrap.
-- [ ] Tarjeta 3: segundo resultado, el retorno a 30 días por grupo (`base_rate` de la meta `return` en `path_summary`
+- [x] Tarjeta 3: segundo resultado, el retorno a 30 días por grupo (`base_rate` de la meta `return` en `path_summary`
       con `visit_type` y `achieved_primary_goal`, D8 de la tanda 05).
-- [ ] En los 4 journeys: la página valida, pasa `rebuild-check` y cada número se rastrea a su tabla. En eventos, la ruta
+- [x] En los 4 journeys: la página valida, pasa `rebuild-check` y cada número se rastrea a su tabla. En eventos, la ruta
       plantada aparece como `worse` y Guía de requisitos encabeza el crédito por alcance.
 
 **Spec:** 07 §4.1, 05. **Depende de:** JA-44.

@@ -80,7 +80,7 @@ def test_run_writes_tables_and_run_json(config_path: Path, tmp_path: Path) -> No
         "explore.json",
         "friction.html",
         "friction.json",
-    ]
+    ]  # sin metas no hay página de Paths
 
 
 def test_core_persist_skips_events(config_path: Path, tmp_path: Path) -> None:
