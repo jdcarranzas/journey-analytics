@@ -1,4 +1,4 @@
-"""`ja run`: corre el pipeline y guarda `tables/*.parquet` + `run.json` (spec 08 §3)."""
+"""`ja run`: corre el pipeline y guarda `tables/*.parquet`, `reports/` y `run.json` (spec 08 §3)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from ja.config import Journey, load_config
 from ja.explore import ExploreResult, run_explore
 from ja.friction import FrictionResult, run_friction
 from ja.paths import PathsResult, run_paths
+from ja.reports import build_reports, write_reports
 
 CORE_TABLES = (
     "sessions",
@@ -62,17 +63,31 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat(sep=" ") if value is not None else None
 
 
-def collect_tables(
-    result: BuildResult, explore: ExploreResult, friction: FrictionResult, paths: PathsResult, journey: Journey
+def run_tables(
+    result: BuildResult, explore: ExploreResult, friction: FrictionResult, paths: PathsResult
 ) -> dict[str, pl.DataFrame]:
-    """Tablas a guardar según `output.persist` (core = contrato; full = también detalle)."""
-    names = CORE_TABLES + (DETAIL_TABLES if journey.config.output.persist == "full" else ())
+    """Todas las tablas de la corrida, también las que `output.persist` no guarda: los reportes leen de aquí."""
     available: dict[str, pl.DataFrame | None] = {
         "sessions": result.sessions, "runs": result.runs, "node_ranking": result.node_ranking,
         "events": result.events, **explore.tables(), **friction.tables(), **paths.tables(),
         "segment_coverage": pl.concat([friction.segment_coverage, paths.segment_coverage]),
     }  # fmt: skip
-    return {name: frame for name in names if (frame := available[name]) is not None}
+    return {name: frame for name, frame in available.items() if frame is not None}
+
+
+def collect_tables(available: dict[str, pl.DataFrame], journey: Journey) -> dict[str, pl.DataFrame]:
+    """Tablas a guardar según `output.persist` (core = contrato; full = también detalle)."""
+    names = CORE_TABLES + (DETAIL_TABLES if journey.config.output.persist == "full" else ())
+    return {name: available[name] for name in names if name in available}
+
+
+def write_tables(tables: dict[str, pl.DataFrame], tables_dir: Path) -> dict[str, pl.DataFrame]:
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    for stale in tables_dir.glob("*.parquet"):
+        stale.unlink()
+    for name, frame in tables.items():
+        frame.write_parquet(tables_dir / f"{name}.parquet", compression="zstd")
+    return tables
 
 
 def run_pipeline(
@@ -106,14 +121,14 @@ def run_pipeline(
 
     t0 = time.perf_counter()
     out = Path(out_dir)
-    tables_dir = out / "tables"
-    tables_dir.mkdir(parents=True, exist_ok=True)
-    for stale in tables_dir.glob("*.parquet"):
-        stale.unlink()
-    tables = collect_tables(result, explore, friction, paths, journey)
-    for name, frame in tables.items():
-        frame.write_parquet(tables_dir / f"{name}.parquet", compression="zstd")
+    available = run_tables(result, explore, friction, paths)
+    tables = write_tables(collect_tables(available, journey), out / "tables")
     timings["write"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    data_end = result.context.data_end
+    write_reports(build_reports(available, journey, data_end.date().isoformat() if data_end else ""), out)
+    timings["reports"] = time.perf_counter() - t0
 
     window_days = journey.config.analysis.window_days
     window = result.window_sessions(window_days)

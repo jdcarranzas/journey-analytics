@@ -1,0 +1,61 @@
+"""Páginas resumidas de los 4 journeys (JA-43 a JA-45): validan, se reconstruyen y cada número se rastrea a su tabla."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from ja.reports.model import QUESTIONS, Report, load_report, trace
+from ja.reports.render import rebuild_check
+from tests.explore.test_findings import CAUSAL
+from tests.reports.conftest import JOURNEYS, Run
+
+STAGES = ("explore",)
+
+
+def page(run: Run, stage: str) -> Report:
+    return load_report((run.out / "reports" / f"{stage}.json").read_text(encoding="utf-8"))
+
+
+def texts(report: Report) -> list[str]:
+    out = [*report.header.context, report.foot]
+    out += [x for k in report.kpis for x in (k.label, k.sub)] + [s.text for s in report.see]
+    for block in report.blocks:
+        for card in block.cards:
+            out += [card.title, card.subtitle]
+            out += [e.data["text"] for e in card.elements if "text" in e.data]
+            out += [e.data["headline"] for e in card.elements if "headline" in e.data]
+    return out
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
+@pytest.mark.parametrize("stage", STAGES)
+def test_page_validates_rebuilds_and_traces(report_runs: dict[str, Run], name: str, stage: str) -> None:
+    run = report_runs[name]
+    report = page(run, stage)
+    assert report.header.question == QUESTIONS[stage] and report.header.updated == "2026-07-31"
+    assert len(report.kpis) <= 4 and len(report.see) <= 4
+    assert trace(report, run.tables) == []
+    assert all(ok for _, ok, _ in rebuild_check(run.out / "reports"))
+
+
+@pytest.mark.parametrize("name", JOURNEYS)
+@pytest.mark.parametrize("stage", STAGES)
+def test_no_causal_language(report_runs: dict[str, Run], name: str, stage: str) -> None:
+    for text in texts(page(report_runs[name], stage)):
+        assert [w for w in CAUSAL if re.search(rf"\b{w}\b", text.lower())] == [], text
+
+
+def test_explore_page_by_journey(report_runs: dict[str, Run]) -> None:
+    eventos = page(report_runs["eventos"], "explore")
+    assert eventos.header.context[1] == "7,892 sessions from 5,621 users"
+    assert eventos.header.context[3] == "Success: Registro (reaching Confirmación)"
+    assert [k.display for k in eventos.kpis] == ["7,892", "10", "10"]
+    health = eventos.blocks[1].cards[0].elements[0].data
+    assert (health["status"], health["headline"]) == ("fail", "10 checks to review (1 at fail level)")
+    chart = eventos.blocks[0].cards[0].elements[0].data
+    assert len(chart["x"]) == 90 and sorted(chart["marks"]) == ["2026-05-12", "2026-06-17"]
+    assert all(not s.text.startswith("Data check") for s in eventos.see)  # calidad va en la tarjeta 2
+    portada = page(report_runs["portada"], "explore")
+    assert portada.header.context[3] == "Success: no goal page; read as how deep people go"
