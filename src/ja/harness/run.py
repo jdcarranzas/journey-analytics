@@ -25,6 +25,7 @@ CORE_TABLES = (
     "node_ranking",
     "eda_data_card",
     "step_metrics",
+    "outcome_summary",
     "funnel_summary",
     "events_scored",
     "session_scores",

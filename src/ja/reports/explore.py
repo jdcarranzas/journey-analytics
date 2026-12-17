@@ -24,18 +24,10 @@ UNITS: dict[str, Kind] = {"pct": "percent", "ratio": "steps"}  # el resto son co
 
 
 def explore_page(src: Source) -> Report:
-    start, end = src.ref("explore.window_start"), src.ref("explore.window_end")
-    days, sessions, users = src.ref("explore.window_days"), src.ref("explore.sessions"), src.ref("explore.users")
-    context = [
-        f"Window: {fmt(days.value, 'int')} days, {start.value} to {end.value}",
-        f"{fmt(sessions.value, 'int')} sessions from {fmt(users.value, 'int')} users",
-        src.starts(),
-        src.success(),
-    ]
     return Report.model_validate(
         {
             "schema": "ja-report/1",
-            "header": src.header("explore", context),
+            "header": src.header("explore", src.context()),
             "kpis": _kpis(src),
             "see": _see(src),
             "blocks": [

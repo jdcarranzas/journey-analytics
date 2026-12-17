@@ -110,14 +110,14 @@ con el análisis.
 **Como** analista, **quiero** ver hasta dónde llega la gente y dónde se atasca, **para** saber qué páginas mirar primero.
 
 **Criterios de aceptación**
-- [ ] Pregunta: "How far do people get, and where do they get stuck?".
-- [ ] KPI común "el resultado": con meta, la tasa de meta con su Wilson; sin meta, la profundidad (`engagement_depth`),
+- [x] Pregunta: "How far do people get, and where do they get stuck?".
+- [x] KPI común "el resultado": con meta, la tasa de meta con su Wilson; sin meta, la profundidad (`engagement_depth`),
       comparada según D6.
-- [ ] Tarjeta 2: dónde se atasca la gente, una lista corta desde `step_metrics.friction_reading` con una etiqueta de color
+- [x] Tarjeta 2: dónde se atasca la gente, una lista corta desde `step_metrics.friction_reading` con una etiqueta de color
       por lectura (D10).
-- [ ] Tarjeta 3: qué pasa desde cada página. Con meta: cuántos siguen a la meta o terminan el proceso (`funnel_summary`,
+- [x] Tarjeta 3: qué pasa desde cada página. Con meta: cuántos siguen a la meta o terminan el proceso (`funnel_summary`,
       `p_goal`). Sin meta: a dónde van después del inicio (`edges`).
-- [ ] En los 4 journeys: la página valida, pasa `rebuild-check` y cada número se rastrea a su tabla. En eventos la tarjeta
+- [x] En los 4 journeys: la página valida, pasa `rebuild-check` y cada número se rastrea a su tabla. En eventos la tarjeta
       2 nombra a Comparador como posible fricción y a Galería como exploración (verdad plantada).
 
 **Spec:** 07 §4.1, 04. **Depende de:** JA-43.

@@ -27,6 +27,7 @@ Formato: parquet en `<output.dir>/tables/<journey_id>/<tabla>.parquet` (o un arc
 | `node_ranking` | página (si hay tope) | Builder | se reescribe |
 | `eda_data_card` | chequeo | Explore | foto semanal |
 | `step_metrics` | página × grupo | Friction | foto semanal |
+| `outcome_summary` | grupo | Friction | foto semanal |
 | `funnel_summary` | embudo × grupo (si hay embudos) | Friction | foto semanal |
 | `intent_validation` | chequeo | Friction | foto semanal |
 | `events_scored` | paso | Friction | merge por sesión |
@@ -157,6 +158,16 @@ y `<stage>.html`, y borra las páginas viejas.
   "What we see": hasta 4 hallazgos de `eda_findings` en su orden de lectura, sin los de `quality` (ya están en la
   tarjeta 2) ni el de `context` (ya está en el encabezado).
 
+- **Friction** (`ja.reports.friction`). KPIs: el resultado (KPI común: con meta, la tasa de meta primaria; sin meta, la
+  de sesiones de más de una página; con su Wilson y el rango entre segmentos, de `outcome_summary`) y las páginas con
+  posible fricción (con las que la gente vuelve a explorar). Tarjetas: (1) el resultado por grupo; (2) dónde se atasca
+  la gente: hasta 6 páginas `friction`, `friction_small` o `navigation` (en ese orden y por `friction_score`), con
+  etiqueta en texto y color ("Possible friction" `bad`, "Small cost" `warn`, "Exploring" `mute`) y `friction_score` con
+  IC; (3) con meta, `p_goal` de las 6 páginas de contenido más visitadas y cuántos terminan cada embudo; sin meta, a
+  dónde van después del inicio (`edges` desde `sessions.start_at`, o desde la página con más entradas). "What we see":
+  hasta 2 páginas con costo (cuánto se vuelve contra `base_friction` y el costo en puntos de meta, o en pasos, con IC) y
+  los grupos cuyo intervalo queda entero sobre o bajo el de `ALL`.
+
 ### 4.4 Catálogo de métricas (`ja.reports.catalog`)
 
 Cada `key`: tabla, columna, agregación (`value` = la única fila del filtro, `count`, `sum`, `max`, `min`, `list` en el
@@ -179,3 +190,14 @@ catálogo es error.
 | `explore.page_session_share` | `eda_state_stability` · `overall_session_share` | `list` por `state` | `state` | pct |
 | `explore.segment_sessions` | `segment_coverage` · `sessions` | `list` por `segment_value` | `analysis`, `segment` | int |
 | `explore.finding` | `eda_findings` · `headline` | `value` | `finding_id` | texto |
+| `friction.goal_rate`, `friction.goal_ci_low`, `friction.goal_ci_high` | `outcome_summary` · `goal_*` | `value` | grupo | pct |
+| `friction.multipage_rate`, `friction.multipage_ci_low`, `friction.multipage_ci_high` | `outcome_summary` · `multipage_*` | `value` | grupo | pct |
+| `friction.pages_by_reading` | `step_metrics` · `state` | `count` | grupo, `friction_reading` | int |
+| `friction.score`, `friction.ci_low`, `friction.ci_high`, `friction.base` | `step_metrics` · `friction_score`, `friction_ci_*`, `base_friction` | `value` | grupo, `state` | pct |
+| `friction.cost_pts`, `friction.cost_pts_ci_low`, `friction.cost_pts_ci_high` | `step_metrics` · `friction_cost_pts*` | `value` | grupo, `state` | num (puntos) |
+| `friction.cost_steps`, `friction.cost_steps_ci_low`, `friction.cost_steps_ci_high` | `step_metrics` · `friction_cost_steps*` | `value` | grupo, `state` | pasos |
+| `friction.p_goal` | `step_metrics` · `p_goal` | `value` | grupo, `state` | pct |
+| `friction.funnel_completed`, `friction.funnel_started` | `funnel_summary` · `completed_rate`, `sessions_entry` | `value` | grupo, `funnel` | pct / int |
+| `friction.edge_prob` | `edges` · `prob` | `value` | grupo, `src`, `dst` | pct |
+
+"grupo" = `segment`, `segment_value`.

@@ -12,6 +12,8 @@ from hypothesis import strategies as st
 from ja.config.models import ThresholdsConfig
 from ja.friction.depth import engagement_depth
 from ja.friction.groups import ALL, Coverage, per_group, session_groups
+from ja.friction.outcome import outcome_summary
+from ja.stats import wilson
 from tests.friction.conftest import JOURNEYS, Run
 
 
@@ -84,3 +86,13 @@ def test_journeys_depth_and_coverage(runs: dict[str, Run], name: str) -> None:
     everyone = depth.filter((pl.col("segment") == ALL) & (pl.col("k") == 2))
     assert everyone["sessions_reaching"][0] == int((window["n_steps"] >= 2).sum())
     assert (depth.filter(pl.col("k") == 1)["reach_steps"] == 1.0).all()
+
+
+def test_outcome_summary_by_hand() -> None:
+    sessions = pl.DataFrame({"n_steps": [1, 2, 3, 5], "achieved_primary_goal": [0, 0, 1, 1]})
+    row = outcome_summary(sessions, has_goal=True).row(0, named=True)
+    assert (row["sessions"], row["goal_sessions"], row["goal_rate"], row["multipage_sessions"]) == (4, 2, 0.5, 3)
+    assert (row["goal_ci_low"], row["goal_ci_high"]) == tuple(round(x, 10) for x in wilson(2, 4))
+    assert row["multipage_rate"] == 0.75
+    no_goal = outcome_summary(sessions, has_goal=False).row(0, named=True)
+    assert [no_goal[c] for c in ("goal_sessions", "goal_rate", "goal_ci_low", "goal_ci_high")] == [None] * 4

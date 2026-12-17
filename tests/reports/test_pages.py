@@ -11,7 +11,7 @@ from ja.reports.render import rebuild_check
 from tests.explore.test_findings import CAUSAL
 from tests.reports.conftest import JOURNEYS, Run
 
-STAGES = ("explore",)
+STAGES = ("explore", "friction")
 
 
 def page(run: Run, stage: str) -> Report:
@@ -59,3 +59,15 @@ def test_explore_page_by_journey(report_runs: dict[str, Run]) -> None:
     assert all(not s.text.startswith("Data check") for s in eventos.see)  # calidad va en la tarjeta 2
     portada = page(report_runs["portada"], "explore")
     assert portada.header.context[3] == "Success: no goal page; read as how deep people go"
+
+
+def test_friction_page_by_journey(report_runs: dict[str, Run]) -> None:
+    eventos = page(report_runs["eventos"], "friction")
+    assert (eventos.kpis[0].label, eventos.kpis[0].display) == ("Reach Registro", "4.5%")
+    assert eventos.kpis[0].sub.startswith("95% CI 4.1–5.0%; by segment from")
+    stuck = {r["label"]: r["tag"] for r in eventos.blocks[1].cards[0].elements[0].data["rows"]}
+    assert stuck["Comparador"] == "Possible friction" and stuck["Galería"] == "Exploring"  # verdad plantada
+    assert eventos.see[0].text.startswith("Comparador: 61.3% of arrivals go back")
+    portada = page(report_runs["portada"], "friction")
+    assert portada.kpis[0].label == "Go past the first page"
+    assert portada.blocks[1].cards[1].subtitle == "Where people go next from Portada"

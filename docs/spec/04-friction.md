@@ -26,6 +26,14 @@ Precisiones de implementación (JA-17):
   reach_distinct_pages, left_after_first_page`, con k = 1…`engagement.max_position`. `left_after_first_page` = 1 − S(2)
   es el KPI; se repite en las filas del grupo para leerlo sin pivotear.
 
+### 1.1 El resultado (`outcome_summary`, una fila por grupo)
+
+KPI común de la página de Friction (spec 07 §4.1). `journey_id, segment, segment_value, sessions, goal_sessions,
+goal_rate, goal_ci_low, goal_ci_high, multipage_sessions, multipage_rate, multipage_ci_low, multipage_ci_high`.
+`goal_*` = sesiones con `achieved_primary_goal` (nulas sin meta primaria); `multipage_*` = sesiones con 2 o más pasos
+(`multipage_rate` = S(2)). Intervalos de Wilson 95 %, redondeados a 10 decimales. Tabla core; registra
+`outcome_summary` en `segment_coverage`.
+
 ## 2. Actividad por página (`step_metrics`)
 
 `sessions` (sesiones que la visitan), `visits` (pasos en ella), `entries`, `entry_share`, `session_reach`, `exit_rate` (% de

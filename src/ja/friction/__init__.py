@@ -40,6 +40,7 @@ from ja.friction.markov import (
 )
 from ja.friction.markov_path import PathModel, fit_path_model
 from ja.friction.network import network, with_reciprocal
+from ja.friction.outcome import outcome_summary
 from ja.friction.scores import ScoreModels, events_scored
 from ja.friction.session_scores import session_scores
 from ja.friction.validation import cutoff_of, intent_validation
@@ -50,6 +51,7 @@ __all__ = ["FrictionResult", "MarkovCheckError", "run_friction"]
 @dataclass
 class FrictionResult:
     step_metrics: pl.DataFrame
+    outcome_summary: pl.DataFrame
     edges: pl.DataFrame
     link_gaps: pl.DataFrame
     friction_pairs: pl.DataFrame
@@ -68,6 +70,7 @@ class FrictionResult:
     def tables(self) -> dict[str, pl.DataFrame | None]:
         return {
             "step_metrics": self.step_metrics,
+            "outcome_summary": self.outcome_summary,
             "funnel_summary": self.funnel_summary,
             "edges": self.edges,
             "link_gaps": self.link_gaps,
@@ -240,6 +243,7 @@ def run_friction(result: BuildResult, journey: Journey) -> FrictionResult:
         "link_gaps": lambda g: link_gaps(ctx.group_runs(g), g.sessions.height, ctx.not_linkable, config.thresholds),
         "markov_absorption": lambda g: markov_absorption(ctx.chain(g)),
         "markov_path_states": lambda g: ctx.path_model(g).pairs,
+        "outcome_summary": lambda g: outcome_summary(g.sessions, ctx.primary_goal is not None),
     }
     if config.funnels:
         analyses["funnel_summary"] = lambda g: funnel_summary(ctx.group_runs(g), config.funnels)
