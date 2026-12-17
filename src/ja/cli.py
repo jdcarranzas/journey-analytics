@@ -101,6 +101,9 @@ def run(
     window: Annotated[int | None, typer.Option("--window", help="Sobreescribe analysis.window_days.")] = None,
     now: Annotated[str | None, typer.Option("--now", help="Sobreescribe run.now (YYYY-MM-DD o fecha y hora).")] = None,
     run_ts: Annotated[str | None, typer.Option("--run-ts", help="Momento de la corrida (inyectable).")] = None,
+    seq: Annotated[
+        Path | None, typer.Option("--seq", help="JSON con una lista de sobreescrituras: una corrida por cada una.")
+    ] = None,
 ) -> None:
     """Corre el pipeline completo y guarda tablas, run.json y tiempos por etapa."""
     from ja.builder import BuilderCheckError
@@ -112,14 +115,53 @@ def run(
         overrides.append({"analysis": {"window_days": window}})
     if now is not None:
         overrides.append({"run": {"now": now}})
-    load_or_exit(config, overrides)
+    steps: list[dict[str, Any]] = _seq_steps(seq) if seq else [{}]
+    for step in steps:
+        load_or_exit(config, [*overrides, step])
+    for i, step in enumerate(steps, 1):
+        try:
+            info = run_pipeline(config, out, [*overrides, step], datetime.fromisoformat(run_ts) if run_ts else None)
+        except (BuilderCheckError, MarkovCheckError) as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(code=3) from exc
+        tables = ", ".join(f"{name}={rows}" for name, rows in info["tables"].items())
+        prefix = f"[{i}/{len(steps)} · {info['data_end'][:10]}] " if seq else ""
+        typer.echo(f"{prefix}{info['journey_id']}: {tables} -> {out.as_posix()}")
+
+
+def _seq_steps(path: Path) -> list[dict[str, Any]]:
+    """`--seq`: una lista JSON de objetos; cada uno se mezcla sobre la config (después de `--set`) en su corrida."""
     try:
-        info = run_pipeline(config, out, overrides, datetime.fromisoformat(run_ts) if run_ts else None)
-    except (BuilderCheckError, MarkovCheckError) as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(code=3) from exc
-    tables = ", ".join(f"{name}={rows}" for name, rows in info["tables"].items())
-    typer.echo(f"{info['journey_id']}: {tables} -> {out.as_posix()}")
+        steps: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise typer.BadParameter(f"--seq: {exc}") from exc
+    if not isinstance(steps, list) or not steps or not all(isinstance(x, dict) for x in steps):  # pyright: ignore[reportUnknownVariableType]
+        raise typer.BadParameter("--seq debe ser una lista JSON no vacía de objetos")
+    return [dict(x) for x in steps]  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
+
+
+@app.command("check-history")
+def check_history_cmd(
+    base: str,
+    seq: str,
+    weeks: Annotated[int | None, typer.Option(help="Fotos por tabla que debe tener la secuencia.")] = None,
+) -> None:
+    """Historial de una salida `--seq` contra una corrida sola de la última fecha: `RESULT: OK` o los problemas."""
+    from ja.harness.history_checks import check_history
+
+    ok, report = check_history(base, seq, weeks)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
+
+
+@app.command("check-window")
+def check_window_cmd(run_dir: str) -> None:
+    """Explore, Friction, Paths y el marco solo cuentan sesiones de la ventana; el Builder, toda la historia."""
+    from ja.harness.history_checks import check_window
+
+    ok, report = check_window(run_dir)
+    typer.echo("\n".join(report))
+    raise typer.Exit(code=0 if ok else 1)
 
 
 @app.command()

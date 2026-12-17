@@ -2,7 +2,9 @@
 
 Uso: uv run python scripts/regression.py [--golden] [--determinism] [--update] [--out out/regression]
 Sin flags corre golden (+ verificadores independientes + verdad plantada) y determinismo, cada uno sobre las tablas y
-sobre el contenido de las páginas resumidas (`compare-reports`), más `rebuild-check` de los reportes.
+sobre el contenido de las páginas resumidas (`compare-reports`), más `rebuild-check` de los reportes. Con golden corre
+además `check-window` en los 4 journeys y, en `SEQ_JOURNEY`, la secuencia `harness/seq.json` + `check-history` (D10 de
+la tanda 07).
 `--update` reescribe harness/golden/ (solo si el PR lo justifica).
 
 Con golden escribe `metrics.extra.json` (estándar §9): verdad plantada recuperada y tiempos por etapa (suma de los 4
@@ -13,11 +15,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
 from ja.harness.compare import compare, write_golden
+from ja.harness.history_checks import check_history, check_window
 from ja.harness.reports import compare_reports
 from ja.harness.run import run_pipeline
 from ja.harness.verifiers import verify_builder
@@ -31,6 +36,9 @@ from ja.reports.render import rebuild_check
 JOURNEYS = ("eventos", "portada", "articulos", "guia")
 NOW = "2026-07-31"
 METRICS_EXTRA = Path("metrics.extra.json")
+SEQ = Path("harness/seq.json")  # semana anterior, la actual y la actual otra vez
+SEQ_JOURNEY = "eventos"
+SEQ_WEEKS = 2
 
 
 def write_metrics_extra(statuses: Counter[str], timings: Counter[str]) -> None:
@@ -49,6 +57,27 @@ def run(journey: str, out: Path) -> Path:
     target = out / journey
     run_pipeline(f"configs/{journey}.json", target, [{"run": {"now": NOW}}])
     return target
+
+
+def history(journey: str, first: Path, out: Path, timings: Counter[str]) -> list[str]:
+    """`check-window` de la corrida y, en `SEQ_JOURNEY`, `--seq` en una carpeta limpia + `check-history`."""
+    failures: list[str] = []
+    checks = [("check-window", lambda: check_window(first))]
+    if journey == SEQ_JOURNEY:
+        target = out / "seq" / journey
+        shutil.rmtree(target, ignore_errors=True)  # la secuencia empieza sin historial
+        t0 = time.perf_counter()
+        for step in json.loads(SEQ.read_text(encoding="utf-8")):
+            run_pipeline(f"configs/{journey}.json", target, [{"run": {"now": NOW}}, step])
+        timings.update({"seq": time.perf_counter() - t0})
+        checks.append(("check-history", lambda: check_history(first, target, SEQ_WEEKS)))
+    for name, check in checks:
+        ok, report = check()
+        print(f"== {journey} · {name}")
+        print("\n".join(report))
+        if not ok:
+            failures.append(f"{journey}/{name}")
+    return failures
 
 
 def rebuild(journey: str, run_dir: Path) -> list[str]:
@@ -102,6 +131,7 @@ def main() -> int:
             timings.update(json.loads((first / "run.json").read_text(encoding="utf-8"))["timings_secs"])
             if not ok:
                 failures.append(f"{journey}/verify-truth")
+            failures += history(journey, first, out, timings)
         if args.determinism or do_all:
             checks.append(("determinism", first, run(journey, out / "b")))
         if checks:

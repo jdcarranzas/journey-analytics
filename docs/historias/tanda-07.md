@@ -172,16 +172,16 @@ tableros con toda la historia.
 escritura sin romper semanas anteriores.
 
 **Criterios de aceptación**
-- [ ] `ja run … --seq <archivo.json>`: corre la lista de sobreescrituras una tras otra sobre la misma salida (spec 08 §3).
-- [ ] `ja check-history <base> <seq>`: fotos por `as_of_date`, reemplazo al re-correr la misma semana, merge por sesión
+- [x] `ja run … --seq <archivo.json>`: corre la lista de sobreescrituras una tras otra sobre la misma salida (spec 08 §3).
+- [x] `ja check-history <base> <seq>`: fotos por `as_of_date`, reemplazo al re-correr la misma semana, merge por sesión
       sin duplicados, sin temporales. Salida `RESULT: OK` o la lista de problemas.
-- [ ] `ja check-window <dir>`: Explore, Friction, Paths y el marco solo usan sesiones que empiezan en la ventana; el
+- [x] `ja check-window <dir>`: Explore, Friction, Paths y el marco solo usan sesiones que empiezan en la ventana; el
       Builder, toda la historia.
-- [ ] `just regression` corre `--seq` de 3 corridas (semana anterior, actual, actual otra vez) + `check-history` en un
+- [x] `just regression` corre `--seq` de 3 corridas (semana anterior, actual, actual otra vez) + `check-history` en un
       journey (D10) y `check-window` en los 4.
-- [ ] Tests que rompen el historial a propósito (una foto duplicada, una sesión repetida, un temporal) y exigen que
+- [x] Tests que rompen el historial a propósito (una foto duplicada, una sesión repetida, un temporal) y exigen que
       `check-history` lo detecte.
-- [ ] `harness/README.md` y spec 08 §3 y §6 lo dicen.
+- [x] `harness/README.md` y spec 08 §3 y §6 lo dicen.
 
 **Spec:** 08 §3, §6, 07 §2, 01 §6. **Depende de:** JA-53.
 
