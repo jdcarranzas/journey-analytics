@@ -11,7 +11,8 @@ con lo aprendido y se escribe la siguiente.
 | [04](tanda-04.md) | Friction II: Markov, red, scores, validación del score | cerrada (PRs #34–#43) |
 | [05](tanda-05.md) | Paths: rutas, ranking, entropía, crédito, valor de navegación | cerrada (PRs #44–#52) |
 | [06](tanda-06.md) | Reportes: modelo JSON, páginas resumidas, reportes completos | cerrada (PRs #53–#61) |
-| [07](tanda-07.md) | Marco de etapas e historial semanal | en curso |
+| [07](tanda-07.md) | Marco de etapas e historial semanal | cerrada (PRs #62–#71) |
+| [08](tanda-08.md) | Verdad plantada de Friction del marco, tendencias e historial a escala | propuesta |
 
 Formato de cada historia: **como / quiero / para**, criterios de aceptación verificables, referencia a la spec, fuera de alcance y
 dependencias. Una historia = una rama `ja-XX-<tema>` = un PR.

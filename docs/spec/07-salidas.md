@@ -61,6 +61,15 @@ tiempo en `run.json` → `timings_secs.history`. `tables/` sigue siendo la foto 
   más viejas conservan las suyas. Llevan también `window_start` y `window_days` de esa corrida.
 - **Base:** se sobreescribe.
 - Una corrida muestreada o con `output.history = false` no escribe historial.
+- **El historial no entra al golden:** una corrida sola deja una foto por tabla y las páginas iguales. Lo prueban
+  `--seq`, `ja check-history` y `ja check-window` (spec 08 §3).
+- **Lo leen las páginas:** antes de escribirlas, `ja run` lee las fotos de `history/` para "vs the previous week"
+  (§4.1). Las tablas por sesión no se leen.
+- **Costo:** cada corrida lee y reescribe el archivo entero de cada tabla, así que crece con la historia acumulada
+  (0.27 s para los 4 sintéticos con 2 semanas). Partir por semana queda como propuesta (tanda 08).
+- **Ventanas que se pisan:** con `window_days` = 90, dos fotos de semanas seguidas comparten 83 días, y casi toda tasa
+  sale "about the same". Es el comportamiento acordado (D8); una comparación de solo la última semana queda como
+  propuesta (tanda 08).
 - Ninguna tabla temporal queda en la salida al terminar: cada archivo se escribe a un temporal (`.<tabla>.parquet.tmp`)
   y se renombra; si algo falla, el temporal se borra y el archivo anterior queda entero.
 
