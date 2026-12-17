@@ -137,14 +137,14 @@ segmentos y saber que el motor encuentra lo que está plantado.
 los números semana a semana.
 
 **Criterios de aceptación**
-- [ ] Con `output.history = true` y sin `sample_pct`, `ja run` escribe `<out>/history/<tabla>.parquet` para las tablas
+- [x] Con `output.history = true` y sin `sample_pct`, `ja run` escribe `<out>/history/<tabla>.parquet` para las tablas
       "foto semanal" de la spec 07 §1.2 (más `outcome_summary` y las del marco), con `as_of_date`, `window_start` y
       `window_days` (D5).
-- [ ] Correr de nuevo la misma semana **reemplaza** su foto (D6); otra semana la **agrega**. `tables/` no cambia.
-- [ ] Una corrida muestreada o con `history = false` no escribe ni toca `history/`.
-- [ ] Ninguna tabla temporal queda en la salida, aunque la corrida falle a mitad de la escritura (se escribe a un archivo
+- [x] Correr de nuevo la misma semana **reemplaza** su foto (D6); otra semana la **agrega**. `tables/` no cambia.
+- [x] Una corrida muestreada o con `history = false` no escribe ni toca `history/`.
+- [x] Ninguna tabla temporal queda en la salida, aunque la corrida falle a mitad de la escritura (se escribe a un archivo
       temporal y se renombra).
-- [ ] Tests: dos semanas → dos fotos; la misma semana dos veces → una; muestreada → sin cambios.
+- [x] Tests: dos semanas → dos fotos; la misma semana dos veces → una; muestreada → sin cambios.
 
 **Spec:** 07 §2, 02 (`output.history`), 01 §6. **Depende de:** JA-51.
 
