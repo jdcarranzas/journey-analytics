@@ -166,13 +166,13 @@ con el análisis.
 un número sin querer.
 
 **Criterios de aceptación**
-- [ ] `ja compare-reports a b`: compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de
+- [x] `ja compare-reports a b`: compara el **contenido** de las páginas resumidas (KPIs, oraciones, tarjetas, datos de
       gráficos), sin importar el estilo, con el mismo formato de salida que `ja compare`.
-- [ ] El golden guarda un hash del JSON de cada página resumida (D4). `ja compare --skip-reports` los omite.
-- [ ] `just regression` corre `rebuild-check` y `compare-reports` (golden y determinismo) en los 4 journeys; un cambio de
+- [x] El golden guarda un hash del JSON de cada página resumida (D4). `ja compare --skip-reports` los omite.
+- [x] `just regression` corre `rebuild-check` y `compare-reports` (golden y determinismo) en los 4 journeys; un cambio de
       solo estilo deja todo `ALL IDENTICAL`.
-- [ ] Tests que cambian un número o una oración del JSON y exigen que `compare-reports` lo detecte.
-- [ ] `harness/README.md`, spec 07 §4 y 08 §3 y §6 lo dicen.
+- [x] Tests que cambian un número o una oración del JSON y exigen que `compare-reports` lo detecte.
+- [x] `harness/README.md`, spec 07 §4 y 08 §3 y §6 lo dicen.
 
 **Spec:** 07 §4, 08 §3, §6. **Depende de:** JA-46.
 

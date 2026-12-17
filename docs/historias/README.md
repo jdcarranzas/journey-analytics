@@ -10,7 +10,7 @@ con lo aprendido y se escribe la siguiente.
 | [03](tanda-03.md) | Friction I: profundidad, actividad, fricción, engagement, transiciones, embudos | cerrada (PRs #24–#33) |
 | [04](tanda-04.md) | Friction II: Markov, red, scores, validación del score | cerrada (PRs #34–#43) |
 | [05](tanda-05.md) | Paths: rutas, ranking, entropía, crédito, valor de navegación | cerrada (PRs #44–#52) |
-| [06](tanda-06.md) | Reportes: modelo JSON, páginas resumidas, reportes completos | por revisar |
+| [06](tanda-06.md) | Reportes: modelo JSON, páginas resumidas, reportes completos | cerrada (PRs #53–#61) |
 | 07 | Marco de etapas e historial semanal | por escribir |
 
 Formato de cada historia: **como / quiero / para**, criterios de aceptación verificables, referencia a la spec, fuera de alcance y

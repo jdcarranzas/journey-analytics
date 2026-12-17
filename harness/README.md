@@ -33,16 +33,18 @@ uv run ja synth --seed 7 --base-date 2025-01-06 --out out/synth   # otra semilla
 ## Correr y comparar
 
 ```bash
-uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31      # tables/*.parquet + run.json
+uv run ja run configs/eventos.json --out out/eventos --now 2026-07-31      # tables/*.parquet + reports/ + run.json
 uv run ja run configs/eventos.json --out out/e30 --window 30 --set '{"run":{"sample_pct":10}}'
 uv run ja compare harness/golden/eventos out/eventos                      # RESULT: ALL IDENTICAL
 uv run ja compare out/a out/b --atol 1e-9                                 # tolerancia para columnas float
+uv run ja compare-reports harness/golden/eventos out/eventos              # solo el contenido de las páginas
+uv run ja rebuild-check out/eventos/reports                               # cada HTML sale de su JSON
 uv run ja verify builder out/eventos                                      # RESULT: 0 DIFFERENCES
 uv run ja verify friction out/eventos                                     # RESULT: 0 DIFFERENCES
 uv run ja verify markov out/eventos                                       # RESULT: 0 DIFFERENCES
 uv run ja verify paths out/eventos                                        # RESULT: 0 DIFFERENCES
 uv run ja verify truth out/eventos                                        # RESULT: 23/23 recovered · 0 masked · 0 weak · 0 missed
-just regression                                                           # verificador + golden + determinismo, 4 journeys
+just regression                                                           # verificadores + rebuild-check + golden + determinismo (tablas y páginas), 4 journeys
 just golden-update                                                        # reescribe harness/golden/ (ver abajo)
 ```
 
@@ -51,7 +53,14 @@ just golden-update                                                        # rees
 - `ja compare a b`: cada lado es una corrida (`tables/`) o un golden (`golden.json`). Ordena cada tabla por su llave
   (`events`: usuario, sesión, `hit_idx`; `runs`: …, `run_idx`; `sessions`: usuario, sesión; `node_ranking`: `node`) y compara
   esquema y contenido. Imprime tablas y columnas que difieren y hasta 5 filas de ejemplo (si ambos lados tienen las tablas).
-  Código de salida 1 si algo difiere.
+  Código de salida 1 si algo difiere. Compara también el contenido de las páginas resumidas, como `compare-reports`;
+  `--skip-reports` lo omite.
+- `ja compare-reports a b`: compara el **contenido** de las páginas resumidas (`reports/<stage>.json` o los hashes del
+  golden), partido en piezas: `header`, `kpis.N`, `see.N`, `blocks.B.cards.C` (con los datos de sus gráficos) y `foot`.
+  Dice qué piezas difieren y, entre dos corridas, hasta 5 valores con su ruta (`kpis.0.value: 7892 -> 7893`). El HTML y
+  el estilo no entran: un cambio de solo estilo deja `ALL IDENTICAL`. Salida: `OK report <stage>` / `DIFF report
+  <stage>` y `RESULT: ALL IDENTICAL` o `N PAGE(S) DIFFER`.
+- `ja rebuild-check <dir>`: renderiza cada HTML de `dir` solo desde su JSON embebido y exige el mismo HTML byte por byte.
 
 ## Verificador independiente del Builder (`ja verify builder <dir>`)
 
@@ -138,7 +147,8 @@ generador v3, la deriva de `articulos` salía `masked`.
 ## Golden master (`harness/golden/<journey>/golden.json`)
 
 Un hash por columna y por tabla (esquema + contenido ordenado por llave) y las filas de cada tabla; no se versionan parquet de
-salida.
+salida. En `reports`, por cada página resumida, el hash de su JSON y el de cada pieza (D4 de la tanda 06); el HTML no
+entra en el golden.
 
 Regla de oro (spec 08 §1): un cambio de código deja **todas** las tablas idénticas, salvo que busque cambiarlas. En ese caso el
 PR dice qué tablas cambian y por qué, y corre `just golden-update` en el mismo PR.
@@ -155,8 +165,11 @@ corre las etapas 1–6 del estándar e **incluye** `just regression` después de
 | verify markov | `RESULT: 0 DIFFERENCES` |
 | verify paths | `RESULT: 0 DIFFERENCES` |
 | verify truth | ningún efecto `missed` |
-| golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` |
-| determinism | dos corridas seguidas → `ALL IDENTICAL` |
+| rebuild-check | cada página (resumida y completa) sale de su JSON → `ALL IDENTICAL` |
+| golden | la corrida contra `harness/golden/` → `ALL IDENTICAL` (tablas) |
+| golden-reports | el contenido de las páginas resumidas contra `harness/golden/` → `ALL IDENTICAL` |
+| determinism | dos corridas seguidas → `ALL IDENTICAL` (tablas) |
+| determinism-reports | las páginas resumidas de esas dos corridas → `ALL IDENTICAL` |
 
 `just regression` escribe además `metrics.extra.json` (estándar §9, no versionado), y lo escribe aunque algo falle:
 
